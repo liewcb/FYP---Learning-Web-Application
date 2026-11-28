@@ -12,7 +12,7 @@
  * keeps the main reason it was chosen, which the page shows to the student.
  */
 
-import type { ForumFeedReason } from "@/models/forum/forum.model";
+import type { ForumFeedReason, ForumTopicChip } from "@/models/forum/forum.model";
 
 export type InterestSource = "followed" | "posted" | "commented" | "upvoted";
 
@@ -62,6 +62,13 @@ export const feedWeights = {
   freshnessHalfLifeHours: 72,
   /** No more than this many posts in a row from one author. */
   maxRunPerAuthor: 2,
+  /**
+   * A topic learned from activity counts as an interest from this weight
+   * (0-1) upward, so a single old upvote does not fill the feed.
+   */
+  minLearnedWeight: 0.1,
+  /** Learned topics shown as chips in the topic bar. */
+  maxLearnedChips: 5,
 } as const;
 
 const dayMs = 24 * 60 * 60 * 1000;
@@ -160,8 +167,24 @@ export function scoreCandidate(candidate: FeedCandidate, context: FeedContext): 
 }
 
 /**
- * Ranks the viewer's candidates, leaves out their own posts (they are under
- * "My posts") and avoids long runs from a single author.
+ * For you is strict: a post qualifies only when one of its topics is
+ * followed, one is a learned interest, or its author is a study buddy.
+ * Everything else stays in Latest.
+ */
+export function matchesViewer(candidate: FeedCandidate, context: FeedContext): boolean {
+  return (
+    context.buddyIds.has(candidate.authorId) ||
+    candidate.topics.some(
+      (topic) =>
+        context.followedTopics.has(topic) ||
+        (context.interests.get(topic) ?? 0) >= feedWeights.minLearnedWeight,
+    )
+  );
+}
+
+/**
+ * Keeps the viewer's matching posts, ranks them, leaves out their own posts
+ * (they are under "My posts") and avoids long runs from a single author.
  */
 export function rankFeed(
   candidates: readonly FeedCandidate[],
@@ -170,6 +193,7 @@ export function rankFeed(
 ): RankedCandidate[] {
   const ranked = candidates
     .filter((candidate) => candidate.authorId !== context.viewerId)
+    .filter((candidate) => matchesViewer(candidate, context))
     .map((candidate) => scoreCandidate(candidate, context))
     .sort((a, b) => b.score - a.score || b.candidate.id - a.candidate.id);
 
@@ -207,4 +231,26 @@ export function describeFeedReason(reason: ForumFeedReason, authorName: string):
     case "recent":
       return "New in the forum";
   }
+}
+
+/**
+ * Topic bar for For you: followed topics first (alphabetical), then the
+ * strongest topics learned from activity, marked so the student can see
+ * what the feed has picked up about them.
+ */
+export function buildTopicChips(
+  followedTopics: readonly string[],
+  interests: ReadonlyMap<string, number>,
+): ForumTopicChip[] {
+  const followed = new Set(followedTopics);
+  const learned = [...interests.entries()]
+    .filter(([topic, weight]) => !followed.has(topic) && weight >= feedWeights.minLearnedWeight)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, feedWeights.maxLearnedChips)
+    .map(([topic]) => ({ topic, kind: "learned" as const }));
+
+  return [
+    ...[...followed].sort().map((topic) => ({ topic, kind: "followed" as const })),
+    ...learned,
+  ];
 }

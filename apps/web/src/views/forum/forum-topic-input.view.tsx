@@ -31,7 +31,8 @@ export function ForumTopicInput({
   const [draft, setDraft] = useState("");
   const full = topics.length >= forumRules.maxTopics;
   const typed = normalizeForumTopic(draft);
-  const offered = suggestions
+  // Followed and popular topics can overlap, so suggestions are de-duplicated.
+  const offered = [...new Set(suggestions)]
     .filter((topic) => !topics.includes(topic))
     .filter((topic) => (typed ? topic.includes(typed) : true))
     .slice(0, 8);

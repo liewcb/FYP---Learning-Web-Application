@@ -261,3 +261,27 @@ export async function unfollowForumTopicAction(formData: FormData): Promise<void
 
   revalidatePath("/forum");
 }
+
+export async function followForumTopicsAction(
+  _previous: ForumTopicFollowState,
+  formData: FormData,
+): Promise<ForumTopicFollowState> {
+  const viewer = await currentViewer();
+
+  if (!viewer) {
+    return { error: "Your session expired. Sign in and try again." };
+  }
+
+  const topics = [
+    ...formData.getAll("topics").filter((value): value is string => typeof value === "string"),
+    field(formData, "customTopics"),
+  ].filter((value) => value.trim());
+  const forum = await createForumController();
+  const state = await forum.followTopics(viewer.id, topics);
+
+  if (!state.error) {
+    revalidatePath("/forum");
+  }
+
+  return state;
+}

@@ -11,10 +11,9 @@ import {
   type ForumThreadFormState,
 } from "@/models/forum/forum.model";
 import { CreateThreadView } from "@/views/forum/create-thread.view";
-import {
-  ForumTopicsView,
-  type ForumFollowTopicAction,
-} from "@/views/forum/forum-topics.view";
+import { ForumTopicBar } from "@/views/forum/forum-topic-bar.view";
+import { ForumTopicPicker } from "@/views/forum/forum-topic-picker.view";
+import type { ForumFollowTopicAction } from "@/views/forum/forum-topics.view";
 import { ForumThreadView } from "@/views/forum/forum-thread.view";
 import type { ForumReportAction } from "@/views/forum/report-content.view";
 import type { ForumEditAction } from "@/views/forum/editable-forum-content.view";
@@ -27,6 +26,7 @@ interface ForumPageViewProps {
   readonly threads: readonly ForumThread[];
   readonly context: ForumFeedContext;
   readonly followTopicAction: ForumFollowTopicAction;
+  readonly followTopicsAction: ForumFollowTopicAction;
   readonly unfollowTopicAction: (formData: FormData) => Promise<void>;
   readonly createThreadAction: (
     state: ForumThreadFormState,
@@ -57,7 +57,7 @@ const feedLinks: readonly {
 ];
 
 const feedHeadings: Record<ForumFeedScope, { kicker: string; title: string }> = {
-  for_you: { kicker: "Recommended", title: "For you" },
+  for_you: { kicker: "Recommended for you", title: "For you" },
   latest: { kicker: "Latest posts", title: "Recent discussions" },
   connections: { kicker: "Study buddies", title: "Connections feed" },
   mine: { kicker: "Your activity", title: "My posts" },
@@ -87,8 +87,8 @@ function emptyFeed(
   switch (scope) {
     case "for_you":
       return {
-        title: "Nothing to recommend yet",
-        body: "Follow a few topics or browse the latest posts from the last month.",
+        title: "Nothing new in your topics",
+        body: "No recent posts match the topics you follow or are active in. Follow more topics with Manage topics, or browse everything.",
         link: { href: "/forum?scope=latest", label: "See latest posts" },
       };
     case "connections":
@@ -113,6 +113,7 @@ export function ForumPageView({
   threads,
   context,
   followTopicAction,
+  followTopicsAction,
   unfollowTopicAction,
   createThreadAction,
   addCommentAction,
@@ -125,6 +126,8 @@ export function ForumPageView({
   signOutAction,
 }: ForumPageViewProps) {
   const empty = emptyFeed(scope, topic, context.buddyCount);
+  // A brand-new student chooses topics before For you shows anything.
+  const showPicker = scope === "for_you" && context.needsTopicPicker && !topic;
 
   return (
     <main className="student-app">
@@ -175,32 +178,30 @@ export function ForumPageView({
           </aside>
 
           <section className="forum-feed" aria-label={`${feedHeadings[scope].title} feed`}>
-            <ForumTopicsView
+            <ForumTopicBar
               scope={scope}
               activeTopic={topic}
+              chips={context.topicChips}
               followedTopics={context.followedTopics}
               popularTopics={context.popularTopics}
               followAction={followTopicAction}
               unfollowAction={unfollowTopicAction}
             />
 
-            <div className="forum-feed-heading">
-              <div>
-                <p className="section-kicker">{feedHeadings[scope].kicker}</p>
-                <h2>
-                  {feedHeadings[scope].title}
-                  {topic ? ` · #${topic}` : ""}
-                </h2>
+            {showPicker ? (
+              <ForumTopicPicker popularTopics={context.popularTopics} action={followTopicsAction} />
+            ) : (
+              <div className="forum-feed-heading">
+                <div>
+                  <p className="section-kicker">{feedHeadings[scope].kicker}</p>
+                  <h2>
+                    {feedHeadings[scope].title}
+                    {topic ? ` · #${topic}` : ""}
+                  </h2>
+                </div>
+                <span>{threads.length} shown</span>
               </div>
-              <span>{threads.length} shown</span>
-            </div>
-
-            {scope === "for_you" && context.followedTopics.length === 0 && threads.length > 0 ? (
-              <p className="forum-feed-hint" role="note">
-                Follow a few topics above to make this feed more yours. Until then it shows
-                popular and new posts, and posts from your study buddies.
-              </p>
-            ) : null}
+            )}
 
             {threads.length > 0 ? (
               threads.map((thread) => (
@@ -217,7 +218,7 @@ export function ForumPageView({
                   editCommentAction={editCommentAction}
                 />
               ))
-            ) : (
+            ) : showPicker ? null : (
               <div className="forum-feed-empty">
                 <span aria-hidden="true">{scope === "connections" ? "◎" : "✦"}</span>
                 <h2>{empty.title}</h2>

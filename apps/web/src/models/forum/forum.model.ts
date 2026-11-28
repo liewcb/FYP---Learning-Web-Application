@@ -231,11 +231,39 @@ export interface ForumTopicCount {
 }
 
 /** Everything the forum page needs besides the posts. */
+/** A chip in the topic bar above the feed. */
+export interface ForumTopicChip {
+  readonly topic: string;
+  /** followed: chosen by the student; learned: from their activity; popular: browsing. */
+  readonly kind: "followed" | "learned" | "popular";
+}
+
 export interface ForumFeedContext {
   readonly followedTopics: readonly string[];
   readonly popularTopics: readonly ForumTopicCount[];
   readonly buddyCount: number;
+  /** Chips for the bar above the feed, in display order. */
+  readonly topicChips: readonly ForumTopicChip[];
+  /**
+   * True for a student with no followed topics, no forum activity and no
+   * study buddies: For you shows the topic picker instead of posts.
+   */
+  readonly needsTopicPicker: boolean;
 }
+
+/** Shown in the topic picker when the forum has few popular topics yet. */
+export const starterForumTopics = [
+  "programming",
+  "databases",
+  "software-engineering",
+  "networking",
+  "software-security",
+  "artificial-intelligence",
+  "mathematics",
+  "web-development",
+] as const;
+
+export const maxPickedTopics = 10;
 
 export interface ForumTopicFollowState {
   readonly error?: string;

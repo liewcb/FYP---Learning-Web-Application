@@ -7,6 +7,7 @@ import {
   forumVisibilityLabels,
   type ForumThreadFormState,
 } from "@/models/forum/forum.model";
+import { ForumToast } from "@/views/forum/forum-toast.view";
 import { ForumAttachmentPicker } from "@/views/forum/forum-attachment-picker.view";
 import { ForumTopicInput } from "@/views/forum/forum-topic-input.view";
 
@@ -30,11 +31,12 @@ export function CreateThreadView({
   const [state, formAction, pending] = useActionState(action, {});
   const formRef = useRef<HTMLFormElement>(null);
 
+  // postedAt changes on every successful post, even when the message is the same.
   useEffect(() => {
-    if (state.notice) {
+    if (state.postedAt) {
       formRef.current?.reset();
     }
-  }, [state.notice]);
+  }, [state.postedAt]);
 
   return (
     <form
@@ -57,8 +59,12 @@ export function CreateThreadView({
       {state.error ? (
         <p className="form-alert" role="alert">{state.error}</p>
       ) : null}
-      {state.notice ? (
-        <p className="form-notice" role="status">{state.notice}</p>
+      {state.notice && state.postedAt ? (
+        <ForumToast
+          key={state.postedAt}
+          message={state.notice}
+          link={{ href: "/forum?scope=mine", label: "View post" }}
+        />
       ) : null}
 
       <div className="form-field">

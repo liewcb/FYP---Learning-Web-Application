@@ -145,6 +145,8 @@ function embeddedCount(value: { count: number }[] | null): number {
   return Number(value?.[0]?.count ?? 0);
 }
 
+const uniqueViolation = "23505";
+
 const interestSources = new Set<InterestSource>(["followed", "posted", "commented", "upvoted"]);
 
 export class SupabaseForumRepository implements ForumRepository {
@@ -303,16 +305,21 @@ export class SupabaseForumRepository implements ForumRepository {
   }
 
   async followTopic(viewerId: string, topic: string): Promise<void> {
+    // A plain insert: already following (unique violation) counts as success.
     const { error } = await this.supabase
       .from("forum_topic_follows")
-      .upsert({ user_id: viewerId, topic }, { onConflict: "user_id,topic", ignoreDuplicates: true });
+      .insert({ user_id: viewerId, topic });
 
-    if (error) {
-      // The insert policy refuses a 31st follow.
-      throw new Error(
-        error.code === "42501" ? "follow_limit" : `Unable to follow topic: ${error.message}`,
-      );
+    if (!error || error.code === uniqueViolation) {
+      return;
     }
+
+    // A database trigger refuses a 31st follow.
+    throw new Error(
+      error.message.includes("follow_limit")
+        ? "follow_limit"
+        : `Unable to follow topic: ${error.code ?? ""} ${error.message}`,
+    );
   }
 
   async unfollowTopic(viewerId: string, topic: string): Promise<void> {

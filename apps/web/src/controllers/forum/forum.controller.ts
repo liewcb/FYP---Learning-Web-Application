@@ -2,11 +2,13 @@ import type { ForumRepository } from "@/interfaces/repositories/forum.repository
 import type { ForumAttachmentStorage } from "@/interfaces/services/forum-attachment-storage.interface";
 import {
   buildInterestProfile,
+  buildTopicChips,
   rankFeed,
 } from "@/models/forum/forum-feed.model";
 import {
   forumRules,
   isForumVisibility,
+  maxPickedTopics,
   normalizeForumTopic,
   validateForumComment,
   validateForumThread,
@@ -35,18 +37,52 @@ export class ForumController {
     private readonly storage: ForumAttachmentStorage,
   ) {}
 
-  async list(input: {
+  /**
+   * Everything the forum page shows: the posts of one feed and the topic
+   * bar. Followed topics, activity and study buddies are loaded once and
+   * shared by the For you ranking, the chips and the topic picker check.
+   */
+  async loadPage(input: {
     readonly scope: ForumFeedScope;
     readonly viewerId: string;
     readonly topic: string | null;
-  }): Promise<ForumThread[]> {
+  }): Promise<{ readonly threads: ForumThread[]; readonly context: ForumFeedContext }> {
     const { scope, viewerId, topic } = input;
+    const [followedTopics, popularTopics, buddyIds, signals] = await Promise.all([
+      this.forum.listFollowedTopics(viewerId),
+      this.forum.listPopularTopics(popularTopicLimit),
+      this.forum.listStudyBuddyIds(viewerId),
+      this.forum.listInterestSignals(),
+    ]);
+    const now = new Date();
+    const interests = buildInterestProfile(signals, now);
+    const needsTopicPicker =
+      followedTopics.length === 0 && signals.length === 0 && buddyIds.length === 0;
+    const context: ForumFeedContext = {
+      followedTopics,
+      popularTopics,
+      buddyCount: buddyIds.length,
+      topicChips:
+        scope === "for_you"
+          ? buildTopicChips(followedTopics, interests)
+          : popularTopics.map((item) => ({ topic: item.topic, kind: "popular" as const })),
+      needsTopicPicker,
+    };
     let threads: ForumThread[];
 
     if (scope === "for_you") {
-      threads = await this.forYou(viewerId, topic);
+      threads =
+        needsTopicPicker && !topic
+          ? []
+          : await this.forYou({
+              viewerId,
+              topic,
+              buddyIds,
+              followedTopics,
+              interests,
+              now,
+            });
     } else if (scope === "connections") {
-      const buddyIds = await this.forum.listStudyBuddyIds(viewerId);
       threads = await this.forum.listThreads({
         scope,
         viewerId,
@@ -58,18 +94,37 @@ export class ForumController {
       threads = await this.forum.listThreads({ scope, viewerId, limit: forumPageSize, topic });
     }
 
-    return this.signAttachments(threads);
+    return { threads: await this.signAttachments(threads), context };
   }
 
-  /** Followed topics, popular topics and buddy count for the side panel. */
-  async feedContext(viewerId: string): Promise<ForumFeedContext> {
-    const [followedTopics, popularTopics, buddyIds] = await Promise.all([
-      this.forum.listFollowedTopics(viewerId),
-      this.forum.listPopularTopics(popularTopicLimit),
-      this.forum.listStudyBuddyIds(viewerId),
-    ]);
+  /** The topic picker: follows every chosen topic at once. */
+  async followTopics(viewerId: string, raw: readonly string[]): Promise<ForumTopicFollowState> {
+    const topics = [
+      ...new Set(
+        raw
+          .flatMap((value) => value.split(","))
+          .map(normalizeForumTopic)
+          .filter((topic): topic is string => topic !== null),
+      ),
+    ];
 
-    return { followedTopics, popularTopics, buddyCount: buddyIds.length };
+    if (topics.length === 0) {
+      return { error: "Pick at least one topic." };
+    }
+
+    if (topics.length > maxPickedTopics) {
+      return { error: `Pick up to ${maxPickedTopics} topics for now. You can add more later.` };
+    }
+
+    for (const topic of topics) {
+      const state = await this.followTopic(viewerId, topic);
+
+      if (state.error) {
+        return state;
+      }
+    }
+
+    return {};
   }
 
   async followTopic(viewerId: string, rawTopic: string): Promise<ForumTopicFollowState> {
@@ -103,35 +158,37 @@ export class ForumController {
   }
 
   /**
-   * Ranks recent posts with the model in forum-feed.model.ts, then loads only
+   * Ranks recent posts with the model in forum-feed.model.ts (only posts that
+   * match the student's topics or come from study buddies), then loads only
    * the posts that made the page, each with the reason it was chosen.
    */
-  private async forYou(viewerId: string, topic: string | null): Promise<ForumThread[]> {
-    const [candidates, signals, buddyIds, followedTopics] = await Promise.all([
-      this.forum.listFeedCandidates({
-        sinceDays: feedWindowDays,
-        limit: feedCandidateLimit,
-        topic,
-      }),
-      this.forum.listInterestSignals(),
-      this.forum.listStudyBuddyIds(viewerId),
-      this.forum.listFollowedTopics(viewerId),
-    ]);
-    const now = new Date();
+  private async forYou(input: {
+    readonly viewerId: string;
+    readonly topic: string | null;
+    readonly buddyIds: readonly string[];
+    readonly followedTopics: readonly string[];
+    readonly interests: ReadonlyMap<string, number>;
+    readonly now: Date;
+  }): Promise<ForumThread[]> {
+    const candidates = await this.forum.listFeedCandidates({
+      sinceDays: feedWindowDays,
+      limit: feedCandidateLimit,
+      topic: input.topic,
+    });
     const ranked = rankFeed(
       candidates,
       {
-        viewerId,
-        buddyIds: new Set(buddyIds),
-        followedTopics: new Set(followedTopics),
-        interests: buildInterestProfile(signals, now),
-        now,
+        viewerId: input.viewerId,
+        buddyIds: new Set(input.buddyIds),
+        followedTopics: new Set(input.followedTopics),
+        interests: input.interests,
+        now: input.now,
       },
       forumPageSize,
     );
     const threads = await this.forum.findThreadsByIds(
       ranked.map((item) => item.candidate.id),
-      viewerId,
+      input.viewerId,
     );
     const reasons = new Map(ranked.map((item) => [item.candidate.id, item.reason]));
 

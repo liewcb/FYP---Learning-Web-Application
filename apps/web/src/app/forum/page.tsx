@@ -10,6 +10,7 @@ import {
   editForumCommentAction,
   editForumThreadAction,
   followForumTopicAction,
+  followForumTopicsAction,
   reportForumContentAction,
   toggleForumUpvoteAction,
   unfollowForumTopicAction,
@@ -47,10 +48,7 @@ export default async function ForumPage({ searchParams }: ForumPageProps) {
   const scope = parseForumFeedScope(params.scope);
   const topic = parseForumTopicFilter(params.topic);
   const forum = await createForumController();
-  const [threads, context] = await Promise.all([
-    forum.list({ scope, viewerId: viewer.id, topic }),
-    forum.feedContext(viewer.id),
-  ]);
+  const { threads, context } = await forum.loadPage({ scope, viewerId: viewer.id, topic });
 
   return (
     <ForumPageView
@@ -60,6 +58,7 @@ export default async function ForumPage({ searchParams }: ForumPageProps) {
       threads={threads}
       context={context}
       followTopicAction={followForumTopicAction}
+      followTopicsAction={followForumTopicsAction}
       unfollowTopicAction={unfollowForumTopicAction}
       createThreadAction={createForumThreadAction}
       addCommentAction={addForumCommentAction}

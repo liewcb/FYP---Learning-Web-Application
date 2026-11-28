@@ -112,6 +112,22 @@ export function ForumTopicsView({
         )}
       </div>
 
+      <form className="forum-topic-row forum-topic-search" action={formAction}>
+        <label className="forum-topic-label" htmlFor="forum-follow-topic">
+          Find
+        </label>
+        <input
+          id="forum-follow-topic"
+          name="topic"
+          placeholder="Follow any topic, e.g. networking"
+          maxLength={40}
+          required
+        />
+        <button className="button button-outline" type="submit" disabled={pending}>
+          {pending ? "Following..." : "Follow"}
+        </button>
+      </form>
+
       {popular.length > 0 ? (
         <div className="forum-topic-row">
           <span className="forum-topic-label">Popular</span>
