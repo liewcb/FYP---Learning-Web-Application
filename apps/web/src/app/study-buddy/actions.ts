@@ -7,6 +7,10 @@ import {
   createStudyBuddyController,
 } from "@/lib/dependencies/server";
 import {
+  buddyVisibilityMessages,
+  type BuddyVisibilityState,
+} from "@/models/peers/buddy-visibility.model";
+import {
   isStudyBuddyActionIntent,
   type StudyBuddyActionState,
 } from "@/models/peers/study-buddy.model";
@@ -43,6 +47,33 @@ export async function studyBuddyAction(
   const state = await buddies.act(intent, field(formData, "studentId"));
 
   revalidatePath("/study-buddy");
+
+  return state;
+}
+
+export async function setBuddyVisibilityAction(visible: boolean): Promise<BuddyVisibilityState> {
+  if (typeof visible !== "boolean") {
+    return { error: buddyVisibilityMessages.failed };
+  }
+
+  const profiles = await createProfileController();
+  const viewer = await profiles.currentViewer();
+
+  if (!viewer) {
+    return { error: buddyVisibilityMessages.signedOut };
+  }
+
+  if (viewer.role !== "student") {
+    return { error: buddyVisibilityMessages.studentsOnly };
+  }
+
+  const buddies = await createStudyBuddyController();
+  const state = await buddies.setVisibility(viewer.id, visible);
+
+  if (!state.error) {
+    revalidatePath("/study-buddy");
+    revalidatePath("/profile");
+  }
 
   return state;
 }

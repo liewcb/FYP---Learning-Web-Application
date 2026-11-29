@@ -82,10 +82,15 @@ export class SupabaseProfileRepository implements ProfileRepository {
     id: string,
     update: ProfileUpdate,
   ): Promise<ProfileUpdateOutcome> {
+    // is_discoverable is left alone: it has its own switch, saved as it is flipped.
+    const { academic_major, year_of_study, interests, preferences } = toStudyProfileColumns(update);
     const { error } = await this.supabase
       .from("profiles")
       .update({
-        ...toStudyProfileColumns(update),
+        academic_major,
+        year_of_study,
+        interests,
+        preferences,
         full_name: update.fullName,
         username: update.username,
         bio: update.bio,
@@ -110,6 +115,23 @@ export class SupabaseProfileRepository implements ProfileRepository {
 
     if (error) {
       throw new Error(`Unable to save profile picture: ${error.message}`);
+    }
+  }
+
+  async setDiscoverable(id: string, discoverable: boolean): Promise<void> {
+    const { data, error } = await this.supabase
+      .from("profiles")
+      .update({ is_discoverable: discoverable })
+      .eq("id", id)
+      .select("id");
+
+    if (error) {
+      throw new Error(`Unable to change buddy visibility: ${error.message}`);
+    }
+
+    // Row-level security turns someone else's row into "no rows", not an error.
+    if (!data || data.length === 0) {
+      throw new Error("Unable to change buddy visibility: profile not updated.");
     }
   }
 

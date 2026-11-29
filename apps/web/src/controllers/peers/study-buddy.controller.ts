@@ -1,6 +1,10 @@
 import type { ProfileRepository } from "@/interfaces/repositories/profile.repository";
 import type { StudyBuddyRepository } from "@/interfaces/repositories/study-buddy.repository";
 import {
+  buddyVisibilityMessages,
+  type BuddyVisibilityState,
+} from "@/models/peers/buddy-visibility.model";
+import {
   hasActiveFilters,
   missingProfileFields,
   removeOutcomeState,
@@ -49,7 +53,23 @@ export class StudyBuddyController {
       ),
       buddies: connections.filter((buddy) => buddy.connectionStatus === "accepted"),
       missingProfileFields: profile ? missingProfileFields(profile) : [],
+      isDiscoverable: profile?.isDiscoverable ?? true,
     };
+  }
+
+  /** Shows or hides the student in study-buddy recommendations and search. */
+  async setVisibility(viewerId: string, visible: unknown): Promise<BuddyVisibilityState> {
+    if (typeof visible !== "boolean") {
+      return { error: buddyVisibilityMessages.failed };
+    }
+
+    try {
+      await this.profiles.setDiscoverable(viewerId, visible);
+      return {};
+    } catch (error) {
+      console.error("Changing buddy visibility failed.", error);
+      return { error: buddyVisibilityMessages.failed };
+    }
   }
 
   async act(

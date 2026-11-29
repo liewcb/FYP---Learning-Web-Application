@@ -109,6 +109,8 @@ export interface StudyBuddyPageModel {
   readonly buddies: readonly StudyBuddy[];
   /** Missing parts of the viewer's own profile that would improve matches. */
   readonly missingProfileFields: readonly string[];
+  /** Whether the viewer is shown in other students' recommendations. */
+  readonly isDiscoverable: boolean;
 }
 
 type SearchParamValue = string | string[] | undefined;

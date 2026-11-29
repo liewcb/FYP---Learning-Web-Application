@@ -14,12 +14,17 @@ import {
 import type { Viewer } from "@/models/profile/profile.model";
 import { StudentTopbar } from "@/views/student/student-topbar.view";
 import type { StudyBuddyAction } from "@/views/study-buddy/study-buddy-actions.view";
+import {
+  BuddyVisibilitySwitch,
+  type BuddyVisibilityAction,
+} from "@/views/study-buddy/buddy-visibility.view";
 import { StudyBuddyCard } from "@/views/study-buddy/study-buddy-card.view";
 
 interface StudyBuddyPageViewProps {
   readonly viewer: Viewer;
   readonly page: StudyBuddyPageModel;
   readonly action: StudyBuddyAction;
+  readonly visibilityAction: BuddyVisibilityAction;
   readonly signOutAction: () => Promise<void>;
 }
 
@@ -274,6 +279,7 @@ export function StudyBuddyPageView({
   viewer,
   page,
   action,
+  visibilityAction,
   signOutAction,
 }: StudyBuddyPageViewProps) {
   const tabs: readonly { key: StudyBuddyTab; label: string; count?: number }[] = [
@@ -300,9 +306,12 @@ export function StudyBuddyPageView({
               Find classmates who share your major, year and interests.
             </p>
           </div>
-          <Link className="button button-outline" href="/profile">
-            Edit my study profile
-          </Link>
+          <div className="module-page-actions">
+            <BuddyVisibilitySwitch visible={page.isDiscoverable} action={visibilityAction} compact />
+            <Link className="button button-outline" href="/profile">
+              Edit my study profile
+            </Link>
+          </div>
         </header>
 
         <nav className="page-tabs" aria-label="Study Buddy sections">

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { signOutAction } from "@/app/auth/actions";
 import { submitReportAction } from "@/app/reports/actions";
-import { studyBuddyAction } from "@/app/study-buddy/actions";
+import { setBuddyVisibilityAction, studyBuddyAction } from "@/app/study-buddy/actions";
 import {
   createProfileController,
   createStudyBuddyController,
@@ -60,6 +60,7 @@ export default async function StudyBuddyPage({ searchParams }: StudyBuddyPagePro
         viewer={viewer}
         page={page}
         action={studyBuddyAction}
+        visibilityAction={setBuddyVisibilityAction}
         signOutAction={signOutAction}
       />
     </ReportActionProvider>

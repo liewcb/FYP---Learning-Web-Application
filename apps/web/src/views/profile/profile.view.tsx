@@ -9,6 +9,10 @@ import {
 } from "@/models/profile/profile.model";
 import { ProfileFormView } from "@/views/profile/profile-form.view";
 import { ProfilePicture } from "@/views/profile/profile-picture.view";
+import {
+  BuddyVisibilitySwitch,
+  type BuddyVisibilityAction,
+} from "@/views/study-buddy/buddy-visibility.view";
 
 interface ProfileViewProps {
   readonly model: ProfilePageModel;
@@ -18,6 +22,8 @@ interface ProfileViewProps {
   ) => Promise<ProfileFormState>;
   readonly uploadAvatarAction: (formData: FormData) => Promise<AvatarUpdateState>;
   readonly removeAvatarAction: () => Promise<AvatarUpdateState>;
+  /** Students only: the switch for appearing in study-buddy recommendations. */
+  readonly buddyVisibilityAction?: BuddyVisibilityAction;
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-MY", {
@@ -26,7 +32,13 @@ const dateFormat = new Intl.DateTimeFormat("en-MY", {
   year: "numeric",
 });
 
-export function ProfileView({ model, updateAction, uploadAvatarAction, removeAvatarAction }: ProfileViewProps) {
+export function ProfileView({
+  model,
+  updateAction,
+  uploadAvatarAction,
+  removeAvatarAction,
+  buddyVisibilityAction,
+}: ProfileViewProps) {
   const { viewer, profile, account } = model;
   const usage = account ? storageUsagePercent(account) : 0;
 
@@ -92,6 +104,13 @@ export function ProfileView({ model, updateAction, uploadAvatarAction, removeAva
               </div>
             </dl>
           </section>
+
+          {profile.role === "student" && buddyVisibilityAction ? (
+            <section className="profile-card" aria-labelledby="buddy-visibility-title">
+              <h2 id="buddy-visibility-title">Study buddy</h2>
+              <BuddyVisibilitySwitch visible={profile.isDiscoverable} action={buddyVisibilityAction} />
+            </section>
+          ) : null}
 
           {account ? (
             <section className="profile-card" aria-labelledby="storage-title">

@@ -103,7 +103,7 @@ export function ProfileFormView({ initialValues, action }: ProfileFormViewProps)
         )}
       </div>
 
-      <StudyProfileFields values={values} errors={errors} />
+      <StudyProfileFields values={values} errors={errors} showVisibility={false} />
 
       <div className="profile-form-actions">
         <button className="button button-dark" type="submit" disabled={pending}>

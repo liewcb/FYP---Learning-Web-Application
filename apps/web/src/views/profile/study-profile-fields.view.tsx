@@ -9,6 +9,11 @@ import {
 interface StudyProfileFieldsProps {
   readonly values: StudyProfileFormValues;
   readonly errors?: StudyProfileErrors;
+  /**
+   * Sign-up asks whether to suggest the student to others. Afterwards it is a
+   * switch on the profile and Study buddy pages that saves as it is flipped.
+   */
+  readonly showVisibility?: boolean;
 }
 
 const yearOptions = Array.from(
@@ -48,7 +53,7 @@ function describedBy(id: string, error?: string, hint?: string) {
  * Study profile inputs shared by sign-up and the profile page. Uncontrolled,
  * so the surrounding form reads them directly from FormData.
  */
-export function StudyProfileFields({ values, errors = {} }: StudyProfileFieldsProps) {
+export function StudyProfileFields({ values, errors = {}, showVisibility = true }: StudyProfileFieldsProps) {
   const interestsHint =
     "Separate with commas, e.g. Databases, Machine Learning. Used to match study partners.";
 
@@ -143,17 +148,19 @@ export function StudyProfileFields({ values, errors = {} }: StudyProfileFieldsPr
         <FieldMessage id="studyMode" error={errors.studyMode} />
       </fieldset>
 
-      <label className="checkbox-field">
-        <input
-          type="checkbox"
-          name="isDiscoverable"
-          defaultChecked={values.isDiscoverable}
-        />
-        <span>
-          <strong>Show me in peer search</strong>
-          <small>Let other students find and connect with you.</small>
-        </span>
-      </label>
+      {showVisibility ? (
+        <label className="checkbox-field">
+          <input
+            type="checkbox"
+            name="isDiscoverable"
+            defaultChecked={values.isDiscoverable}
+          />
+          <span>
+            <strong>Suggest me as a study buddy</strong>
+            <small>Other students can find you and send buddy requests. You can switch this off any time.</small>
+          </span>
+        </label>
+      ) : null}
     </>
   );
 }
