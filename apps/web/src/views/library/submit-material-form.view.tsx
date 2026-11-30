@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useRef } from "react";
 
 import {
@@ -175,9 +176,15 @@ export function SubmitMaterialForm({
         )}
       </div>
 
-      <button className="button button-dark" type="submit" disabled={pending}>
-        {pending ? "Submitting..." : "Submit for review"}
-      </button>
+      <div className="lib-submit-actions">
+        {/* Upload Public Material A2: leave without saving anything. */}
+        <Link className="button button-outline" href="/library" aria-disabled={pending}>
+          Cancel
+        </Link>
+        <button className="button button-dark" type="submit" disabled={pending}>
+          {pending ? "Submitting..." : "Submit for review"}
+        </button>
+      </div>
     </form>
   );
 }

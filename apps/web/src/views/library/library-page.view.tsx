@@ -151,8 +151,8 @@ export function LibraryPageView({
           <>
             {justSubmitted ? (
               <p className="form-notice" role="status">
-                Your material was submitted. It will appear in the Library once a moderator
-                approves it.
+                <strong>Learning material uploaded successfully and submitted for approval.</strong>{" "}
+                It will appear in the Library once an administrator approves it.
               </p>
             ) : null}
 

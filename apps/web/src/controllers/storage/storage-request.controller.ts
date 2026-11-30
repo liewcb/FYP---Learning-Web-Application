@@ -1,5 +1,6 @@
 import type { StorageRequestRepository } from "@/interfaces/repositories/storage-request.repository";
 import {
+  findRecentDecision,
   amountsWithinLimit,
   isRequestAmount,
   storageRequestMessages,
@@ -31,6 +32,7 @@ export class StorageRequestController {
       requests,
       pending: requests.find((request) => request.status === "pending") ?? null,
       availableAmounts: amountsWithinLimit(usage.quotaBytes),
+      recentDecision: findRecentDecision(requests, new Date()),
     };
   }
 

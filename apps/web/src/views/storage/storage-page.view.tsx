@@ -4,6 +4,7 @@ import { formatStorage, percentOf } from "@/models/admin/system-monitoring.model
 import { createStudentNavigation } from "@/models/home/home.model";
 import type { Viewer } from "@/models/profile/profile.model";
 import {
+  storageDecisionMessages,
   storageRequestStatusLabels,
   type StoragePageModel,
   type StorageRequestStatus,
@@ -42,6 +43,7 @@ export function StoragePageView({
   const percent = percentOf(usage.usedBytes, usage.quotaBytes);
   const tone = percent >= 90 ? " is-critical" : percent >= 80 ? " is-warning" : "";
   const history = model.requests.filter((request) => request.status !== "pending");
+  const decision = model.recentDecision;
 
   return (
     <main className="student-app">
@@ -67,6 +69,21 @@ export function StoragePageView({
             </p>
           </div>
         </header>
+
+        {/* Grant Usage M2 / M3 for a decision made in the last 14 days. */}
+        {decision && (decision.status === "approved" || decision.status === "rejected") ? (
+          <p
+            className={decision.status === "approved" ? "form-notice" : "form-alert"}
+            role="status"
+          >
+            <strong>{storageDecisionMessages[decision.status]}</strong>{" "}
+            {decision.status === "approved" && decision.grantedQuotaBytes
+              ? `Your quota is now ${formatStorage(decision.grantedQuotaBytes)}.`
+              : decision.reviewNote
+                ? `Administrator note: ${decision.reviewNote}`
+                : ""}
+          </p>
+        ) : null}
 
         <div className="storage-layout">
           <section className="module-card" aria-labelledby="usage-title">

@@ -1,6 +1,8 @@
 import type { DocumentRepository } from "@/interfaces/repositories/document.repository";
 import type { AiService } from "@/interfaces/services/ai-service.interface";
 import {
+  analysisCompletedMessage,
+  insufficientContentMessage,
   prepareLearningText,
   selectRepresentativeSentences,
   trimmedMaterialNotice,
@@ -36,10 +38,7 @@ export class ContentAnalysisController {
         const content = await this.documents.findContent(documentId);
 
         if (!content || content.sentences.length === 0) {
-          return {
-            error: "No readable text was found in this document.",
-            values,
-          };
+          return { error: insufficientContentMessage, values };
         }
 
         const selection = selectRepresentativeSentences(content.sentences);
@@ -52,6 +51,7 @@ export class ContentAnalysisController {
           values,
           savedAnalysisId: result.analysis_id,
           notice: trimmedMaterialNotice(selection),
+          success: analysisCompletedMessage,
         };
       }
 
@@ -66,7 +66,12 @@ export class ContentAnalysisController {
         sentences: selection.sentences,
       });
 
-      return { result, values, notice: trimmedMaterialNotice(selection) };
+      return {
+        result,
+        values,
+        notice: trimmedMaterialNotice(selection),
+        success: analysisCompletedMessage,
+      };
     } catch (error) {
       return {
         error:

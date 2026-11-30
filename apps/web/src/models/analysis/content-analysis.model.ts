@@ -130,9 +130,17 @@ export interface ContentAnalysisFormState {
   readonly values?: ContentAnalysisFormValues;
   /** Present only when the analysis was saved against an uploaded document. */
   readonly savedAnalysisId?: number;
+  /** M1 after a successful analysis. */
+  readonly success?: string;
   /** Explains when a long document was sampled to fit the model limits. */
   readonly notice?: string;
 }
+
+/** Content Analysis use case messages. */
+export const analysisCompletedMessage =
+  "Content analysis and knowledge structuring completed successfully."; // M1
+export const insufficientContentMessage =
+  "Insufficient content available to generate meaningful analysis. Add a few complete sentences and try again."; // M2
 
 export type PreparedLearningText =
   | { readonly ok: true; readonly sentences: readonly string[] }
@@ -146,7 +154,7 @@ export function prepareLearningText(text: string): PreparedLearningText {
   const cleaned = text.trim().replace(/\u0000/g, "");
 
   if (cleaned.length < 20) {
-    return { ok: false, error: "Paste at least a few complete sentences." };
+    return { ok: false, error: insufficientContentMessage };
   }
 
   if (cleaned.length > 100_000) {
@@ -164,7 +172,7 @@ export function prepareLearningText(text: string): PreparedLearningText {
     .filter((sentence) => sentence.length >= 3);
 
   if (sentences.length === 0) {
-    return { ok: false, error: "No usable sentences were found in the text." };
+    return { ok: false, error: insufficientContentMessage };
   }
 
   if (sentences.some((sentence) => sentence.length > 2_000)) {

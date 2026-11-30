@@ -3322,6 +3322,13 @@ a.student-avatar {
   text-transform: none;
 }
 
+/* Take Quiz A1: unanswered questions after an incomplete submit. */
+.generated-question.is-missing {
+  border-color: var(--danger-line);
+  background: var(--danger-field);
+  box-shadow: inset 3px 0 0 var(--danger);
+}
+
 .generated-question h3 {
   margin: 13px 0 15px;
   color: var(--heading);
@@ -3681,6 +3688,17 @@ a.student-avatar {
 
 .forum-compose .button {
   width: 100%;
+}
+
+.forum-compose-actions,
+.lib-submit-actions {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 0.4fr) minmax(0, 1fr);
+}
+
+.lib-submit-actions .button {
+  justify-content: center;
 }
 
 .forum-attachment-picker {

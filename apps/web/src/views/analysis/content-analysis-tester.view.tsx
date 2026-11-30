@@ -107,6 +107,10 @@ export function ContentAnalysisTester({
           <p className="form-alert" role="alert">{state.error}</p>
         ) : null}
 
+        {state.success ? (
+          <p className="form-notice" role="status">{state.success}</p>
+        ) : null}
+
         {state.notice ? (
           <p className="quiz-local-note" role="status">{state.notice}</p>
         ) : null}

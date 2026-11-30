@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   forumRules,
@@ -22,12 +22,29 @@ interface CreateThreadViewProps {
   readonly hasStudyBuddies: boolean;
 }
 
-export function CreateThreadView({
+/**
+ * "Cancel" (use case A2) discards everything typed, chosen topics and files
+ * included, by mounting a fresh form.
+ */
+export function CreateThreadView(props: CreateThreadViewProps) {
+  const [formKey, setFormKey] = useState(0);
+
+  return (
+    <CreateThreadForm
+      key={formKey}
+      {...props}
+      onCancel={() => setFormKey((key) => key + 1)}
+    />
+  );
+}
+
+function CreateThreadForm({
   action,
   topicSuggestions,
   currentTopic,
   hasStudyBuddies,
-}: CreateThreadViewProps) {
+  onCancel,
+}: CreateThreadViewProps & { readonly onCancel: () => void }) {
   const [state, formAction, pending] = useActionState(action, {});
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -160,9 +177,19 @@ export function CreateThreadView({
         <span className="field-error">{state.fieldErrors.attachments}</span>
       ) : null}
 
-      <button className="button button-dark" type="submit" disabled={pending}>
-        {pending ? "Publishing..." : "Publish discussion"}
-      </button>
+      <div className="forum-compose-actions">
+        <button
+          className="button button-outline"
+          type="button"
+          onClick={onCancel}
+          disabled={pending}
+        >
+          Cancel
+        </button>
+        <button className="button button-dark" type="submit" disabled={pending}>
+          {pending ? "Publishing..." : "Publish discussion"}
+        </button>
+      </div>
     </form>
   );
 }

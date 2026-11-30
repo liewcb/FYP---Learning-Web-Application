@@ -273,9 +273,10 @@ export class ForumController {
 
       return {
         notice:
+          // Create Thread use case M1 (the toast) and M2 (the thread in the feed).
           visibility === "connections"
-            ? "Your post is published for your study buddies."
-            : "Your discussion thread has been published.",
+            ? "Discussion thread published successfully for your study buddies."
+            : "Discussion thread published successfully.",
         postedAt: Date.now(),
       };
     } catch (error) {

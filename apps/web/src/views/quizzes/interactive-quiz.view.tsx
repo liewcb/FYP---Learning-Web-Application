@@ -9,7 +9,11 @@ import type {
   QuizAttemptResult,
 } from "@/models/quiz/quiz-attempt.model";
 import type { QuizAnswers } from "@/models/quiz/quiz.model";
-import { recommendationNotice } from "@/models/quiz/study-recommendation.model";
+import {
+  incompleteQuizMessage,
+  quizSavedNotice,
+  recommendationNotice,
+} from "@/models/quiz/study-recommendation.model";
 import {
   QuizReviewList,
   QuizScoreSummary,
@@ -47,6 +51,8 @@ export function InteractiveQuizView({
   const [result, setResult] = useState<QuizAttemptResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  /** Set after an incomplete submit, to mark the unanswered questions (A1). */
+  const [showMissing, setShowMissing] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const answeredCount = questions.filter(
     (question) => (answers[question.position] ?? "").trim().length > 0,
@@ -64,12 +70,26 @@ export function InteractiveQuizView({
   async function submitQuiz(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!allAnswered || pending) {
+    if (pending) {
+      return;
+    }
+
+    if (!allAnswered) {
+      // Alternative flow A1: tell the student and take them to the first gap.
+      setShowMissing(true);
+      setError(incompleteQuizMessage);
+      const first = questions.find(
+        (question) => !(answers[question.position] ?? "").trim(),
+      );
+      document
+        .getElementById(`question-${first?.position}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
 
     setPending(true);
     setError(null);
+    setShowMissing(false);
 
     try {
       const outcome = await grade(answers, startedAt);
@@ -93,6 +113,7 @@ export function InteractiveQuizView({
     setAnswers({});
     setResult(null);
     setError(null);
+    setShowMissing(false);
     setStartedAt(now());
     requestAnimationFrame(() =>
       topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
@@ -116,8 +137,8 @@ export function InteractiveQuizView({
         <>
           <QuizScoreSummary score={result.score} />
           {result.attemptId ? (
-            <p className="saved-result-note">
-              {recommendationNotice}{" "}
+            <p className="saved-result-note" role="status">
+              <strong>{quizSavedNotice}</strong> {recommendationNotice}{" "}
               <Link href={`/quizzes/attempts/${result.attemptId}`}>Open this review</Link>
               {" · "}
               <Link href="/quizzes/attempts">See all attempts</Link>
@@ -143,9 +164,14 @@ export function InteractiveQuizView({
           <ol className="generated-question-list">
             {questions.map((question) => {
               const selectedAnswer = answers[question.position] ?? "";
+              const missing = showMissing && !selectedAnswer.trim();
 
               return (
-                <li className="generated-question" key={question.position}>
+                <li
+                  className={`generated-question${missing ? " is-missing" : ""}`}
+                  id={`question-${question.position}`}
+                  key={question.position}
+                >
                   <div className="question-heading">
                     <span>Question {question.position}</span>
                     <small>{questionTypeLabels[question.questionType]}</small>
@@ -199,7 +225,9 @@ export function InteractiveQuizView({
             })}
           </ol>
 
-          {error ? <p className="form-alert" role="alert">{error}</p> : null}
+          {error && !(error === incompleteQuizMessage && allAnswered) ? (
+            <p className="form-alert" role="alert">{error}</p>
+          ) : null}
 
           <div className="quiz-submit-bar">
             <p aria-live="polite">
@@ -209,7 +237,7 @@ export function InteractiveQuizView({
             <button
               className="button button-dark"
               type="submit"
-              disabled={!allAnswered || pending}
+              disabled={pending}
             >
               {pending ? "Checking..." : "Submit answers"}
             </button>

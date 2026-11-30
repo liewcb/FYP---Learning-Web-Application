@@ -70,9 +70,11 @@ export interface StudyRecommendation {
   };
 }
 
-/** The use case's confirmation message (M2). */
+/** Take Quiz use case messages. */
+export const quizSavedNotice = "Quiz result and performance history saved successfully."; // M1
 export const recommendationNotice =
-  "Quiz completed. Your result and study recommendation are displayed below.";
+  "Quiz completed. Your result and study recommendation are displayed below."; // M2
+export const incompleteQuizMessage = "Please answer all questions before submitting the quiz."; // M3
 
 function normalise(sentence: string): string {
   return sentence.toLocaleLowerCase().replace(/\s+/g, " ").trim();

@@ -70,6 +70,33 @@ export interface StoragePageModel {
   readonly pending: StorageRequest | null;
   /** Amounts that still fit under the maximum quota. */
   readonly availableAmounts: readonly (typeof storageRequestAmounts)[number][];
+  /** A request decided in the last 14 days, announced at the top of the page. */
+  readonly recentDecision: StorageRequest | null;
+}
+
+/** Grant Usage use case messages shown to the student. */
+export const storageDecisionMessages = {
+  approved: "Your additional storage request has been approved.", // M2
+  rejected: "Your additional storage request has been rejected.", // M3
+} as const;
+
+const recentDecisionMs = 14 * 24 * 60 * 60 * 1000;
+
+/** Newest approved or rejected request reviewed within the last 14 days. */
+export function findRecentDecision(
+  requests: readonly StorageRequest[],
+  now: Date,
+): StorageRequest | null {
+  return (
+    [...requests]
+      .filter(
+        (request) =>
+          (request.status === "approved" || request.status === "rejected") &&
+          request.reviewedAt !== null &&
+          now.getTime() - Date.parse(request.reviewedAt) < recentDecisionMs,
+      )
+      .sort((a, b) => Date.parse(b.reviewedAt ?? "") - Date.parse(a.reviewedAt ?? ""))[0] ?? null
+  );
 }
 
 export interface AdminStorageRequestsModel {

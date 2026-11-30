@@ -36,8 +36,27 @@ export class SystemMonitoringController {
       alerts.push({
         level: "warning",
         title: `${storageRequests} storage ${storageRequests === 1 ? "request" : "requests"} waiting`,
-        detail: "Students have asked for more space.",
+        // Grant Usage use case M1.
+        detail:
+          storageRequests === 1
+            ? "A user has requested additional storage."
+            : "Users have requested additional storage.",
         href: "/admin/storage-requests",
+      });
+    }
+
+    const pendingLibrary = overview.community.pendingLibraryMaterials;
+
+    if (pendingLibrary > 0) {
+      alerts.push({
+        level: "warning",
+        title: `${pendingLibrary} library ${pendingLibrary === 1 ? "submission" : "submissions"} waiting`,
+        // Upload Public Material use case M2.
+        detail:
+          pendingLibrary === 1
+            ? "A new learning material submission is awaiting administrator review."
+            : "New learning material submissions are awaiting administrator review.",
+        href: "/admin/library",
       });
     }
 
