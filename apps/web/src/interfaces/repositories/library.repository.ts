@@ -8,7 +8,8 @@ import type {
 } from "@/models/library/library.model";
 
 export interface CreateLibrarySubmissionInput extends Omit<LibrarySubmission, "documentId"> {
-  readonly sourceDocumentId: number;
+  /** Null for a file uploaded directly to the library. */
+  readonly sourceDocumentId: number | null;
   readonly submittedBy: string;
   readonly storagePath: string;
   readonly fileName: string;

@@ -40,27 +40,13 @@ export function LibrarySubmitPageView({
           <span aria-hidden="true">←</span> Library
         </Link>
 
-        {model.documents.length > 0 ? (
-          <SubmitMaterialForm
-            documents={model.documents}
-            selectedId={model.selectedId}
-            subjects={model.subjects}
-            action={action}
-          />
-        ) : (
-          <div className="module-card">
-            <div className="document-empty">
-              <span aria-hidden="true">□</span>
-              <strong>No documents available to share</strong>
-              <p>
-                Only Ready documents can be submitted, and each one only once.
-              </p>
-              <Link className="button button-dark" href="/documents">
-                Go to My Documents
-              </Link>
-            </div>
-          </div>
-        )}
+        {/* With no documents to share, the form opens on "Upload a new file". */}
+        <SubmitMaterialForm
+          documents={model.documents}
+          selectedId={model.selectedId}
+          subjects={model.subjects}
+          action={action}
+        />
       </div>
     </main>
   );

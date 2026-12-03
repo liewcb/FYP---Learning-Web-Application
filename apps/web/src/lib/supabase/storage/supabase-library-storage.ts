@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type {
   LibraryFileCopy,
+  LibraryFileUpload,
   LibraryStorage,
   StoredLibraryFile,
 } from "@/interfaces/services/library-storage.interface";
@@ -56,6 +57,23 @@ export class SupabaseLibraryStorage implements LibraryStorage {
 
     if (error) {
       throw new Error(`Unable to copy document to the library: ${error.message}`);
+    }
+
+    return { path: data.path };
+  }
+
+  async upload(input: LibraryFileUpload): Promise<StoredLibraryFile> {
+    const path = `${input.submitterId}/${randomUUID()}-${safeFileName(input.fileName)}`;
+    const { data, error } = await this.createServiceClient()
+      .storage.from(libraryBucket)
+      .upload(path, input.body, {
+        cacheControl: "3600",
+        contentType: input.mimeType,
+        upsert: false,
+      });
+
+    if (error) {
+      throw new Error(`Unable to upload the library file: ${error.message}`);
     }
 
     return { path: data.path };

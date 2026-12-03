@@ -4,6 +4,7 @@ import type { LibraryStorage } from "@/interfaces/services/library-storage.inter
 import {
   libraryDecisionRules,
   libraryRules,
+  validateLibraryFile,
   validateLibrarySubmission,
   validateRemovalReason,
   validateReviewNote,
@@ -15,6 +16,7 @@ import {
   type LibraryReviewFilter,
   type LibraryReviewFormState,
   type LibraryReviewModel,
+  type LibrarySubmission,
   type LibrarySubmitFormState,
   type LibrarySubmitFormValues,
   type LibrarySubmitPageModel,
@@ -82,7 +84,8 @@ export class LibraryController {
       this.library.listPublishedSubjects(),
     ]);
 
-    // A document with a pending or published submission cannot be sent again.
+    // Any document can be shared, whatever its extraction status. Only one
+    // with a pending or published submission cannot be sent again.
     const busy = new Set<number>();
 
     for (const material of mine) {
@@ -95,13 +98,14 @@ export class LibraryController {
     }
 
     const available = documents
-      .filter((document) => document.status === "ready" && !busy.has(document.id))
+      .filter((document) => !busy.has(document.id))
       .map((document) => ({
         id: document.id,
         title: document.title,
         fileName: document.fileName,
         sizeBytes: document.data.sizeBytes,
         mimeType: document.data.mimeType,
+        status: document.status,
       }));
 
     return {
@@ -116,6 +120,8 @@ export class LibraryController {
   async submit(input: {
     readonly viewerId: string;
     readonly values: LibrarySubmitFormValues;
+    /** The new file, when the student chose "Upload a new file". */
+    readonly file: File | null;
   }): Promise<LibrarySubmitResult> {
     const { values } = input;
     const fail = (error: string): LibrarySubmitResult => ({
@@ -131,16 +137,16 @@ export class LibraryController {
     const submission = validation.value;
     let storedPath: string | null = null;
 
+    if (submission.documentId === null) {
+      return this.submitUpload(input.viewerId, values, submission, input.file);
+    }
+
     try {
       // The lookup runs with the student's session, so it only finds their own documents.
       const document = await this.documents.findById(submission.documentId);
 
       if (!document) {
         return fail("That document could not be found in My Documents.");
-      }
-
-      if (document.status !== "ready") {
-        return fail("Only documents whose status is Ready can be submitted.");
       }
 
       const data = document.data;
@@ -180,6 +186,63 @@ export class LibraryController {
 
       console.error("Library submission failed.", error);
       return fail("Your material could not be submitted. Please try again.");
+    }
+  }
+
+  /** "Upload a new file": stored only in the library, not in My Documents. */
+  private async submitUpload(
+    viewerId: string,
+    values: LibrarySubmitFormValues,
+    submission: LibrarySubmission,
+    file: File | null,
+  ): Promise<LibrarySubmitResult> {
+    const checked = validateLibraryFile(file);
+
+    if (!checked.ok || !file) {
+      return {
+        ok: false,
+        state: { fieldErrors: { file: checked.ok ? undefined : checked.error }, values },
+      };
+    }
+
+    let storedPath: string | null = null;
+
+    try {
+      const stored = await this.storage.upload({
+        submitterId: viewerId,
+        fileName: file.name,
+        mimeType: checked.mimeType,
+        body: file,
+      });
+      storedPath = stored.path;
+
+      const materialId = await this.library.createSubmission({
+        sourceDocumentId: null,
+        submittedBy: viewerId,
+        title: submission.title,
+        description: submission.description,
+        subjectName: submission.subjectName,
+        moduleCode: submission.moduleCode,
+        tags: submission.tags,
+        storagePath: stored.path,
+        fileName: file.name.slice(-255),
+        mimeType: checked.mimeType,
+        sizeBytes: file.size,
+      });
+
+      return { ok: true, materialId };
+    } catch (error) {
+      if (storedPath) {
+        await this.storage.remove([storedPath]).catch((cleanupError: unknown) => {
+          console.error("Unsubmitted library upload cleanup failed.", cleanupError);
+        });
+      }
+
+      console.error("Library upload failed.", error);
+      return {
+        ok: false,
+        state: { error: "Your file could not be submitted. Please try again.", values },
+      };
     }
   }
 

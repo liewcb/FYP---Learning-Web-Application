@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   libraryRules,
+  parseLibrarySubmissionSource,
+  type LibrarySubmissionSource,
   type LibrarySubmitFormState,
   type LibrarySubmitFormValues,
   type LibrarySubmittableDocument,
 } from "@/models/library/library.model";
-import { formatBytes } from "@/views/documents/document-display";
+import { documentStatusLabels, formatBytes } from "@/views/documents/document-display";
 
 interface SubmitMaterialFormProps {
   readonly documents: readonly LibrarySubmittableDocument[];
@@ -30,6 +32,7 @@ export function SubmitMaterialForm({
   const [state, formAction, pending] = useActionState(action, {});
   const selected = documents.find((document) => document.id === selectedId) ?? null;
   const values: LibrarySubmitFormValues = state.values ?? {
+    source: documents.length > 0 ? "document" : "upload",
     documentId: selected ? String(selected.id) : "",
     title: selected?.title ?? "",
     description: "",
@@ -42,21 +45,51 @@ export function SubmitMaterialForm({
   // The title most recently filled in for the student, so a title they
   // typed themselves is never overwritten when they switch documents.
   const autoTitle = useRef(values.title);
+  const [source, setSource] = useState<LibrarySubmissionSource>(
+    parseLibrarySubmissionSource(values.source),
+  );
+  const [file, setFile] = useState<File | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  function documentChanged(documentId: string) {
+  // React clears the form after each submission, file input included, so the
+  // file shown here is cleared too and the student picks it again.
+  useEffect(() => {
+    const form = formRef.current;
+    const clear = () => setFile(null);
+
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, []);
+
+  function suggestTitle(title: string) {
     const input = titleRef.current;
-    const chosen = documents.find((document) => String(document.id) === documentId);
 
-    if (!input || !chosen) return;
-
-    if (input.value.trim() === "" || input.value === autoTitle.current) {
-      input.value = chosen.title;
-      autoTitle.current = chosen.title;
+    if (input && (input.value.trim() === "" || input.value === autoTitle.current)) {
+      input.value = title;
+      autoTitle.current = title;
     }
   }
 
+  function documentChanged(documentId: string) {
+    const chosen = documents.find((document) => String(document.id) === documentId);
+
+    if (chosen) suggestTitle(chosen.title);
+  }
+
+  function fileChanged(chosen: File | null) {
+    setFile(chosen);
+
+    if (chosen) suggestTitle(chosen.name.replace(/\.(pdf|docx)$/i, ""));
+  }
+
   return (
-    <form className="module-card lib-submit-form" action={formAction} noValidate>
+    <form
+      ref={formRef}
+      className="module-card lib-submit-form"
+      action={formAction}
+      noValidate
+    >
       <div className="module-card-heading">
         <span className="module-icon amber" aria-hidden="true">
           ▤
@@ -67,7 +100,8 @@ export function SubmitMaterialForm({
       </div>
 
       <p className="module-card-copy">
-        A moderator reviews a copy first. Your original stays private.
+        Share one of your documents or upload a new file. An administrator reviews it before
+        anyone else can see it.
       </p>
 
       {state.error ? (
@@ -76,24 +110,99 @@ export function SubmitMaterialForm({
         </p>
       ) : null}
 
-      <div className="form-field">
-        <label htmlFor="library-document">Document</label>
-        <select
-          id="library-document"
-          name="documentId"
-          defaultValue={values.documentId}
-          onChange={(event) => documentChanged(event.target.value)}
-          aria-invalid={errors.documentId ? true : undefined}
+      <input type="hidden" name="source" value={source} />
+
+      <div className="source-switch" role="tablist" aria-label="File to share">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={source === "document"}
+          className={source === "document" ? "active" : ""}
+          disabled={documents.length === 0}
+          onClick={() => setSource("document")}
         >
-          <option value="">Choose a ready document</option>
-          {documents.map((document) => (
-            <option key={document.id} value={document.id}>
-              {document.title} — {formatBytes(document.sizeBytes)}
-            </option>
-          ))}
-        </select>
-        {errors.documentId ? <p className="field-error">{errors.documentId}</p> : null}
+          From My Documents
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={source === "upload"}
+          className={source === "upload" ? "active" : ""}
+          onClick={() => setSource("upload")}
+        >
+          Upload a new file
+        </button>
       </div>
+
+      {source === "document" ? (
+        <div className="form-field">
+          <label htmlFor="library-document">Document</label>
+          <select
+            id="library-document"
+            name="documentId"
+            defaultValue={values.documentId}
+            onChange={(event) => documentChanged(event.target.value)}
+            aria-invalid={errors.documentId ? true : undefined}
+          >
+            <option value="">Choose one of your documents</option>
+            {documents.map((document) => (
+              <option key={document.id} value={document.id}>
+                {document.title} — {formatBytes(document.sizeBytes)}
+                {document.status === "ready" ? "" : ` (${documentStatusLabels[document.status]})`}
+              </option>
+            ))}
+          </select>
+          {errors.documentId ? (
+            <p className="field-error">{errors.documentId}</p>
+          ) : (
+            <p className="field-hint">
+              A copy is shared; your original in My Documents stays private.
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="form-field upload-file-field">
+          <label className="upload-picker" htmlFor="library-file">
+            <span className="upload-picker-icon" aria-hidden="true">＋</span>
+            <span>
+              <strong>{file ? "Choose a different file" : "Choose a PDF or DOCX"}</strong>
+              <small>Maximum 25 MB · stored only in the library</small>
+            </span>
+            <input
+              ref={fileInput}
+              id="library-file"
+              name="file"
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(event) => fileChanged(event.target.files?.[0] ?? null)}
+              aria-invalid={errors.file ? true : undefined}
+            />
+          </label>
+          {file ? (
+            <div className="selected-upload-file" role="status">
+              <span className="selected-upload-file-icon" aria-hidden="true">
+                {file.name.toLowerCase().endsWith(".pdf") ? "PDF" : "DOC"}
+              </span>
+              <span className="selected-upload-file-details">
+                <strong>{file.name}</strong>
+                <small>{formatBytes(file.size)} · ready to submit</small>
+              </span>
+              <button
+                className="text-action"
+                type="button"
+                onClick={() => {
+                  if (fileInput.current) fileInput.current.value = "";
+                  setFile(null);
+                }}
+                aria-label={`Remove ${file.name}`}
+              >
+                Remove
+              </button>
+            </div>
+          ) : null}
+          {errors.file ? <p className="field-error">{errors.file}</p> : null}
+        </div>
+      )}
 
       <div className="form-field">
         <label htmlFor="library-title">Title</label>

@@ -1,3 +1,7 @@
+import {
+  documentUploadRules,
+  type DocumentStatus,
+} from "@/models/document/document.model";
 import type { Viewer } from "@/models/profile/profile.model";
 
 type SearchParamValue = string | string[] | undefined;
@@ -211,6 +215,15 @@ export interface LibrarySubmittableDocument {
   readonly fileName: string;
   readonly sizeBytes: number;
   readonly mimeType: string;
+  /** Any status can be shared; it is shown so the student knows which copy it is. */
+  readonly status: DocumentStatus;
+}
+
+/** Where a submission's file comes from. */
+export type LibrarySubmissionSource = "document" | "upload";
+
+export function parseLibrarySubmissionSource(value: string): LibrarySubmissionSource {
+  return value === "upload" ? "upload" : "document";
 }
 
 export interface LibrarySubmitPageModel {
@@ -220,6 +233,8 @@ export interface LibrarySubmitPageModel {
 }
 
 export interface LibrarySubmitFormValues {
+  /** "document" (from My Documents) or "upload" (a new file). */
+  readonly source: string;
   readonly documentId: string;
   readonly title: string;
   readonly description: string;
@@ -228,7 +243,9 @@ export interface LibrarySubmitFormValues {
   readonly tags: string;
 }
 
-export type LibrarySubmitFieldErrors = Partial<Record<keyof LibrarySubmitFormValues, string>>;
+export type LibrarySubmitFieldErrors = Partial<
+  Record<keyof LibrarySubmitFormValues | "file", string>
+>;
 
 export interface LibrarySubmitFormState {
   readonly error?: string;
@@ -237,7 +254,8 @@ export interface LibrarySubmitFormState {
 }
 
 export interface LibrarySubmission {
-  readonly documentId: number;
+  /** Null for a file uploaded directly to the library. */
+  readonly documentId: number | null;
   readonly title: string;
   readonly description: string;
   readonly subjectName: string;
@@ -270,15 +288,16 @@ export function validateLibrarySubmission(
   values: LibrarySubmitFormValues,
 ): LibrarySubmissionValidation {
   const fieldErrors: LibrarySubmitFieldErrors = {};
-  const documentId = parseLibraryId(values.documentId);
+  const fromDocument = parseLibrarySubmissionSource(values.source) === "document";
+  const documentId = fromDocument ? parseLibraryId(values.documentId) : null;
   const title = values.title.trim().replace(/\s+/g, " ");
   const description = values.description.trim();
   const subjectName = values.subjectName.trim().replace(/\s+/g, " ");
   const moduleCode = values.moduleCode.trim().toUpperCase();
   const tags = parseLibraryTags(values.tags);
 
-  if (documentId === null) {
-    fieldErrors.documentId = "Choose one of your ready documents.";
+  if (fromDocument && documentId === null) {
+    fieldErrors.documentId = "Choose one of your documents.";
   }
 
   if (title.length < libraryRules.titleMin || title.length > libraryRules.titleMax) {
@@ -305,7 +324,7 @@ export function validateLibrarySubmission(
     fieldErrors.tags = `Keep each tag under ${libraryRules.tagMax} characters.`;
   }
 
-  if (Object.keys(fieldErrors).length > 0 || documentId === null) {
+  if (Object.keys(fieldErrors).length > 0) {
     return { ok: false, fieldErrors };
   }
 
@@ -458,4 +477,40 @@ export function validateRemovalReason(raw: string): LibraryRemovalReasonValidati
   }
 
   return { ok: true, reason: reason || null };
+}
+
+/* ---------- Uploading a new file ---------- */
+
+const libraryFileTypes: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+export type LibraryFileValidation =
+  | { readonly ok: true; readonly mimeType: string }
+  | { readonly ok: false; readonly error: string };
+
+/**
+ * Same file rules as My Documents: one PDF or DOCX up to 25 MB. Some browsers
+ * send no type for DOCX files, so the extension is used as a fallback.
+ */
+export function validateLibraryFile(file: File | null): LibraryFileValidation {
+  if (!file || file.size === 0) {
+    return { ok: false, error: "Choose a PDF or DOCX file to upload." };
+  }
+
+  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const mimeType = (documentUploadRules.allowedMimeTypes as readonly string[]).includes(file.type)
+    ? file.type
+    : libraryFileTypes[extension];
+
+  if (!mimeType) {
+    return { ok: false, error: "Only PDF and DOCX files can be shared." };
+  }
+
+  if (file.size > documentUploadRules.maxBytes) {
+    return { ok: false, error: "The file must be 25 MB or smaller." };
+  }
+
+  return { ok: true, mimeType };
 }

@@ -25,6 +25,7 @@ export async function submitLibraryMaterialAction(
   formData: FormData,
 ): Promise<LibrarySubmitFormState> {
   const values: LibrarySubmitFormValues = {
+    source: field(formData, "source"),
     documentId: field(formData, "documentId"),
     title: field(formData, "title"),
     description: field(formData, "description"),
@@ -46,7 +47,12 @@ export async function submitLibraryMaterialAction(
   }
 
   const library = await createLibraryController();
-  const result = await library.submit({ viewerId: viewer.id, values });
+  const file = formData.get("file");
+  const result = await library.submit({
+    viewerId: viewer.id,
+    values,
+    file: values.source === "upload" && file instanceof File ? file : null,
+  });
 
   if (!result.ok) {
     return result.state;
