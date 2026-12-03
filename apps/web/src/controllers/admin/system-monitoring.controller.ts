@@ -22,13 +22,18 @@ export class SystemMonitoringController {
   ) {}
 
   async load(): Promise<MonitoringModel> {
-    const [overview, heaviestUsers, databaseMs, aiStatus, storageRequests] = await Promise.all([
-      this.monitoring.overview(),
-      this.monitoring.heaviestUsers(8),
-      this.monitoring.pingDatabase().catch(() => null),
-      this.checkAiService(),
-      this.pendingStorageRequests().catch(() => 0),
-    ]);
+    const [overview, heaviestUsers, databaseMs, aiStatus, storageRequests, analysisQuality] =
+      await Promise.all([
+        this.monitoring.overview(),
+        this.monitoring.heaviestUsers(8),
+        this.monitoring.pingDatabase().catch(() => null),
+        this.checkAiService(),
+        this.pendingStorageRequests().catch(() => 0),
+        this.monitoring.analysisQuality(30).catch((error: unknown) => {
+          console.error("Analysis quality summary failed.", error);
+          return null;
+        }),
+      ]);
     const services = this.services(overview, databaseMs, aiStatus);
     const alerts = buildMonitoringAlerts(overview, services, this.platformCapacityBytes);
 
@@ -61,6 +66,7 @@ export class SystemMonitoringController {
     }
 
     return {
+      analysisQuality,
       overview,
       services,
       alerts,

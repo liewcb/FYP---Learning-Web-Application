@@ -4,6 +4,7 @@ import type { AiService } from "@/interfaces/services/ai-service.interface";
 import {
   parseBoundedInteger,
   prepareLearningText,
+  sectionQuizSentences,
   selectRepresentativeSentences,
   trimmedMaterialNotice,
 } from "@/models/analysis/content-analysis.model";
@@ -13,6 +14,17 @@ import {
   type QuizGenerationFormState,
   type QuizGenerationFormValues,
 } from "@/models/quiz/quiz.model";
+
+/** "Quiz me on this section": short and mixed so it fits a quick check. */
+const sectionQuizSettings = {
+  question_count: 5,
+  difficulty: "mixed",
+  question_types: ["multiple_choice", "true_false", "short_answer"],
+} as const;
+
+export type SectionQuizResult =
+  | { readonly ok: true; readonly quizId: number }
+  | { readonly ok: false; readonly error: string };
 
 export class QuizController {
   constructor(
@@ -120,6 +132,42 @@ export class QuizController {
             ? error.message
             : "The quiz could not be generated.",
         values,
+      };
+    }
+  }
+
+  /**
+   * Generates and saves a 5-question quiz from one study-guide section of the
+   * document's latest analysis. The quiz is linked to that analysis, so its
+   * results count towards the section's progress.
+   */
+  async generateForSection(documentId: number, sectionIndex: number): Promise<SectionQuizResult> {
+    try {
+      const analysis = await this.results.findLatestReadyAnalysis(documentId);
+      const section = analysis?.result.study_guide?.sections[sectionIndex];
+
+      if (!analysis || !section) {
+        return { ok: false, error: "This study-guide section could not be found. Analyse the document again." };
+      }
+
+      const sentences = sectionQuizSentences(analysis.result, sectionIndex);
+
+      if (sentences.length < 3) {
+        return { ok: false, error: "This section is too short for a quiz. Try a quiz on the whole document." };
+      }
+
+      const quiz = await this.aiService.generateAndSaveQuiz(documentId, analysis.id, {
+        ...sectionQuizSettings,
+        question_types: [...sectionQuizSettings.question_types],
+        material_title: `Section: ${section.title}`.slice(0, 200),
+        sentences,
+      });
+
+      return { ok: true, quizId: quiz.quiz_id };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof Error ? error.message : "The section quiz could not be generated.",
       };
     }
   }

@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 
 import {
   createProfileController,
   createQuizAttemptController,
   createQuizController,
 } from "@/lib/dependencies/server";
+import type { SectionQuizFormState } from "@/models/analysis/content-analysis.model";
 import type { QuizAttemptOutcome } from "@/models/quiz/quiz-attempt.model";
 import type {
   QuizGenerationFormState,
@@ -86,4 +88,32 @@ export async function submitQuizAttemptAction(
   }
 
   return outcome;
+}
+
+/** "Quiz me on this section" from a study guide; opens the new quiz. */
+export async function generateSectionQuizAction(
+  _previous: SectionQuizFormState,
+  formData: FormData,
+): Promise<SectionQuizFormState> {
+  const profiles = await createProfileController();
+
+  if (!(await profiles.currentViewer())) {
+    return { error: "Your session expired. Sign in and try again." };
+  }
+
+  const document = documentId(formData);
+  const section = Number(field(formData, "sectionIndex"));
+
+  if (document === null || !Number.isSafeInteger(section) || section < 0) {
+    return { error: "This section could not be found." };
+  }
+
+  const result = await (await createQuizController()).generateForSection(document, section);
+
+  if (!result.ok) {
+    return { error: result.error };
+  }
+
+  revalidatePath("/quizzes");
+  redirect(`/quizzes?quizId=${result.quizId}`);
 }

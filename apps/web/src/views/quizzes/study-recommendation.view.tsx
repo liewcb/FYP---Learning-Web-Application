@@ -51,6 +51,11 @@ export function StudyRecommendationView({
                   ))}
                 </ul>
               ) : null}
+              {topic.reviseHref ? (
+                <Link className="text-action" href={topic.reviseHref}>
+                  Open this section in your study guide →
+                </Link>
+              ) : null}
             </article>
           ))}
         </div>

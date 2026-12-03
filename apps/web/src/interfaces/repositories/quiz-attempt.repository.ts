@@ -23,6 +23,8 @@ export interface QuizAttemptRepository {
   /** Newest first. Pass a quiz id to list attempts for one quiz only. */
   listAttempts(options: { limit: number; quizId?: number }): Promise<QuizAttemptSummary[]>;
   findReview(attemptId: number): Promise<QuizAttemptReview | null>;
+  /** Newest graded attempts at quizzes made from one analysis. */
+  listGradedAttemptIdsForAnalysis(analysisId: number, limit: number): Promise<number[]>;
   /** The material a recommendation is built from; null context when the quiz has no analysis. */
   findRecommendationInputs(
     quizId: number,

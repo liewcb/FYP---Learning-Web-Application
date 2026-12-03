@@ -206,6 +206,13 @@ class SupabasePersistence:
                         if result.selection is not None
                         else {}
                     ),
+                    # Evaluation figures (grounding, coverage, keyword
+                    # agreement, timing), read by the admin quality summary.
+                    **(
+                        {"quality": result.quality.model_dump(mode="json")}
+                        if result.quality is not None
+                        else {}
+                    ),
                 },
                 # Gemini study notes; null when no guide could be written.
                 "study_guide": (

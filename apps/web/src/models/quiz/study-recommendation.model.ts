@@ -1,3 +1,5 @@
+import { studySectionHref } from "@/models/analysis/content-analysis.model";
+
 /**
  * Study recommendations (Take Quiz use case, steps 8-10).
  *
@@ -27,6 +29,8 @@ export interface RecommendationQuestion {
 
 export interface RecommendationTopic {
   readonly label: string;
+  /** The study-guide section that explains this topic, when there is one. */
+  readonly section?: { readonly index: number; readonly title: string };
   readonly keywords: readonly string[];
   readonly sentenceIndexes: readonly number[];
   readonly sentences: readonly string[];
@@ -46,7 +50,12 @@ export interface RecommendationContext {
 }
 
 export interface TopicPerformance {
+  /** The study-guide section title when known, otherwise the NLP topic label. */
   readonly label: string;
+  readonly topicIndex: number;
+  readonly sectionIndex: number | null;
+  /** Opens the matching study-guide section. */
+  readonly reviseHref: string | null;
   readonly keywords: readonly string[];
   readonly correct: number;
   readonly total: number;
@@ -62,6 +71,8 @@ export interface StudyRecommendation {
   readonly steps: readonly string[];
   readonly weakTopics: readonly TopicPerformance[];
   readonly strongTopics: readonly TopicPerformance[];
+  /** Every topic the attempt touched, used for study-guide section progress. */
+  readonly topicResults: readonly TopicPerformance[];
   readonly missedPositions: readonly number[];
   readonly links: {
     readonly revise?: string;
@@ -153,28 +164,45 @@ function topicPerformance(
   questions: readonly RecommendationQuestion[],
   context: RecommendationContext,
 ): TopicPerformance[] {
-  const grouped = new Map<number, RecommendationQuestion[]>();
+  // Questions are grouped by study-guide section when the topic has one, so
+  // two NLP topics explained by the same section are reported once.
+  const grouped = new Map<string, { topics: number[]; questions: RecommendationQuestion[] }>();
 
   for (const question of questions) {
     const topic = topicForQuestion(question, context.topics, context.analysisSentenceCount);
 
     if (topic !== null) {
-      grouped.set(topic, [...(grouped.get(topic) ?? []), question]);
+      const section = context.topics[topic].section;
+      const key = section ? `section:${section.index}` : `topic:${topic}`;
+      const group = grouped.get(key) ?? { topics: [], questions: [] };
+
+      if (!group.topics.includes(topic)) group.topics.push(topic);
+      group.questions.push(question);
+      grouped.set(key, group);
     }
   }
 
-  return [...grouped.entries()].map(([index, topicQuestions]) => {
+  return [...grouped.values()].map(({ topics, questions: topicQuestions }) => {
+    const index = topics[0];
     const topic = context.topics[index];
+    const merged: RecommendationTopic = {
+      ...topic,
+      keywords: [...new Set(topics.flatMap((i) => context.topics[i].keywords))],
+      sentences: topics.flatMap((i) => context.topics[i].sentences),
+    };
     const correct = topicQuestions.filter((question) => question.isCorrect).length;
 
     return {
-      label: topic.label,
-      keywords: topic.keywords,
+      label: topic.section?.title ?? topic.label,
+      topicIndex: index,
+      sectionIndex: topic.section?.index ?? null,
+      reviseHref: topic.section ? studySectionHref(context.documentId, topic.section.index) : null,
+      keywords: merged.keywords,
       correct,
       total: topicQuestions.length,
       percentage: Math.round((correct / topicQuestions.length) * 100),
       keySentences: keySentencesFor(
-        topic,
+        merged,
         topicQuestions.filter((question) => !question.isCorrect),
         context.importantSentences,
       ),
@@ -253,6 +281,7 @@ export function buildStudyRecommendation(
     steps,
     weakTopics,
     strongTopics,
+    topicResults: topics,
     missedPositions: missed.map((question) => question.position),
     links: context
       ? {

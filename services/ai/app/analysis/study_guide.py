@@ -27,8 +27,10 @@ from app.quiz.service import (
 )
 
 from .schemas import (
+    ConceptRelation,
     ContentAnalysisResponse,
     GlossaryEntry,
+    GroundingStats,
     StudyGuide,
     StudyGuideCheck,
     StudyGuidePoint,
@@ -52,6 +54,7 @@ MAX_KEY_TERMS = 6
 MAX_SELF_CHECKS = 2
 MAX_GLOSSARY = 15
 MAX_SOURCES_PER_ITEM = 3
+MAX_RELATIONS = 24
 MAX_SOURCE_CHARACTERS = 400
 
 # Gemini accepts only a subset of JSON Schema, so this stays small and the
@@ -113,8 +116,24 @@ GEMINI_STUDY_GUIDE_SCHEMA: dict[str, Any] = {
                 "required": ["term", "definition", "source_sentence_indexes"],
             },
         },
+        "relations": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "from": {"type": "string"},
+                    "relation": {"type": "string"},
+                    "to": {"type": "string"},
+                    "source_sentence_indexes": {
+                        "type": "array",
+                        "items": {"type": "integer"},
+                    },
+                },
+                "required": ["from", "relation", "to", "source_sentence_indexes"],
+            },
+        },
     },
-    "required": ["overview", "sections", "glossary"],
+    "required": ["overview", "sections", "glossary", "relations"],
 }
 
 
@@ -143,10 +162,20 @@ class _RawGlossaryEntry(BaseModel):
     source_sentence_indexes: list[int] = Field(default_factory=list)
 
 
+class _RawRelation(BaseModel):
+    model_config = {"populate_by_name": True}
+
+    source: str = Field(alias="from")
+    relation: str
+    target: str = Field(alias="to")
+    source_sentence_indexes: list[int] = Field(default_factory=list)
+
+
 class _RawStudyGuide(BaseModel):
     overview: str
     sections: list[_RawSection] = Field(default_factory=list)
     glossary: list[_RawGlossaryEntry] = Field(default_factory=list)
+    relations: list[_RawRelation] = Field(default_factory=list)
 
 
 class StudyGuideError(RuntimeError):
@@ -279,6 +308,11 @@ Write:
 - glossary: up to {MAX_GLOSSARY} important terms and acronyms from the material,
   each with a one-sentence definition and the [numbers] of sentences that use it.
   Expand acronyms. Skip generic words.
+- relations: 8-{MAX_RELATIONS} relationships between the key concepts, for a concept
+  map. "from" and "to" are concept names exactly as used in key_terms or the
+  glossary; "relation" is a short lowercase verb phrase (2-4 words) such as
+  "is part of", "prevents", "is measured by". Each lists the [numbers] of the
+  sentences that state the relationship. Do not link a concept to itself.
 
 Rules:
 - Use only facts supported by the numbered sentences. You may expand a standard
@@ -299,6 +333,31 @@ Source material:
         raw: _RawStudyGuide, sentences: list[str], topic_count: int
     ) -> StudyGuide:
         """Keep only content that cites real sentences, and cap every list."""
+
+        stats = GroundingStats(
+            sections_returned=len(raw.sections),
+            points_returned=sum(len(section.key_points) for section in raw.sections),
+            citations_returned=sum(
+                len(point.source_sentence_indexes)
+                for section in raw.sections
+                for point in section.key_points
+            )
+            + sum(len(entry.source_sentence_indexes) for entry in raw.glossary),
+            citations_valid=sum(
+                1
+                for section in raw.sections
+                for point in section.key_points
+                for i in point.source_sentence_indexes
+                if 0 <= i < len(sentences)
+            )
+            + sum(
+                1
+                for entry in raw.glossary
+                for i in entry.source_sentence_indexes
+                if 0 <= i < len(sentences)
+            ),
+            glossary_returned=len(raw.glossary),
+        )
 
         def sources(indexes: list[int]) -> list[StudyGuideSource]:
             valid = sorted({i for i in indexes if 0 <= i < len(sentences)})
@@ -357,8 +416,79 @@ Source material:
             seen_terms.add(term.casefold())
             glossary.append(GlossaryEntry(term=term, definition=definition, sources=cited))
 
+        kept_sections = sections[:MAX_SECTIONS]
+        relations = GeminiStudyGuideWriter._ground_relations(
+            raw.relations,
+            sentences,
+            known_terms=[term for section in kept_sections for term in section.key_terms]
+            + [entry.term for entry in glossary],
+            sources=sources,
+        )
+        stats.relations_returned = len(raw.relations)
+        stats.relations_kept = len(relations)
+        kept_glossary = glossary[:MAX_GLOSSARY]
+        stats.sections_kept = len(kept_sections)
+        stats.points_kept = sum(len(section.key_points) for section in kept_sections)
+        stats.glossary_kept = len(kept_glossary)
+
         return StudyGuide(
             overview=_clean(raw.overview, 800),
-            sections=sections[:MAX_SECTIONS],
-            glossary=glossary[:MAX_GLOSSARY],
+            sections=kept_sections,
+            glossary=kept_glossary,
+            relations=relations,
+            grounding=stats,
         )
+
+    @staticmethod
+    def _ground_relations(
+        raw_relations: list[_RawRelation],
+        sentences: list[str],
+        *,
+        known_terms: list[str],
+        sources: Any,
+    ) -> list[ConceptRelation]:
+        """Keep a relationship only when it cites real sentences and both of
+        its concepts are either known terms of the guide or appear in the
+        cited sentences, so the concept map cannot invent connections."""
+
+        canonical = {term.casefold(): term for term in known_terms}
+        kept: list[ConceptRelation] = []
+        seen: set[tuple[str, str, str]] = set()
+
+        for raw in raw_relations:
+            source_name = _clean(raw.source, 60)
+            target_name = _clean(raw.target, 60)
+            relation = _clean(raw.relation, 40).lower()
+            cited = sources(raw.source_sentence_indexes)
+
+            if not source_name or not target_name or not relation or not cited:
+                continue
+            if source_name.casefold() == target_name.casefold():
+                continue
+
+            cited_text = " ".join(sentences[source.index] for source in cited).casefold()
+
+            def grounded(name: str) -> bool:
+                return name.casefold() in canonical or name.casefold() in cited_text
+
+            if not (grounded(source_name) and grounded(target_name)):
+                continue
+
+            source_name = canonical.get(source_name.casefold(), source_name)
+            target_name = canonical.get(target_name.casefold(), target_name)
+            key = (source_name.casefold(), relation, target_name.casefold())
+
+            if key in seen:
+                continue
+
+            seen.add(key)
+            kept.append(
+                ConceptRelation(
+                    source=source_name, relation=relation, target=target_name, sources=cited
+                )
+            )
+
+            if len(kept) >= MAX_RELATIONS:
+                break
+
+        return kept

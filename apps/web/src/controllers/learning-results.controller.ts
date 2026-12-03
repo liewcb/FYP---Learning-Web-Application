@@ -17,4 +17,5 @@ export class LearningResultsController {
   savedQuiz(quizId: number): Promise<SavedQuiz | null> {
     return this.results.findSavedQuiz(quizId);
   }
+
 }

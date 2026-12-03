@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { signOutAction } from "@/app/auth/actions";
+import { generateSectionQuizAction } from "@/app/quizzes/actions";
 import {
   analyseContentAction,
   uploadDocumentAction,
@@ -11,11 +12,13 @@ import {
   createDocumentController,
   createLearningResultsController,
   createProfileController,
+  createQuizAttemptController,
 } from "@/lib/dependencies/server";
 import { adminBasePath } from "@/models/admin/admin.model";
 import { authRoutes } from "@/models/auth/auth-routes";
 import type {
   SavedContentAnalysis,
+  SectionProgress,
 } from "@/models/analysis/content-analysis.model";
 import type {
   DocumentStudySource,
@@ -67,6 +70,7 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
   );
   let analysisSource: DocumentStudySource | null = null;
   let savedAnalysis: SavedContentAnalysis | null = null;
+  let sectionProgress: SectionProgress[] = [];
 
   if (selectedDocument) {
     const content = await controller.content(selectedDocument.id);
@@ -80,6 +84,12 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
         sentenceCount: content.sentenceCount,
       };
       savedAnalysis = await learningResults.latestAnalysis(selectedDocument.id);
+
+      // Study-guide progress from the student's recent quizzes on this analysis.
+      if (savedAnalysis?.result.study_guide) {
+        const attempts = await createQuizAttemptController();
+        sectionProgress = await attempts.sectionProgress(savedAnalysis.id);
+      }
     }
   }
 
@@ -93,6 +103,8 @@ export default async function DocumentsPage({ searchParams }: DocumentsPageProps
         )}
         analysisSource={analysisSource}
         savedAnalysis={savedAnalysis}
+        sectionQuizAction={generateSectionQuizAction}
+        sectionProgress={sectionProgress}
         availableAnalysisSources={availableAnalysisSources}
         uploadAction={uploadDocumentAction}
         analysisAction={analyseContentAction}

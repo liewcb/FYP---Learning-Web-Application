@@ -52,6 +52,14 @@ def guide_output() -> dict:
             {"term": "3nf", "definition": "Duplicate entry.", "source_sentence_indexes": [2]},
             {"term": "Ghost", "definition": "No source.", "source_sentence_indexes": [77]},
         ],
+        "relations": [
+            {"from": "normalization", "relation": "Reduces", "to": "duplicated data", "source_sentence_indexes": [0]},
+            {"from": "normalization", "relation": "reduces", "to": "duplicated data", "source_sentence_indexes": [0]},
+            {"from": "3nf", "relation": "removes", "to": "transitive dependencies", "source_sentence_indexes": [2]},
+            {"from": "spaceships", "relation": "orbit", "to": "databases", "source_sentence_indexes": [0]},
+            {"from": "primary key", "relation": "identifies", "to": "row", "source_sentence_indexes": [99]},
+            {"from": "row", "relation": "is", "to": "row", "source_sentence_indexes": [3]},
+        ],
     }
 
 
@@ -200,3 +208,74 @@ def test_saved_analysis_includes_study_guide(monkeypatch):
     saved = persistence.completed[1]
     assert saved.study_guide is not None
     assert saved.study_guide.glossary[0].term == "3NF"
+
+
+def test_relations_are_grounded_and_deduplicated():
+    guide = GeminiStudyGuideWriter.ground(
+        _RawStudyGuide.model_validate(guide_output()), SENTENCES, topic_count=1
+    )
+
+    pairs = [(r.source, r.relation, r.target) for r in guide.relations]
+    # Duplicate merged, "3nf" mapped to the glossary spelling, invented and
+    # uncited links dropped, self-links dropped.
+    assert pairs == [
+        ("normalization", "reduces", "duplicated data"),
+        ("3NF", "removes", "transitive dependencies"),
+    ]
+    assert guide.grounding.relations_returned == 6
+    assert guide.grounding.relations_kept == 2
+
+
+def test_grounding_stats_count_returned_and_kept_content():
+    guide = GeminiStudyGuideWriter.ground(
+        _RawStudyGuide.model_validate(guide_output()), SENTENCES, topic_count=1
+    )
+    stats = guide.grounding
+
+    assert (stats.sections_returned, stats.sections_kept) == (2, 1)
+    assert (stats.points_returned, stats.points_kept) == (3, 1)
+    assert (stats.glossary_returned, stats.glossary_kept) == (3, 1)
+    # Citations: [0,0,99] + [42] + [] for points, [2] + [2] + [77] for glossary.
+    assert (stats.citations_returned, stats.citations_valid) == (7, 4)
+
+
+def test_content_endpoint_reports_quality_figures():
+    response = _post("/analysis/content", {"sentences": SENTENCES}, writer_with(guide_output()))
+
+    quality = response.json()["quality"]
+    assert quality["grounding_rate"] == round(1 / 3, 4)
+    assert quality["citation_validity"] == round(4 / 7, 4)
+    assert 0 < quality["topic_coverage"] <= 1
+    assert 0 <= quality["keyword_agreement"] <= 1
+    assert quality["nlp_ms"] >= 0
+    assert quality["study_guide_ms"] is not None
+
+
+def test_quality_without_a_study_guide():
+    response = _post("/analysis/content", {"sentences": SENTENCES}, None)
+
+    quality = response.json()["quality"]
+    assert quality["grounding_rate"] is None
+    assert quality["study_guide_ms"] is None
+
+
+def test_keyword_agreement_counts_shared_words():
+    from app.analysis.quality import keyword_agreement
+    from app.analysis.schemas import KeywordScore
+
+    result = analysis().model_copy(
+        update={
+            "semantic_keywords": [
+                KeywordScore(term="database normalization", score=0.9, method="keybert"),
+                KeywordScore(term="primary key", score=0.8, method="keybert"),
+            ],
+            "baseline_keywords": [
+                KeywordScore(term="database normalization", score=0.5, method="tfidf"),
+                KeywordScore(term="normal form", score=0.4, method="tfidf"),
+            ],
+        }
+    )
+
+    exact, token = keyword_agreement(result)
+    assert exact == round(1 / 3, 4)
+    assert token == 0.5

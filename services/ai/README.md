@@ -142,6 +142,30 @@ Gemini failure after one retry, the analysis is returned and saved with
 guide lives in `document_analyses.study_guide`, so Gemini runs once per
 analysis, not on every page view.
 
+The same Gemini call also returns `relations` for the **concept map**
+(`source --relation--> target`). A relationship is kept only when it cites
+real sentences and both concepts are either key terms or glossary terms of
+the guide, or appear in the cited sentences.
+
+### Quality figures
+
+Every analysis returns `quality` (also stored in
+`document_analyses.model_info.quality`) for the evaluation:
+
+| Field | Meaning |
+|---|---|
+| `grounding_rate` | Gemini key points kept after citation checks |
+| `citation_validity` | Cited sentence numbers that exist |
+| `topic_coverage` | NLP topics explained by a guide section |
+| `key_sentence_coverage` | Important sentences cited by the guide |
+| `topic_silhouette` | Separation of the chosen topics (-1 to 1) |
+| `keyword_agreement` / `keyword_token_agreement` | KeyBERT vs TF-IDF overlap (exact terms / shared words) |
+| `nlp_ms` / `study_guide_ms` | Time spent by the NLP models and by Gemini |
+
+The raw counts behind the rates are stored in `study_guide.grounding`.
+Administrators see averages over 30 days on the Monitoring page
+(`admin_analysis_quality`).
+
 `GEMINI_ANALYSIS_API_KEY` and `GEMINI_ANALYSIS_MODEL` are optional and fall
 back to `GEMINI_API_KEY` and `GEMINI_MODEL`. Gemini free-tier limits apply per
 Google Cloud project, so a separate key only gets separate limits when it is

@@ -10,7 +10,10 @@ import type {
   KeywordScore,
   SavedContentAnalysis,
 } from "@/models/analysis/content-analysis.model";
-import { parseStudyGuide } from "@/models/analysis/content-analysis.model";
+import {
+  parseAnalysisQuality,
+  parseStudyGuide,
+} from "@/models/analysis/content-analysis.model";
 import type {
   QuizDifficulty,
   QuizQuestionType,
@@ -179,6 +182,7 @@ function analysisResult(row: AnalysisRow): ContentAnalysisResult {
     },
     selection: selection(model.selection),
     study_guide: parseStudyGuide(row.study_guide),
+    quality: parseAnalysisQuality(model.quality),
   };
 }
 
@@ -248,6 +252,7 @@ export class SupabaseLearningResultsRepository implements LearningResultsReposit
       completedAt: row.completed_at ?? "",
     };
   }
+
 
   async listSavedQuizzes(limit: number, documentId?: number): Promise<SavedQuizSummary[]> {
     let query = this.supabase

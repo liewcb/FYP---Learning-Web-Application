@@ -6,17 +6,22 @@ import { useRouter } from "next/navigation";
 import type {
   ContentAnalysisFormState,
   SavedContentAnalysis,
+  SectionProgress,
 } from "@/models/analysis/content-analysis.model";
 import type {
   DocumentStudySource,
   DocumentStudySourceOption,
 } from "@/models/document/document.model";
-import { StudyGuideView } from "@/views/analysis/study-guide.view";
+import { AnalysisQualityView } from "@/views/analysis/analysis-quality.view";
+import { StudyGuideView, type SectionQuizAction } from "@/views/analysis/study-guide.view";
 
 interface ContentAnalysisTesterProps {
   readonly source: DocumentStudySource | null;
   readonly availableSources: readonly DocumentStudySourceOption[];
   readonly savedAnalysis: SavedContentAnalysis | null;
+  /** "Quiz me on this section" and section progress, for uploaded documents. */
+  readonly sectionQuizAction?: SectionQuizAction;
+  readonly sectionProgress?: readonly SectionProgress[];
   readonly action: (
     state: ContentAnalysisFormState,
     formData: FormData,
@@ -45,6 +50,8 @@ export function ContentAnalysisTester({
   source,
   availableSources,
   savedAnalysis,
+  sectionQuizAction,
+  sectionProgress,
 }: ContentAnalysisTesterProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [mode, setMode] = useState<SourceMode>(
@@ -237,7 +244,14 @@ export function ContentAnalysisTester({
             ) : null}
 
             {guide ? (
-              <StudyGuideView guide={guide} />
+              <StudyGuideView
+                guide={guide}
+                // Section quizzes need a saved analysis of an uploaded document.
+                documentId={saved && mode === "upload" && source ? source.id : undefined}
+                rootLabel={source?.title}
+                sectionQuizAction={sectionQuizAction}
+                progress={state.result ? [] : sectionProgress}
+              />
             ) : (
               <p className="quiz-local-note" role="status">
                 No study guide was written for this analysis, so the detailed
@@ -268,6 +282,8 @@ export function ContentAnalysisTester({
                   </ul>
                 </details>
               ) : null}
+
+              {result.quality ? <AnalysisQualityView quality={result.quality} /> : null}
 
               <article className="result-card">
                 <h3>Semantic keywords</h3>

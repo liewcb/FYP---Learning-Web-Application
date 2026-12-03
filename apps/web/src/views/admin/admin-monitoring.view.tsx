@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import {
+  type AnalysisQualitySummary,
   adminMonitoringPath,
   bucketLabels,
   formatStorage,
@@ -249,6 +250,54 @@ export function AdminMonitoringView({ model }: { readonly model: MonitoringModel
           <Figure label="Library reviews waiting" value={overview.community.pendingLibraryMaterials} />
         </div>
       </section>
+
+      {model.analysisQuality ? <AnalysisQualityPanel summary={model.analysisQuality} /> : null}
     </>
+  );
+}
+
+function percentLabel(value: number | null): string {
+  return value === null ? "—" : `${Math.round(value * 100)}%`;
+}
+
+function secondsLabel(ms: number | null): string {
+  return ms === null ? "—" : `${(ms / 1000).toFixed(1)} s`;
+}
+
+/** Content Analysis evaluation, averaged over recent analyses. */
+function AnalysisQualityPanel({ summary }: { readonly summary: AnalysisQualitySummary }) {
+  return (
+    <section className="admin-panel" aria-labelledby="quality-title">
+      <h2 id="quality-title">Content analysis quality</h2>
+      <p className="admin-panel-note">
+        Last {summary.days} days · {summary.analyses} analyses, {summary.withStudyGuide} with a study
+        guide, {summary.measured} with quality figures.
+      </p>
+      <div className="admin-figures">
+        <Figure
+          label="Grounding rate"
+          value={percentLabel(summary.groundingRate)}
+          detail={`${summary.pointsDropped} uncited points dropped`}
+        />
+        <Figure label="Citation validity" value={percentLabel(summary.citationValidity)} />
+        <Figure label="Topic coverage" value={percentLabel(summary.topicCoverage)} />
+        <Figure label="Key sentence coverage" value={percentLabel(summary.keySentenceCoverage)} />
+        <Figure
+          label="Topic separation"
+          value={summary.topicSilhouette === null ? "—" : summary.topicSilhouette.toFixed(2)}
+          detail="Average silhouette (-1 to 1)"
+        />
+        <Figure
+          label="Keyword agreement"
+          value={percentLabel(summary.keywordAgreement)}
+          detail={`${percentLabel(summary.keywordTokenAgreement)} share a word with TF-IDF`}
+        />
+        <Figure
+          label="Average time"
+          value={secondsLabel(summary.nlpMs)}
+          detail={`NLP · ${secondsLabel(summary.studyGuideMs)} study guide`}
+        />
+      </div>
+    </section>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import type {
+  SectionProgress,
   ContentAnalysisFormState,
   SavedContentAnalysis,
 } from "@/models/analysis/content-analysis.model";
@@ -13,6 +14,7 @@ import type {
 import { createStudentNavigation } from "@/models/home/home.model";
 import type { Viewer } from "@/models/profile/profile.model";
 import { ContentAnalysisTester } from "@/views/analysis/content-analysis-tester.view";
+import type { SectionQuizAction } from "@/views/analysis/study-guide.view";
 import { DocumentPreviewButton } from "@/views/documents/document-preview-button.view";
 import {
   documentStatusLabels,
@@ -33,6 +35,8 @@ interface DocumentsViewProps {
   readonly analysisSource: DocumentStudySource | null;
   readonly availableAnalysisSources: readonly DocumentStudySourceOption[];
   readonly savedAnalysis: SavedContentAnalysis | null;
+  readonly sectionQuizAction?: SectionQuizAction;
+  readonly sectionProgress?: readonly SectionProgress[];
   readonly uploadAction: (
     state: DocumentUploadFormState,
     formData: FormData,
@@ -51,6 +55,8 @@ export function DocumentsView({
   analysisSource,
   availableAnalysisSources,
   savedAnalysis,
+  sectionQuizAction,
+  sectionProgress,
   uploadAction,
   analysisAction,
   signOutAction,
@@ -173,6 +179,8 @@ export function DocumentsView({
           source={analysisSource}
           availableSources={availableAnalysisSources}
           savedAnalysis={savedAnalysis}
+          sectionQuizAction={sectionQuizAction}
+          sectionProgress={sectionProgress}
         />
       </div>
     </main>

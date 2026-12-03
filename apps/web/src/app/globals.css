@@ -11013,6 +11013,399 @@ ul.quiz-review-options {
   line-height: 1.5;
 }
 
+.study-guide-progress {
+  flex: none;
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 0.68rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.study-guide-progress.mastered {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.study-guide-progress.on_track {
+  background: var(--info-soft);
+  color: var(--info);
+}
+
+.study-guide-progress.needs_review {
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+
+.study-guide-section > summary .study-guide-progress {
+  margin-left: auto;
+}
+
+.study-guide-section > summary:has(.study-guide-progress)::after {
+  margin-left: 4px;
+}
+
+.study-guide-quiz {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.study-guide-quiz .button {
+  width: auto;
+}
+
+.study-rec-topics .text-action {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+}
+
+.analysis-quality dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.analysis-quality dl > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.35fr) 1fr;
+  gap: 4px 14px;
+}
+
+.analysis-quality dt {
+  color: var(--heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.analysis-quality dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.analysis-quality dd strong {
+  color: var(--ink);
+  font-size: 0.84rem;
+}
+
+.analysis-quality dd span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .analysis-quality dl > div {
+    grid-template-columns: 1fr;
+  }
+}
+
+.study-guide-content {
+  display: grid;
+  gap: 14px;
+}
+
+.study-guide-content[hidden] {
+  display: none;
+}
+
+/* Concept map: section colours work on light and dark surfaces. */
+.concept-map {
+  --cm-0: #3e5bb3;
+  --cm-1: #2f7a5c;
+  --cm-2: #c2410c;
+  --cm-3: #7c3aed;
+  --cm-4: #0e7490;
+  --cm-5: #be185d;
+  --cm-6: #a16207;
+  --cm-7: #475569;
+  --cm-none: #94a3b8;
+
+  display: grid;
+  gap: 12px;
+}
+
+.cm-s0 { --cm: var(--cm-0); }
+.cm-s1 { --cm: var(--cm-1); }
+.cm-s2 { --cm: var(--cm-2); }
+.cm-s3 { --cm: var(--cm-3); }
+.cm-s4 { --cm: var(--cm-4); }
+.cm-s5 { --cm: var(--cm-5); }
+.cm-s6 { --cm: var(--cm-6); }
+.cm-s7 { --cm: var(--cm-7); }
+.cm-none { --cm: var(--cm-none); }
+
+.concept-map-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cm);
+}
+
+/* The map keeps its natural size and scrolls sideways when it is wide. */
+.concept-map-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-soft);
+}
+
+.concept-map-canvas {
+  display: block;
+  max-width: none;
+  margin: 0 auto;
+}
+
+.concept-map-canvas marker path {
+  fill: var(--muted);
+}
+
+.concept-lane {
+  fill: var(--cm);
+  fill-opacity: 0.06;
+}
+
+.concept-link path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.concept-link.tree path {
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
+.concept-link.cross path,
+.concept-link.loop path {
+  stroke-dasharray: 5 4;
+}
+
+.concept-link text {
+  fill: var(--muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  font-style: italic;
+  paint-order: stroke;
+  stroke: var(--surface-soft);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.concept-link.active path {
+  stroke: var(--heading);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+.concept-link.active text {
+  fill: var(--heading);
+}
+
+.concept-link.dim {
+  opacity: 0.15;
+}
+
+.concept-box text {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.concept-box.root rect {
+  fill: var(--primary);
+  stroke: var(--primary);
+}
+
+.concept-box.root text {
+  fill: var(--on-primary);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.concept-box.section ellipse {
+  fill: var(--surface);
+  stroke: var(--cm);
+  stroke-width: 2.5;
+}
+
+.concept-box.section text {
+  fill: var(--heading);
+  font-weight: 800;
+}
+
+.concept-box.concept {
+  cursor: pointer;
+  outline: none;
+}
+
+.concept-box.concept rect {
+  fill: var(--surface);
+  stroke: var(--cm);
+  stroke-width: 1.5;
+}
+
+.concept-box.concept:hover rect,
+.concept-box.concept:focus-visible rect,
+.concept-box.concept.selected rect {
+  fill: var(--cm);
+  fill-opacity: 0.14;
+  stroke-width: 2.5;
+}
+
+.concept-box.dim {
+  opacity: 0.3;
+}
+
+.concept-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* Full map window: reuses the document viewer window. */
+.original-viewer-dialog.concept-map-dialog {
+  width: min(1280px, calc(100vw - 32px));
+}
+
+.concept-map-zoombar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 18px;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.concept-map-zoombar button {
+  min-width: 38px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  background: var(--surface);
+  color: var(--heading);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 750;
+}
+
+.concept-map-zoombar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.concept-map-zoombar span {
+  min-width: 48px;
+  text-align: center;
+}
+
+.concept-map-zoombar .concept-map-fit {
+  margin-left: auto;
+}
+
+.concept-map-full {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+.concept-map-stage {
+  overflow: auto;
+  padding: 12px;
+  background: var(--surface-soft);
+}
+
+.concept-map-full .concept-map-detail {
+  overflow-y: auto;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+}
+
+@media (max-width: 860px) {
+  .concept-map-full {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .concept-map-full .concept-map-detail {
+    max-height: 32dvh;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+
+.concept-map-detail {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  font-size: 0.82rem;
+}
+
+.concept-map-detail h4 {
+  letter-spacing: normal;
+  text-transform: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  color: var(--heading);
+  font-size: 0.95rem;
+}
+
+.concept-map-detail p {
+  margin: 0 0 8px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.concept-map-section {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.concept-map-hint {
+  color: var(--muted);
+}
+
+.concept-map-links {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 8px;
+  padding-left: 18px;
+  color: var(--ink);
+}
+
+.concept-map-links em {
+  color: var(--info);
+  font-style: normal;
+  font-weight: 650;
+}
+
+.concept-map-detail summary {
+  color: var(--info);
+  cursor: pointer;
+  font-size: 0.76rem;
+  font-weight: 650;
+}
+
+.study-guide-switch {
+  justify-self: start;
+}
+
 .analysis-details {
   border-top: 1px solid var(--line);
   padding-top: 14px;

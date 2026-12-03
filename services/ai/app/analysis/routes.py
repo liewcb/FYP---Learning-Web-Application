@@ -3,6 +3,7 @@
 from functools import lru_cache
 
 import logging
+import time
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -18,6 +19,7 @@ from .schemas import (
 )
 from app.quiz.service import GeminiNotConfiguredError
 
+from .quality import measure_quality
 from .service import ContentAnalyzer
 from .study_guide import GeminiStudyGuideWriter, StudyGuideError
 
@@ -48,28 +50,47 @@ def get_study_guide_writer() -> GeminiStudyGuideWriter | None:
         return None
 
 
-def _with_study_guide(
-    result: ContentAnalysisResponse,
+def _elapsed_ms(started: float) -> int:
+    return round((time.perf_counter() - started) * 1000)
+
+
+def _analyse_with_study_guide(
+    analyzer: ContentAnalyzer,
     request: ContentAnalysisRequest,
     writer: GeminiStudyGuideWriter | None,
 ) -> ContentAnalysisResponse:
-    """Add Gemini study notes when possible; the NLP result is kept either way."""
+    """Run the NLP pipeline, add Gemini study notes when possible (the NLP
+    result is kept either way) and record the evaluation figures."""
 
-    if writer is None or not request.include_study_guide:
-        return result
+    started = time.perf_counter()
+    result = analyzer.analyse(request)
+    nlp_ms = _elapsed_ms(started)
+    study_guide_ms: int | None = None
 
-    try:
-        guide = writer.write(list(request.sentences), result)
-    except StudyGuideError:
-        logger.warning("Study guide unavailable; returning the NLP analysis only.", exc_info=True)
-        return result
+    if writer is not None and request.include_study_guide:
+        started = time.perf_counter()
+        try:
+            guide = writer.write(list(request.sentences), result)
+        except StudyGuideError:
+            logger.warning(
+                "Study guide unavailable; returning the NLP analysis only.", exc_info=True
+            )
+        else:
+            result = result.model_copy(
+                update={
+                    "study_guide": guide,
+                    "model": result.model.model_copy(
+                        update={"study_guide_model": writer.model_name}
+                    ),
+                }
+            )
+        study_guide_ms = _elapsed_ms(started)
 
     return result.model_copy(
         update={
-            "study_guide": guide,
-            "model": result.model.model_copy(
-                update={"study_guide_model": writer.model_name}
-            ),
+            "quality": measure_quality(
+                result, nlp_ms=nlp_ms, study_guide_ms=study_guide_ms
+            )
         }
     )
 
@@ -95,7 +116,7 @@ def analyse_content(
     function runs. Depends(...) supplies the cached ContentAnalyzer.
     """
 
-    return _with_study_guide(analyzer.analyse(request), request, writer)
+    return _analyse_with_study_guide(analyzer, request, writer)
 
 
 @router.post(
@@ -129,16 +150,14 @@ def analyse_content_and_save(
         request.model_dump(exclude={"document_id"})
     )
     try:
-        result = analyzer.analyse(analysis_request)
+        # Gemini failures never fail the analysis: the NLP result is saved alone.
+        result = _analyse_with_study_guide(analyzer, analysis_request, writer)
     except Exception as error:
         _try_fail_analysis(persistence, analysis_id, "Content analysis failed.")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Content analysis failed.",
         ) from error
-
-    # Gemini failures never fail the analysis: the NLP result is saved alone.
-    result = _with_study_guide(result, analysis_request, writer)
 
     try:
         persistence.complete_analysis(analysis_id, result)

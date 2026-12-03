@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { SystemMonitoringRepository } from "@/interfaces/repositories/system-monitoring.repository";
 import type {
+  AnalysisQualitySummary,
   ActivityDay,
   StorageBucketUsage,
   StorageHeavyUser,
@@ -164,5 +165,36 @@ export class SupabaseSystemMonitoringRepository implements SystemMonitoringRepos
     }
 
     return Math.round(performance.now() - started);
+  }
+
+  async analysisQuality(days: number): Promise<AnalysisQualitySummary> {
+    const { data, error } = await this.supabase.rpc("admin_analysis_quality", { p_days: days });
+
+    if (error) {
+      throw new Error(`Unable to load analysis quality: ${error.message}`);
+    }
+
+    const row = (data ?? {}) as Record<string, unknown>;
+    const number = (key: string) =>
+      row[key] === null || row[key] === undefined || Number.isNaN(Number(row[key]))
+        ? null
+        : Number(row[key]);
+
+    return {
+      days: number("days") ?? days,
+      analyses: number("analyses") ?? 0,
+      withStudyGuide: number("with_study_guide") ?? 0,
+      measured: number("measured") ?? 0,
+      groundingRate: number("grounding_rate"),
+      citationValidity: number("citation_validity"),
+      topicCoverage: number("topic_coverage"),
+      keySentenceCoverage: number("key_sentence_coverage"),
+      topicSilhouette: number("topic_silhouette"),
+      keywordAgreement: number("keyword_agreement"),
+      keywordTokenAgreement: number("keyword_token_agreement"),
+      nlpMs: number("nlp_ms"),
+      studyGuideMs: number("study_guide_ms"),
+      pointsDropped: number("points_dropped") ?? 0,
+    };
   }
 }

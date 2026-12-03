@@ -175,6 +175,30 @@ class GlossaryEntry(BaseModel):
     sources: list[StudyGuideSource] = Field(min_length=1)
 
 
+class ConceptRelation(BaseModel):
+    """One labelled link in the concept map: source --relation--> target."""
+
+    source: str
+    relation: str
+    target: str
+    sources: list[StudyGuideSource] = Field(min_length=1)
+
+
+class GroundingStats(BaseModel):
+    """How much of Gemini's answer survived the citation checks."""
+
+    sections_returned: int = 0
+    sections_kept: int = 0
+    points_returned: int = 0
+    points_kept: int = 0
+    citations_returned: int = 0
+    citations_valid: int = 0
+    glossary_returned: int = 0
+    glossary_kept: int = 0
+    relations_returned: int = 0
+    relations_kept: int = 0
+
+
 class StudyGuide(BaseModel):
     """Readable study notes written by Gemini from the NLP analysis.
 
@@ -185,6 +209,48 @@ class StudyGuide(BaseModel):
     overview: str
     sections: list[StudyGuideSection] = Field(min_length=1)
     glossary: list[GlossaryEntry] = Field(default_factory=list)
+    relations: list[ConceptRelation] = Field(
+        default_factory=list,
+        description="Concept map: grounded relationships between key concepts.",
+    )
+    grounding: GroundingStats | None = Field(
+        default=None,
+        description="Counts of returned versus kept content, for evaluation.",
+    )
+
+
+class AnalysisQuality(BaseModel):
+    """Evaluation figures recorded with every analysis.
+
+    Rates are between 0 and 1. Fields about the study guide are None when no
+    guide was written.
+    """
+
+    grounding_rate: float | None = Field(
+        default=None, description="Share of Gemini key points kept after citation checks."
+    )
+    citation_validity: float | None = Field(
+        default=None, description="Share of Gemini's cited sentence numbers that exist."
+    )
+    topic_coverage: float | None = Field(
+        default=None, description="Share of NLP topics explained by a study-guide section."
+    )
+    key_sentence_coverage: float | None = Field(
+        default=None, description="Share of important sentences cited by the study guide."
+    )
+    topic_silhouette: float | None = Field(
+        default=None, description="Separation of the chosen topic grouping (-1 to 1)."
+    )
+    keyword_agreement: float = Field(
+        description="Jaccard overlap of KeyBERT and TF-IDF keyword lists (exact terms)."
+    )
+    keyword_token_agreement: float = Field(
+        description="Share of KeyBERT keywords sharing a word with a TF-IDF keyword."
+    )
+    nlp_ms: int = Field(description="Time spent by the local NLP pipeline.")
+    study_guide_ms: int | None = Field(
+        default=None, description="Time spent writing the Gemini study guide."
+    )
 
 
 class ContentAnalysisResponse(BaseModel):
@@ -196,6 +262,7 @@ class ContentAnalysisResponse(BaseModel):
     concepts: list[ConceptResult]
     model: AnalysisModelInfo
     selection: AnalysisSelection | None = None
+    quality: AnalysisQuality | None = None
     study_guide: StudyGuide | None = Field(
         default=None,
         description=(

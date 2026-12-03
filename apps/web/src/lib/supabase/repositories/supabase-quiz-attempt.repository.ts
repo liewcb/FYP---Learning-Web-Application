@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+import { parseStudyGuide } from "@/models/analysis/content-analysis.model";
 import type {
   QuestionSources,
   QuizAttemptRepository,
@@ -166,6 +167,23 @@ export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
     };
   }
 
+  async listGradedAttemptIdsForAnalysis(analysisId: number, limit: number): Promise<number[]> {
+    // Row-level security returns the signed-in student's own attempts only.
+    const { data, error } = await this.supabase
+      .from("quiz_attempts")
+      .select("id, quizzes!inner(analysis_id)")
+      .eq("quizzes.analysis_id", analysisId)
+      .eq("status", "graded")
+      .order("id", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(`Unable to load quiz attempts: ${error.message}`);
+    }
+
+    return ((data ?? []) as { id: number }[]).map((row) => row.id);
+  }
+
   async findRecommendationInputs(quizId: number, attemptId: number) {
     const [quiz, questions, previous] = await Promise.all([
       this.supabase.from("quizzes").select("id, document_id, analysis_id").eq("id", quizId).maybeSingle(),
@@ -213,7 +231,7 @@ export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
     if (quizRow.analysis_id !== null) {
       const { data, error } = await this.supabase
         .from("document_analyses")
-        .select("sentence_count, topics, important_sentences")
+        .select("sentence_count, topics, important_sentences, study_guide")
         .eq("id", quizRow.analysis_id)
         .maybeSingle();
 
@@ -221,7 +239,12 @@ export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
         throw new Error(`Unable to load the analysis: ${error.message}`);
       }
 
-      const row = data as { sentence_count: number | null; topics: unknown; important_sentences: unknown } | null;
+      const row = data as {
+        sentence_count: number | null;
+        topics: unknown;
+        important_sentences: unknown;
+        study_guide: unknown;
+      } | null;
 
       if (row) {
         analysisSentenceCount = row.sentence_count;
@@ -239,6 +262,21 @@ export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
               }]
             : [];
         });
+        // Each NLP topic is linked to the first study-guide section that explains it.
+        const guide = parseStudyGuide(row.study_guide);
+
+        if (guide) {
+          topics = topics.map((topic, index) => {
+            const sectionIndex = guide.sections.findIndex((section) =>
+              section.topic_indexes.includes(index),
+            );
+
+            return sectionIndex === -1
+              ? topic
+              : { ...topic, section: { index: sectionIndex, title: guide.sections[sectionIndex].title } };
+          });
+        }
+
         importantSentences = (Array.isArray(row.important_sentences) ? row.important_sentences : [])
           .map((item: unknown) => (item ?? {}) as { text?: unknown; score?: unknown })
           .filter((item) => typeof item.text === "string")

@@ -69,10 +69,20 @@ export interface GlossaryEntry {
  * and glossary entry cites the sentences it came from. Absent when no Gemini
  * key is configured, Gemini failed, or the analysis predates the feature.
  */
+/** One labelled link of the concept map: source --relation--> target. */
+export interface ConceptRelation {
+  readonly source: string;
+  readonly relation: string;
+  readonly target: string;
+  readonly sources: readonly StudyGuideSource[];
+}
+
 export interface StudyGuide {
   readonly overview: string;
   readonly sections: readonly StudyGuideSection[];
   readonly glossary: readonly GlossaryEntry[];
+  /** Empty on guides written before the concept map was added. */
+  readonly relations: readonly ConceptRelation[];
 }
 
 export interface ContentAnalysisResult {
@@ -92,6 +102,21 @@ export interface ContentAnalysisResult {
   };
   readonly selection?: AnalysisSelection;
   readonly study_guide?: StudyGuide | null;
+  /** Evaluation figures; absent on analyses made before they were recorded. */
+  readonly quality?: AnalysisQuality | null;
+}
+
+/** Evaluation figures the AI service records with each analysis (0-1 rates). */
+export interface AnalysisQuality {
+  readonly grounding_rate: number | null;
+  readonly citation_validity: number | null;
+  readonly topic_coverage: number | null;
+  readonly key_sentence_coverage: number | null;
+  readonly topic_silhouette: number | null;
+  readonly keyword_agreement: number;
+  readonly keyword_token_agreement: number;
+  readonly nlp_ms: number;
+  readonly study_guide_ms: number | null;
 }
 
 /** The response from the trusted endpoint after it has written an analysis row. */
@@ -105,6 +130,18 @@ export interface SavedContentAnalysis {
   readonly documentId: number;
   readonly result: ContentAnalysisResult;
   readonly completedAt: string;
+}
+
+/** How a student is doing on one study-guide section, from recent quizzes. */
+export interface SectionProgress {
+  readonly sectionIndex: number;
+  readonly level: "mastered" | "on_track" | "needs_review";
+  readonly correct: number;
+  readonly total: number;
+}
+
+export interface SectionQuizFormState {
+  readonly error?: string;
 }
 
 /**
@@ -336,5 +373,96 @@ export function parseStudyGuide(value: unknown): StudyGuide | null {
       : [];
   });
 
-  return { overview: text(guide.overview), sections, glossary };
+  const relations: ConceptRelation[] = recordList(guide.relations).flatMap((relation) => {
+    const sources = guideSources(relation.sources);
+
+    return text(relation.source) && text(relation.target) && text(relation.relation) && sources.length > 0
+      ? [
+          {
+            source: text(relation.source),
+            relation: text(relation.relation),
+            target: text(relation.target),
+            sources,
+          },
+        ]
+      : [];
+  });
+
+  return { overview: text(guide.overview), sections, glossary, relations };
+}
+
+/**
+ * Sentences a section quiz is generated from: the sentences the section's key
+ * points and glossary cite first, then the sentences of the NLP topics it
+ * explains. Capped so the quiz stays focused on this one section.
+ */
+export function sectionQuizSentences(
+  result: ContentAnalysisResult,
+  sectionIndex: number,
+  limit = 120,
+): string[] {
+  const section = result.study_guide?.sections[sectionIndex];
+
+  if (!section) {
+    return [];
+  }
+
+  const cited = section.key_points.flatMap((point) => point.sources.map((source) => source.text));
+  const fromTopics = section.topic_indexes.flatMap((index) => result.topics[index]?.sentences ?? []);
+  const seen = new Set<string>();
+  const sentences: string[] = [];
+
+  for (const sentence of [...cited, ...fromTopics]) {
+    const key = sentence.trim().toLocaleLowerCase();
+
+    if (key && !seen.has(key) && sentences.length < limit) {
+      seen.add(key);
+      sentences.push(sentence.trim());
+    }
+  }
+
+  return sentences;
+}
+
+/** Link to one study-guide section on the analysis page. */
+export function studySectionHref(documentId: number, sectionIndex: number): string {
+  return `/documents?documentId=${documentId}#study-section-${sectionIndex + 1}`;
+}
+
+function rate(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** Reads model_info.quality defensively; null when it is missing. */
+export function parseAnalysisQuality(value: unknown): AnalysisQuality | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+
+  const item = value as Record<string, unknown>;
+  const nlpMs = rate(item.nlp_ms);
+
+  if (nlpMs === null) {
+    return null;
+  }
+
+  return {
+    grounding_rate: rate(item.grounding_rate),
+    citation_validity: rate(item.citation_validity),
+    topic_coverage: rate(item.topic_coverage),
+    key_sentence_coverage: rate(item.key_sentence_coverage),
+    topic_silhouette: rate(item.topic_silhouette),
+    keyword_agreement: rate(item.keyword_agreement) ?? 0,
+    keyword_token_agreement: rate(item.keyword_token_agreement) ?? 0,
+    nlp_ms: nlpMs,
+    study_guide_ms: rate(item.study_guide_ms),
+  };
+}
+
+export function formatRate(value: number | null): string {
+  return value === null ? "—" : `${Math.round(value * 100)}%`;
+}
+
+export function formatSeconds(ms: number | null): string {
+  return ms === null ? "—" : `${(ms / 1000).toFixed(1)} s`;
 }

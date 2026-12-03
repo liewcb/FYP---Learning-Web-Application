@@ -97,7 +97,28 @@ export interface StorageHeavyUser {
   readonly quotaBytes: number;
 }
 
+/** Averages of the content-analysis evaluation figures (0-1 rates). */
+export interface AnalysisQualitySummary {
+  readonly days: number;
+  readonly analyses: number;
+  readonly withStudyGuide: number;
+  /** Analyses that recorded quality figures (newer analyses only). */
+  readonly measured: number;
+  readonly groundingRate: number | null;
+  readonly citationValidity: number | null;
+  readonly topicCoverage: number | null;
+  readonly keySentenceCoverage: number | null;
+  readonly topicSilhouette: number | null;
+  readonly keywordAgreement: number | null;
+  readonly keywordTokenAgreement: number | null;
+  readonly nlpMs: number | null;
+  readonly studyGuideMs: number | null;
+  readonly pointsDropped: number;
+}
+
 export interface MonitoringModel {
+  /** Null when the summary could not be loaded (for example before the migration). */
+  readonly analysisQuality: AnalysisQualitySummary | null;
   readonly overview: SystemOverview;
   readonly services: readonly ServiceStatus[];
   readonly alerts: readonly MonitoringAlert[];
