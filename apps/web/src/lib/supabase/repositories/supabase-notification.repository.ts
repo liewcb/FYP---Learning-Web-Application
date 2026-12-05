@@ -4,6 +4,7 @@ import type { NotificationRepository } from "@/interfaces/repositories/notificat
 import {
   isNotificationType,
   type AppNotification,
+  type NotificationDetails,
 } from "@/models/notifications/notification.model";
 import { toReportResolution } from "@/models/reports/report.model";
 
@@ -23,9 +24,29 @@ interface NotificationRow {
   conversation_id: number | null;
   video_call_id: number | null;
   report: ReportRow | ReportRow[] | null;
+  library_material_id: number | null;
+  forum_thread_id: number | null;
+  details: Record<string, unknown> | null;
   read_at: string | null;
   created_at: string;
   actor: ActorRow | ActorRow[] | null;
+}
+
+function toDetails(value: Record<string, unknown> | null): NotificationDetails {
+  const item = value ?? {};
+  const text = (key: string) =>
+    typeof item[key] === "string" && (item[key] as string).trim() ? (item[key] as string) : undefined;
+  const number = (key: string) =>
+    typeof item[key] === "number" ? (item[key] as number) : undefined;
+
+  return {
+    title: text("title"),
+    excerpt: text("excerpt"),
+    kind: text("kind"),
+    reason: text("reason"),
+    requestedBytes: number("requested_bytes"),
+    grantedQuotaBytes: number("granted_quota_bytes"),
+  };
 }
 
 function toNotification(row: NotificationRow): AppNotification | null {
@@ -45,6 +66,9 @@ function toNotification(row: NotificationRow): AppNotification | null {
     report: report
       ? { label: report.target_label, resolution: toReportResolution(report.resolution) }
       : null,
+    libraryMaterialId: row.library_material_id,
+    forumThreadId: row.forum_thread_id,
+    details: toDetails(row.details),
     read: row.read_at !== null,
     createdAt: row.created_at,
   };
@@ -58,7 +82,7 @@ export class SupabaseNotificationRepository implements NotificationRepository {
     const { data, error } = await this.supabase
       .from("notifications")
       .select(
-        "id, type, conversation_id, video_call_id, read_at, created_at, actor:profiles!notifications_actor_id_fkey(full_name, username), report:reports(target_label, resolution)",
+        "id, type, conversation_id, video_call_id, library_material_id, forum_thread_id, details, read_at, created_at, actor:profiles!notifications_actor_id_fkey(full_name, username), report:reports(target_label, resolution)",
       )
       .order("created_at", { ascending: false })
       .limit(limit);

@@ -14,6 +14,14 @@ export const notificationTypes = [
   "video_call_started",
   "video_call_invite",
   "report_resolved",
+  "library_material_approved",
+  "library_material_rejected",
+  "library_material_archived",
+  "storage_request_approved",
+  "storage_request_rejected",
+  "forum_content_hidden",
+  "forum_content_removed",
+  "forum_content_restored",
 ] as const;
 
 export type NotificationType = (typeof notificationTypes)[number];
@@ -31,8 +39,38 @@ export interface AppNotification {
     readonly label: string;
     readonly resolution: ReportResolution | null;
   } | null;
+  /** The library material, storage request or forum post a decision is about. */
+  readonly libraryMaterialId: number | null;
+  readonly forumThreadId: number | null;
+  /** Text for decision notifications: title, excerpt, reason, new quota. */
+  readonly details: NotificationDetails;
   readonly read: boolean;
   readonly createdAt: string;
+}
+
+export interface NotificationDetails {
+  readonly title?: string;
+  readonly excerpt?: string;
+  /** "post" or "comment" for forum moderation. */
+  readonly kind?: string;
+  readonly reason?: string;
+  readonly requestedBytes?: number;
+  readonly grantedQuotaBytes?: number;
+}
+
+function bytes(value: number | undefined): string {
+  if (!value) return "";
+  if (value >= 1024 ** 3) return `${(value / 1024 ** 3).toFixed(value % 1024 ** 3 === 0 ? 0 : 1)} GB`;
+
+  return `${Math.round(value / 1024 ** 2)} MB`;
+}
+
+function quoted(text: string | undefined): string {
+  return text ? ` “${text}”` : "";
+}
+
+function withReason(message: string, reason: string | undefined): string {
+  return reason ? `${message} Reason: ${reason}` : message;
 }
 
 export interface NotificationSummary {
@@ -71,6 +109,35 @@ export function notificationMessage(notification: AppNotification): string {
 
       return `Your report${about} was reviewed.${outcome}`;
     }
+    case "library_material_approved":
+      return `Your library material${quoted(notification.details.title)} was approved and published.`;
+    case "library_material_rejected":
+      return withReason(
+        `Your library material${quoted(notification.details.title)} was rejected.`,
+        notification.details.reason,
+      );
+    case "library_material_archived":
+      return withReason(
+        `Your library material${quoted(notification.details.title)} was archived and removed from the library.`,
+        notification.details.reason,
+      );
+    case "storage_request_approved":
+      return `Your additional storage request has been approved.${
+        notification.details.grantedQuotaBytes
+          ? ` Your quota is now ${bytes(notification.details.grantedQuotaBytes)}.`
+          : ""
+      }`;
+    case "storage_request_rejected":
+      return withReason(
+        "Your additional storage request has been rejected.",
+        notification.details.reason,
+      );
+    case "forum_content_hidden":
+      return `An administrator hid your ${notification.details.kind ?? "post"}${quoted(notification.details.excerpt)}.`;
+    case "forum_content_removed":
+      return `An administrator removed your ${notification.details.kind ?? "post"}${quoted(notification.details.excerpt)}.`;
+    case "forum_content_restored":
+      return `Your ${notification.details.kind ?? "post"}${quoted(notification.details.excerpt)} was restored.`;
   }
 }
 
@@ -90,6 +157,19 @@ export function notificationHref(notification: AppNotification): string {
       return notification.videoCallId === null ? "/chats" : videoCallHref(notification.videoCallId);
     case "report_resolved":
       return myReportsPath;
+    case "library_material_approved":
+    case "library_material_rejected":
+    case "library_material_archived":
+      return notification.libraryMaterialId === null
+        ? "/library?tab=mine"
+        : `/library/${notification.libraryMaterialId}`;
+    case "storage_request_approved":
+    case "storage_request_rejected":
+      return "/storage";
+    case "forum_content_hidden":
+    case "forum_content_removed":
+    case "forum_content_restored":
+      return "/forum?scope=mine";
   }
 }
 
