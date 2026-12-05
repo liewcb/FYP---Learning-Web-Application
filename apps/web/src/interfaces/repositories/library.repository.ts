@@ -36,7 +36,9 @@ export interface LibraryRepository {
   countByStatus(): Promise<Record<LibraryReviewFilter, number>>;
   findById(id: number): Promise<LibraryMaterial | null>;
   /** Private file location; null when the viewer cannot see the material. */
-  findStorage(id: number): Promise<{ readonly path: string; readonly fileName: string } | null>;
+  findStorage(
+    id: number,
+  ): Promise<{ readonly path: string; readonly fileName: string; readonly submittedBy: string } | null>;
   listEvents(materialId: number): Promise<LibraryEvent[]>;
   /** Throws Error("duplicate_submission") when the document is already pending or published. */
   createSubmission(input: CreateLibrarySubmissionInput): Promise<number>;

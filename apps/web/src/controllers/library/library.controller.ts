@@ -297,7 +297,7 @@ export class LibraryController {
    * their own, or any material for an administrator). Row-level security
    * answers that question, so an unseen material simply returns null.
    */
-  async downloadUrl(id: number): Promise<string | null> {
+  async downloadUrl(id: number, viewerId: string): Promise<string | null> {
     const file = await this.library.findStorage(id);
 
     if (!file) {
@@ -306,9 +306,12 @@ export class LibraryController {
 
     const url = await this.storage.createDownloadUrl(file.path, file.fileName);
 
-    await this.library.recordDownload(id).catch((error: unknown) => {
-      console.error("Recording library download failed.", error);
-    });
+    // Like views, the author's own downloads are not counted.
+    if (file.submittedBy !== viewerId) {
+      await this.library.recordDownload(id).catch((error: unknown) => {
+        console.error("Recording library download failed.", error);
+      });
+    }
 
     return url;
   }

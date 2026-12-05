@@ -196,22 +196,31 @@ it is not associated with an uploaded document.
 The forum uses Next.js and Supabase only, so the Python AI service is not needed.
 Start the website, sign in, then open <http://localhost:3000/forum>.
 
-You can publish a community discussion, attach up to four images/PDF/DOCX files,
-comment, toggle an upvote, and delete content you own. The **Connections** feed
-is intentionally reserved for Shim's peer-connection table; community and
-personal feeds work now without that dependency.
+You can publish a discussion with 1-5 topics, choose **Everyone** or **Study
+buddies only**, attach up to four images/PDF/DOCX files, comment, upvote, and
+edit or delete content you own. Feeds:
 
-### Library database foundation
+- **For you**: recent posts (30 days) that match topics you follow, topics you
+  have been active in, or study buddies, ranked by `models/forum/forum-feed.model.ts`.
+  A new student first sees a topic picker.
+- **Latest**: every post you can see, newest first.
+- **Connections**: posts by your accepted study buddies (read from Shim's
+  `peer_connections`; the forum never changes that table).
+- **My posts**: your own posts.
 
-The `library_foundation` migration prepares the moderated shared-learning
-library. It keeps **My Documents** private and adds separate records for
-student submissions, moderation history and administrator audit events. The
-`library-materials` bucket is deliberately private: a later Library download
-route will create short-lived signed URLs only after checking that the material
-is published.
+Buddies-only posts, with their comments, upvotes and attachments, are hidden
+from everyone else by row-level security.
 
-Before building or testing the Library UI, review and apply every pending
-migration from the project root:
+### Learning material library
+
+Students share one of their documents (a private copy is made) or upload a new
+PDF/DOCX straight to the library. Every submission is **Pending review** until
+an administrator approves it; rejections and archiving need a reason. Authors
+can withdraw or remove their own materials, which deletes the library copy but
+keeps the record for history and reports. Files live in the private
+`library-materials` bucket and are downloaded through short-lived signed links.
+
+Before testing, review and apply every pending migration from the project root:
 
 ```powershell
 pnpm.cmd exec supabase db push --linked --dry-run

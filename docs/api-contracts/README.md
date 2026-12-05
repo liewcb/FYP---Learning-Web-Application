@@ -11,7 +11,7 @@
 | FastAPI | `GET /` | Return AI-service information and endpoint links |
 | FastAPI | `GET /health` | Confirm that the AI service is running |
 | FastAPI | `POST /documents/process` | Protected PDF/DOCX text extraction and preprocessing into `document_contents` |
-| FastAPI | `POST /analysis/content` | Analyse preprocessed sentences into keywords, important sentences, topics and concepts |
+| FastAPI | `POST /analysis/content` | Analyse preprocessed sentences into keywords, important sentences, topics and concepts, plus a grounded Gemini `study_guide` (sections, glossary, concept-map `relations`) and evaluation `quality` figures |
 | FastAPI | `POST /analysis/content-and-save` | Protected content analysis with Supabase lifecycle persistence |
 | FastAPI | `POST /quiz/generate` | Generate and validate a grounded quiz using Gemini structured output |
 | FastAPI | `POST /quiz/generate-and-save` | Protected Gemini generation with atomic quiz and answer-key persistence |

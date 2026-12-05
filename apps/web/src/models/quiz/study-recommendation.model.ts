@@ -30,7 +30,15 @@ export interface RecommendationQuestion {
 export interface RecommendationTopic {
   readonly label: string;
   /** The study-guide section that explains this topic, when there is one. */
-  readonly section?: { readonly index: number; readonly title: string };
+  readonly section?: {
+    readonly index: number;
+    readonly title: string;
+    /**
+     * False when the document was analysed again after this quiz: the section
+     * numbers no longer match the study guide shown, so no link is offered.
+     */
+    readonly current: boolean;
+  };
   readonly keywords: readonly string[];
   readonly sentenceIndexes: readonly number[];
   readonly sentences: readonly string[];
@@ -196,7 +204,9 @@ function topicPerformance(
       label: topic.section?.title ?? topic.label,
       topicIndex: index,
       sectionIndex: topic.section?.index ?? null,
-      reviseHref: topic.section ? studySectionHref(context.documentId, topic.section.index) : null,
+      reviseHref: topic.section?.current
+        ? studySectionHref(context.documentId, topic.section.index)
+        : null,
       keywords: merged.keywords,
       correct,
       total: topicQuestions.length,
@@ -285,7 +295,7 @@ export function buildStudyRecommendation(
     missedPositions: missed.map((question) => question.position),
     links: context
       ? {
-          revise: `/documents/${context.documentId}`,
+          revise: `/documents?documentId=${context.documentId}#analysis`,
           retake: `/quizzes?quizId=${context.quizId}`,
           newQuiz: `/quizzes?documentId=${context.documentId}`,
         }

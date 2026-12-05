@@ -14,7 +14,9 @@ export async function GET(
 ) {
   const profiles = await createProfileController();
 
-  if (!(await profiles.currentViewer())) {
+  const viewer = await profiles.currentViewer();
+
+  if (!viewer) {
     redirect(authRoutes.signIn);
   }
 
@@ -26,7 +28,7 @@ export async function GET(
   }
 
   const library = await createLibraryController();
-  const url = await library.downloadUrl(materialId);
+  const url = await library.downloadUrl(materialId, viewer.id);
 
   if (!url) {
     return new Response("Material not found.", { status: 404 });

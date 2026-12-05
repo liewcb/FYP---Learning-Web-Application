@@ -274,10 +274,10 @@ export class SupabaseLibraryRepository implements LibraryRepository {
 
   async findStorage(
     id: number,
-  ): Promise<{ readonly path: string; readonly fileName: string } | null> {
+  ): Promise<{ readonly path: string; readonly fileName: string; readonly submittedBy: string } | null> {
     const { data, error } = await this.supabase
       .from("library_materials")
-      .select("storage_path, file_name")
+      .select("storage_path, file_name, submitted_by")
       .eq("id", id)
       .maybeSingle();
 
@@ -285,10 +285,14 @@ export class SupabaseLibraryRepository implements LibraryRepository {
       throw new Error(`Unable to load library file: ${error.message}`);
     }
 
-    const row = data as { storage_path: string | null; file_name: string | null } | null;
+    const row = data as {
+      storage_path: string | null;
+      file_name: string | null;
+      submitted_by: string;
+    } | null;
 
     return row?.storage_path && row.file_name
-      ? { path: row.storage_path, fileName: row.file_name }
+      ? { path: row.storage_path, fileName: row.file_name, submittedBy: row.submitted_by }
       : null;
   }
 

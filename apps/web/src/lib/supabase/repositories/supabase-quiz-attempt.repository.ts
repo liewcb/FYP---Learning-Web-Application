@@ -229,15 +229,28 @@ export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
     let analysisSentenceCount: number | null = null;
 
     if (quizRow.analysis_id !== null) {
-      const { data, error } = await this.supabase
-        .from("document_analyses")
-        .select("sentence_count, topics, important_sentences, study_guide")
-        .eq("id", quizRow.analysis_id)
-        .maybeSingle();
+      const [{ data, error }, latest] = await Promise.all([
+        this.supabase
+          .from("document_analyses")
+          .select("sentence_count, topics, important_sentences, study_guide")
+          .eq("id", quizRow.analysis_id)
+          .maybeSingle(),
+        this.supabase
+          .from("document_analyses")
+          .select("id")
+          .eq("document_id", quizRow.document_id)
+          .eq("status", "ready")
+          .order("completed_at", { ascending: false })
+          .limit(1)
+          .maybeSingle(),
+      ]);
 
-      if (error) {
-        throw new Error(`Unable to load the analysis: ${error.message}`);
+      if (error || latest.error) {
+        throw new Error(`Unable to load the analysis: ${(error ?? latest.error)?.message}`);
       }
+
+      // Section links only make sense for the study guide currently shown.
+      const isLatestAnalysis = (latest.data as { id: number } | null)?.id === quizRow.analysis_id;
 
       const row = data as {
         sentence_count: number | null;
@@ -273,7 +286,14 @@ export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
 
             return sectionIndex === -1
               ? topic
-              : { ...topic, section: { index: sectionIndex, title: guide.sections[sectionIndex].title } };
+              : {
+                  ...topic,
+                  section: {
+                    index: sectionIndex,
+                    title: guide.sections[sectionIndex].title,
+                    current: isLatestAnalysis,
+                  },
+                };
           });
         }
 
