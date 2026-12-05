@@ -50,6 +50,9 @@ export interface ModeratedThread {
   readonly upvoteCount: number;
   readonly pendingReportCount: number;
   readonly createdAt: string;
+  readonly topics: readonly string[];
+  /** "community" (Everyone) or "connections" (Study buddies only). */
+  readonly visibility: "community" | "connections";
 }
 
 export interface ModeratedComment {

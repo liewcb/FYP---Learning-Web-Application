@@ -163,6 +163,14 @@ export function AdminForumView({ model, moderateAction, dismissAction }: AdminFo
                   <StatusChip status={thread.status} />
                 </div>
                 <p className="lib-card-description">{excerpt(thread.content)}</p>
+                <ul className="admin-thread-tags" aria-label="Audience and topics">
+                  <li className={thread.visibility === "connections" ? "audience buddies" : "audience"}>
+                    {thread.visibility === "connections" ? "Study buddies only" : "Everyone"}
+                  </li>
+                  {thread.topics.map((topic) => (
+                    <li key={topic}>#{topic}</li>
+                  ))}
+                </ul>
                 <ForumModerationActions
                   kind="thread"
                   id={thread.id}

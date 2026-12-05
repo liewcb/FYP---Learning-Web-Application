@@ -103,7 +103,10 @@ export class SupabaseForumModerationRepository implements ForumModerationReposit
       throw new Error(`Unable to load forum threads: ${error.message}`);
     }
 
-    return ((data ?? []) as ThreadRow[]).map((row) => ({
+    const rows = (data ?? []) as ThreadRow[];
+    const details = await this.threadDetails(rows.map((row) => row.id));
+
+    return rows.map((row) => ({
       id: row.id,
       title: row.title,
       content: row.content,
@@ -113,7 +116,38 @@ export class SupabaseForumModerationRepository implements ForumModerationReposit
       upvoteCount: Number(row.upvote_count),
       pendingReportCount: Number(row.pending_report_count),
       createdAt: row.created_at,
+      topics: details.get(row.id)?.topics ?? [],
+      visibility: details.get(row.id)?.visibility ?? "community",
     }));
+  }
+
+  /** Topics and audience of listed threads; empty when unavailable. */
+  private async threadDetails(
+    ids: readonly number[],
+  ): Promise<Map<number, { topics: string[]; visibility: "community" | "connections" }>> {
+    if (ids.length === 0) {
+      return new Map();
+    }
+
+    const { data, error } = await this.supabase.rpc("admin_forum_thread_details", {
+      p_ids: [...ids],
+    });
+
+    if (error) {
+      // The list still works without these labels (for example before the migration).
+      console.error("Forum thread details could not be loaded.", error);
+      return new Map();
+    }
+
+    return new Map(
+      ((data ?? []) as { id: number; topics: string[] | null; visibility: string }[]).map((row) => [
+        Number(row.id),
+        {
+          topics: row.topics ?? [],
+          visibility: row.visibility === "connections" ? "connections" : "community",
+        },
+      ]),
+    );
   }
 
   async listComments(status: string, search: string, limit: number): Promise<ModeratedComment[]> {

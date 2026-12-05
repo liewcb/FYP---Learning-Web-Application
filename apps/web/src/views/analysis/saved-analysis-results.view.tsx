@@ -1,13 +1,43 @@
 import type { ContentAnalysisResult } from "@/models/analysis/content-analysis.model";
+import { StudyGuideView } from "@/views/analysis/study-guide.view";
 
 interface SavedAnalysisResultsProps {
   readonly result: ContentAnalysisResult;
   /** When given, key sentences become buttons that jump to them in the text. */
   readonly onSentence?: (sentenceIndex: number) => void;
+  /** Document title, shown at the top of the concept map. */
+  readonly title?: string;
+}
+
+/**
+ * A saved content analysis. When it has a study guide, the guide and concept
+ * map are shown (as on My Documents) with the keywords, key sentences, topics
+ * and concepts collapsed underneath; older analyses show those directly.
+ */
+export function SavedAnalysisResults({ result, onSentence, title }: SavedAnalysisResultsProps) {
+  if (result.study_guide) {
+    return (
+      <div className="document-detail-results">
+        <StudyGuideView guide={result.study_guide} rootLabel={title} onSentence={onSentence} />
+        <details className="analysis-details">
+          <summary>
+            Analysis details
+            <span>Keywords, key sentences, topics and concepts found by the NLP models</span>
+          </summary>
+          <AnalysisDetails result={result} onSentence={onSentence} />
+        </details>
+      </div>
+    );
+  }
+
+  return <AnalysisDetails result={result} onSentence={onSentence} />;
 }
 
 /** Keywords, key sentences, topics and concepts of a saved content analysis. */
-export function SavedAnalysisResults({ result, onSentence }: SavedAnalysisResultsProps) {
+function AnalysisDetails({
+  result,
+  onSentence,
+}: Pick<SavedAnalysisResultsProps, "result" | "onSentence">) {
   return (
     <div className="document-detail-results">
       <article className="result-card">

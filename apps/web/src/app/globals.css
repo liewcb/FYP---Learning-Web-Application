@@ -11436,6 +11436,35 @@ ul.quiz-review-options {
 /* ------------------------------------------------------------------ */
 /* Admin: user management, forum moderation, audit log, monitoring.     */
 /* ------------------------------------------------------------------ */
+/* Admin forum moderation: a thread's audience and topics. */
+.admin-thread-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-thread-tags li {
+  border-radius: 999px;
+  padding: 3px 9px;
+  background: var(--info-soft);
+  color: var(--info);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.admin-thread-tags li.audience {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.admin-thread-tags li.audience.buddies {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+
 .admin-heading-row {
   display: flex;
   flex-wrap: wrap;

@@ -116,7 +116,7 @@ export function DocumentDetailView({
               </Link>
             </div>
 
-            <SavedAnalysisResults result={analysis.result} />
+            <SavedAnalysisResults result={analysis.result} title={document.title} />
           </section>
         ) : null}
 

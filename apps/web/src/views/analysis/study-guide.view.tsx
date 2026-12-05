@@ -22,6 +22,8 @@ interface StudyGuideViewProps {
   readonly progress?: readonly SectionProgress[];
   /** Top box of the concept map, usually the document title. */
   readonly rootLabel?: string;
+  /** When given, source sentences become buttons that open them in the reader. */
+  readonly onSentence?: (sentenceIndex: number) => void;
 }
 
 const progressLabels: Record<SectionProgress["level"], string> = {
@@ -61,6 +63,7 @@ export function StudyGuideView({
   sectionQuizAction,
   progress = [],
   rootLabel,
+  onSentence,
 }: StudyGuideViewProps) {
   useOpenSectionFromHash();
   const progressBySection = new Map(progress.map((item) => [item.sectionIndex, item]));
@@ -138,7 +141,19 @@ export function StudyGuideView({
                     <details className="study-guide-source">
                       <summary>From your material</summary>
                       {point.sources.map((source) => (
-                        <blockquote key={source.index}>{source.text}</blockquote>
+                        <blockquote key={source.index}>
+                          {onSentence ? (
+                            <button
+                              className="analysis-sentence-link"
+                              type="button"
+                              onClick={() => onSentence(source.index)}
+                            >
+                              {source.text}
+                            </button>
+                          ) : (
+                            source.text
+                          )}
+                        </blockquote>
                       ))}
                     </details>
                   </li>

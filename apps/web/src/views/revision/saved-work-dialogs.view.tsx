@@ -116,7 +116,11 @@ export function SavedAnalysisDialog({
         {analysis.status === "loading" ? <p className="rev-tool-note">Loading the analysis…</p> : null}
         {analysis.status === "error" ? <p className="field-error" role="alert">{analysis.message}</p> : null}
         {analysis.status === "ready" ? (
-          <SavedAnalysisResults result={analysis.value.result} onSentence={onSentence} />
+          <SavedAnalysisResults
+            result={analysis.value.result}
+            onSentence={onSentence}
+            title={documentTitle}
+          />
         ) : null}
       </div>
     </RevisionDialog>
