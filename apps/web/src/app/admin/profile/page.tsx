@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { removeAvatarAction, updateProfileAction, uploadAvatarAction } from "@/app/profile/actions";
+import {
+  chooseAvatarPresetAction,
+  removeAvatarAction,
+  updateProfileAction,
+  uploadAvatarAction,
+} from "@/app/profile/actions";
 import {
   createAdminController,
   createProfileController,
@@ -34,6 +39,7 @@ export default async function AdminProfilePage() {
       updateAction={updateProfileAction}
       uploadAvatarAction={uploadAvatarAction}
       removeAvatarAction={removeAvatarAction}
+      presetAvatarAction={chooseAvatarPresetAction}
     />
   );
 }

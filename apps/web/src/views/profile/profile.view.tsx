@@ -22,6 +22,7 @@ interface ProfileViewProps {
   ) => Promise<ProfileFormState>;
   readonly uploadAvatarAction: (formData: FormData) => Promise<AvatarUpdateState>;
   readonly removeAvatarAction: () => Promise<AvatarUpdateState>;
+  readonly presetAvatarAction: (presetId: string) => Promise<AvatarUpdateState>;
   /** Students only: the switch for appearing in study-buddy recommendations. */
   readonly buddyVisibilityAction?: BuddyVisibilityAction;
 }
@@ -37,6 +38,7 @@ export function ProfileView({
   updateAction,
   uploadAvatarAction,
   removeAvatarAction,
+  presetAvatarAction,
   buddyVisibilityAction,
 }: ProfileViewProps) {
   const { viewer, profile, account } = model;
@@ -52,6 +54,7 @@ export function ProfileView({
           avatarUrl={viewer.avatarUrl}
           uploadAction={uploadAvatarAction}
           removeAction={removeAvatarAction}
+          presetAction={presetAvatarAction}
         />
         <div>
           <p className="section-kicker">My profile</p>

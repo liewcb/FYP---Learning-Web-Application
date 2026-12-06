@@ -1,4 +1,9 @@
-/** Profile pictures: small square images in the private `avatars` bucket. */
+/**
+ * Profile pictures: small square images in the private `avatars` bucket, or
+ * one of the preset avatars (stored as "preset:<id>", see avatar-presets.ts).
+ */
+
+import { avatarPresetSrc, parsePresetAvatarPath } from "@/models/profile/avatar-presets";
 
 export const avatarTypes = ["image/webp", "image/jpeg", "image/png"] as const;
 
@@ -34,11 +39,17 @@ export function parseAvatarPath(value: unknown): { readonly ownerId: string; rea
 }
 
 /**
- * Same-site link that shows a picture (see app/avatars/[owner]/[file]). Each
- * upload has a new name, so the link never changes what it shows and the
- * browser may keep it.
+ * Where a profile picture is shown from. Uploads use a same-site link (see
+ * app/avatars/[owner]/[file]); each upload has a new name, so the link never
+ * changes what it shows and the browser may keep it. Presets are static files.
  */
 export function avatarHref(path: string | null | undefined): string | null {
+  const preset = parsePresetAvatarPath(path);
+
+  if (preset) {
+    return avatarPresetSrc(preset);
+  }
+
   return parseAvatarPath(path) ? `/avatars/${path}` : null;
 }
 
@@ -77,4 +88,5 @@ export const avatarMessages = {
   notImage: "Choose a JPG, PNG or WebP picture.",
   tooLarge: "That picture is too large. Choose a smaller one.",
   unavailable: "Your picture could not be saved. Please try again.",
+  unknownPreset: "Choose one of the avatars shown.",
 } as const;

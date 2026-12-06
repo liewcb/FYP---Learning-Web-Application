@@ -219,6 +219,7 @@ export async function createStudyBuddyController(): Promise<StudyBuddyController
   return new StudyBuddyController(
     new SupabaseStudyBuddyRepository(supabase),
     new SupabaseProfileRepository(supabase),
+    new SupabaseLibraryRepository(supabase, createServiceRoleClient),
   );
 }
 

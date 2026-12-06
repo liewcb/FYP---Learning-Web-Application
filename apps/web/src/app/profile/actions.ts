@@ -64,3 +64,14 @@ export async function removeAvatarAction(): Promise<AvatarUpdateState> {
 
   return state;
 }
+
+export async function chooseAvatarPresetAction(presetId: string): Promise<AvatarUpdateState> {
+  const controller = await createProfileController();
+  const state = await controller.chooseAvatarPreset(presetId);
+
+  if (state.status === "saved") {
+    revalidatePath("/", "layout");
+  }
+
+  return state;
+}

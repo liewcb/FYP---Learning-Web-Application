@@ -1,4 +1,10 @@
+import type { LibraryRepository } from "@/interfaces/repositories/library.repository";
 import type { ProfileRepository } from "@/interfaces/repositories/profile.repository";
+import {
+  buddyMaterialsLimit,
+  toBuddySharedMaterial,
+  type BuddySharedMaterials,
+} from "@/models/peers/buddy-materials.model";
 import type { StudyBuddyRepository } from "@/interfaces/repositories/study-buddy.repository";
 import {
   buddyVisibilityMessages,
@@ -25,7 +31,38 @@ export class StudyBuddyController {
   constructor(
     private readonly buddies: StudyBuddyRepository,
     private readonly profiles: ProfileRepository,
+    private readonly library: LibraryRepository,
   ) {}
+
+  /**
+   * What a student has shared in the Library, for their profile. Students who
+   * keep out of recommendations are shown in the Library as "A student", so
+   * their materials are not tied to their profile here either.
+   */
+  async sharedMaterials(studentId: string): Promise<BuddySharedMaterials> {
+    if (!uuidPattern.test(studentId)) {
+      return { status: "failed" };
+    }
+
+    try {
+      const profile = await this.profiles.findById(studentId);
+
+      if (!profile || profile.role !== "student") {
+        return { status: "failed" };
+      }
+
+      if (!profile.isDiscoverable) {
+        return { status: "private" };
+      }
+
+      const { materials, total } = await this.library.listPublishedBy(studentId, buddyMaterialsLimit);
+
+      return { status: "ready", total, materials: materials.map(toBuddySharedMaterial) };
+    } catch (error) {
+      console.error("Loading a student's library materials failed.", error);
+      return { status: "failed" };
+    }
+  }
 
   async loadPage(input: {
     readonly viewerId: string;

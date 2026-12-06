@@ -191,6 +191,29 @@ export class SupabaseLibraryRepository implements LibraryRepository {
     return (data as unknown as MaterialRow[]).map(toMaterial);
   }
 
+  async listPublishedBy(
+    submitterId: string,
+    limit: number,
+  ): Promise<{ readonly materials: LibraryMaterial[]; readonly total: number }> {
+    const { data, error, count } = await this.supabase
+      .from("library_materials")
+      .select(materialColumns, { count: "exact" })
+      .eq("status", "published")
+      .eq("visibility_scope", "authenticated")
+      .eq("submitted_by", submitterId)
+      .order("published_at", { ascending: false })
+      .order("id", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw new Error(`Unable to load the student's library materials: ${error.message}`);
+    }
+
+    const materials = (data as unknown as MaterialRow[]).map(toMaterial);
+
+    return { materials, total: count ?? materials.length };
+  }
+
   async listPublishedSubjects(): Promise<string[]> {
     const { data, error } = await this.supabase
       .from("library_materials")

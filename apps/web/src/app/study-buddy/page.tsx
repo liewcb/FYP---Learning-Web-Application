@@ -3,7 +3,11 @@ import { redirect } from "next/navigation";
 
 import { signOutAction } from "@/app/auth/actions";
 import { submitReportAction } from "@/app/reports/actions";
-import { setBuddyVisibilityAction, studyBuddyAction } from "@/app/study-buddy/actions";
+import {
+  loadBuddyMaterialsAction,
+  setBuddyVisibilityAction,
+  studyBuddyAction,
+} from "@/app/study-buddy/actions";
 import {
   createProfileController,
   createStudyBuddyController,
@@ -15,6 +19,7 @@ import {
   parseStudyBuddyTab,
 } from "@/models/peers/study-buddy.model";
 import { ReportActionProvider } from "@/views/reports/report-action-context.view";
+import { BuddyMaterialsProvider } from "@/views/study-buddy/buddy-materials-context.view";
 import { StudyBuddyPageView } from "@/views/study-buddy/study-buddy-page.view";
 
 export const metadata: Metadata = {
@@ -56,13 +61,15 @@ export default async function StudyBuddyPage({ searchParams }: StudyBuddyPagePro
 
   return (
     <ReportActionProvider action={submitReportAction}>
-      <StudyBuddyPageView
-        viewer={viewer}
-        page={page}
-        action={studyBuddyAction}
-        visibilityAction={setBuddyVisibilityAction}
-        signOutAction={signOutAction}
-      />
+      <BuddyMaterialsProvider load={loadBuddyMaterialsAction}>
+        <StudyBuddyPageView
+          viewer={viewer}
+          page={page}
+          action={studyBuddyAction}
+          visibilityAction={setBuddyVisibilityAction}
+          signOutAction={signOutAction}
+        />
+      </BuddyMaterialsProvider>
     </ReportActionProvider>
   );
 }

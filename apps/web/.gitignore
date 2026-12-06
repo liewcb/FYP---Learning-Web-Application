@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# demo profile photos: uploaded to Supabase Storage by scripts/set-demo-avatars.mjs, not kept in git
+/scripts/demo-avatars/photos/

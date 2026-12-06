@@ -2,7 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { signOutAction } from "@/app/auth/actions";
-import { removeAvatarAction, updateProfileAction, uploadAvatarAction } from "@/app/profile/actions";
+import {
+  chooseAvatarPresetAction,
+  removeAvatarAction,
+  updateProfileAction,
+  uploadAvatarAction,
+} from "@/app/profile/actions";
 import { setBuddyVisibilityAction } from "@/app/study-buddy/actions";
 import { createProfileController } from "@/lib/dependencies/server";
 import { adminProfilePath } from "@/models/admin/admin.model";
@@ -42,6 +47,7 @@ export default async function ProfilePage() {
           updateAction={updateProfileAction}
           uploadAvatarAction={uploadAvatarAction}
           removeAvatarAction={removeAvatarAction}
+          presetAvatarAction={chooseAvatarPresetAction}
           buddyVisibilityAction={setBuddyVisibilityAction}
         />
       </main>

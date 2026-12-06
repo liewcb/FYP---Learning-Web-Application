@@ -3,6 +3,11 @@ import type { ProfileRepository } from "@/interfaces/repositories/profile.reposi
 import type { AuthService } from "@/interfaces/services/auth-service.interface";
 import type { AvatarStorage } from "@/interfaces/services/avatar-storage.interface";
 import {
+  avatarPresetSrc,
+  findAvatarPreset,
+  presetAvatarPath,
+} from "@/models/profile/avatar-presets";
+import {
   avatarHref,
   avatarMessages,
   avatarRules,
@@ -72,6 +77,35 @@ export class ProfileController {
     await this.removeStoredAvatar(previous);
 
     return { status: "saved", avatarUrl: avatarHref(path) };
+  }
+
+  /** Uses one of the preset avatars; nothing is uploaded. */
+  async chooseAvatarPreset(presetId: unknown): Promise<AvatarUpdateState> {
+    const user = await this.auth.getCurrentUser();
+
+    if (!user) {
+      return { status: "failed", error: avatarMessages.signedOut };
+    }
+
+    const preset = findAvatarPreset(presetId);
+
+    if (!preset) {
+      return { status: "failed", error: avatarMessages.unknownPreset };
+    }
+
+    const previous = (await this.profiles.findById(user.id))?.avatarPath ?? null;
+
+    try {
+      await this.profiles.setOwnAvatar(user.id, presetAvatarPath(preset.id));
+    } catch (error) {
+      console.error("Choosing a preset avatar failed.", error);
+      return { status: "failed", error: avatarMessages.unavailable };
+    }
+
+    // An uploaded picture it replaces is no longer needed; presets are not files of theirs.
+    await this.removeStoredAvatar(previous);
+
+    return { status: "saved", avatarUrl: avatarPresetSrc(preset) };
   }
 
   async removeAvatar(): Promise<AvatarUpdateState> {

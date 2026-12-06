@@ -29,6 +29,11 @@ export interface LibraryDecisionInput {
 export interface LibraryRepository {
   listPublished(filters: LibraryBrowseFilters, limit: number): Promise<LibraryMaterial[]>;
   listPublishedSubjects(): Promise<string[]>;
+  /** A student's published materials, newest first, and how many there are in all. */
+  listPublishedBy(
+    submitterId: string,
+    limit: number,
+  ): Promise<{ readonly materials: LibraryMaterial[]; readonly total: number }>;
   /** The signed-in student's own submissions, newest first. */
   listMine(viewerId: string): Promise<LibraryMaterial[]>;
   /** Administrator queues. Pending is oldest first. */

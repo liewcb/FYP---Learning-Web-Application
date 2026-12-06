@@ -8,6 +8,7 @@ import {
   avatarTypes,
   type AvatarUpdateState,
 } from "@/models/profile/avatar.model";
+import { avatarPresetSrc, avatarPresets, type AvatarPreset } from "@/models/profile/avatar-presets";
 import { AvatarImage } from "@/views/shared/avatar.view";
 import { prepareAvatar } from "@/views/profile/avatar-image";
 
@@ -16,9 +17,15 @@ interface ProfilePictureProps {
   readonly avatarUrl: string | null;
   readonly uploadAction: (formData: FormData) => Promise<AvatarUpdateState>;
   readonly removeAction: () => Promise<AvatarUpdateState>;
+  readonly presetAction: (presetId: string) => Promise<AvatarUpdateState>;
 }
 
 type Busy = "preparing" | "saving" | "removing" | null;
+
+/** A picture picked but not saved yet: an uploaded photo or a preset avatar. */
+type Chosen =
+  | { readonly kind: "upload"; readonly blob: Blob; readonly url: string }
+  | { readonly kind: "preset"; readonly preset: AvatarPreset; readonly url: string };
 
 function CameraIcon() {
   return (
@@ -35,20 +42,20 @@ function CameraIcon() {
   );
 }
 
-/** The profile picture on the profile page, with a window to change or remove it. */
-export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction }: ProfilePictureProps) {
+/** The profile picture on the profile page, with a window to upload one, pick an avatar, or remove it. */
+export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction, presetAction }: ProfilePictureProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   // Shown at once after saving, before the page reloads its data.
   const [current, setCurrent] = useState(avatarUrl);
-  const [chosen, setChosen] = useState<{ readonly blob: Blob; readonly url: string } | null>(null);
+  const [chosen, setChosen] = useState<Chosen | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // The preview is a local object URL; free it when it is replaced or the window closes.
+  // An uploaded preview is a local object URL; free it when it is replaced or the window closes.
   useEffect(() => {
     return () => {
-      if (chosen) {
+      if (chosen?.kind === "upload") {
         URL.revokeObjectURL(chosen.url);
       }
     };
@@ -92,7 +99,7 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
 
     try {
       const blob = await prepareAvatar(file);
-      setChosen({ blob, url: URL.createObjectURL(blob) });
+      setChosen({ kind: "upload", blob, url: URL.createObjectURL(blob) });
     } catch {
       setError(avatarMessages.notImage);
     } finally {
@@ -100,17 +107,30 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
     }
   }
 
+  function pickPreset(preset: AvatarPreset) {
+    setError(null);
+    setChosen({ kind: "preset", preset, url: avatarPresetSrc(preset) });
+  }
+
   async function save() {
     if (!chosen) {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("avatar", chosen.blob, chosen.blob.type === "image/webp" ? "avatar.webp" : "avatar.jpg");
     setBusy("saving");
     setError(null);
 
-    const state = await uploadAction(formData).catch(
+    let request: Promise<AvatarUpdateState>;
+
+    if (chosen.kind === "preset") {
+      request = presetAction(chosen.preset.id);
+    } else {
+      const formData = new FormData();
+      formData.append("avatar", chosen.blob, chosen.blob.type === "image/webp" ? "avatar.webp" : "avatar.jpg");
+      request = uploadAction(formData);
+    }
+
+    const state = await request.catch(
       (): AvatarUpdateState => ({ status: "failed", error: avatarMessages.unavailable }),
     );
 
@@ -147,6 +167,8 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
   }
 
   const shown = chosen?.url ?? current;
+  // The avatar the grid marks: the one picked, or else the one in use.
+  const markedSrc = chosen ? (chosen.kind === "preset" ? chosen.url : null) : current;
 
   return (
     <>
@@ -190,13 +212,17 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
           <span className={shown ? "profile-picture-preview has-avatar" : "profile-picture-preview"}>
             {initials}
             {shown ? (
-              // A local preview (blob:) or the same-site picture link.
+              // A local preview (blob:), a preset, or the same-site picture link.
               // eslint-disable-next-line @next/next/no-img-element
-              <img className="avatar-image" src={shown} alt="Your profile picture" />
+              <img
+                className="avatar-image"
+                src={shown}
+                alt={chosen?.kind === "preset" ? chosen.preset.alt : "Your profile picture"}
+              />
             ) : null}
           </span>
 
-          {chosen ? <p className="field-hint">The middle of your picture is used.</p> : null}
+          {chosen?.kind === "upload" ? <p className="field-hint">The middle of your picture is used.</p> : null}
           {error ? (
             <p className="form-alert" role="alert">
               {error}
@@ -220,13 +246,13 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
                   {busy === "saving" ? "Saving…" : "Save picture"}
                 </button>
                 <button className="button button-outline" type="button" onClick={() => inputRef.current?.click()} disabled={busy !== null}>
-                  Choose another
+                  {chosen.kind === "upload" ? "Choose another" : "Upload a photo"}
                 </button>
               </>
             ) : (
               <>
                 <button className="button button-dark" type="button" onClick={() => inputRef.current?.click()} disabled={busy !== null}>
-                  {busy === "preparing" ? "Opening…" : current ? "Choose new picture" : "Choose picture"}
+                  {busy === "preparing" ? "Opening…" : current ? "Upload new photo" : "Upload a photo"}
                 </button>
                 {current ? (
                   <button className="button button-outline danger" type="button" onClick={() => void remove()} disabled={busy !== null}>
@@ -236,6 +262,33 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
               </>
             )}
           </div>
+
+          <section className="profile-picture-presets" aria-labelledby="avatar-presets-title">
+            <h3 id="avatar-presets-title">Or pick an avatar</h3>
+            <ul className="avatar-preset-grid">
+              {avatarPresets.map((preset) => {
+                const src = avatarPresetSrc(preset);
+
+                return (
+                  <li key={preset.id}>
+                    <button
+                      className="avatar-preset"
+                      type="button"
+                      aria-pressed={markedSrc === src}
+                      aria-label={preset.alt}
+                      title={preset.alt}
+                      onClick={() => pickPreset(preset)}
+                      disabled={busy === "saving" || busy === "removing"}
+                    >
+                      {/* Static vector avatars from public/avatar-presets. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         </div>
       </dialog>
     </>

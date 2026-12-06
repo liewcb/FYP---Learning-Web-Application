@@ -1,0 +1,315 @@
+[
+  {
+    "id": "athenix-avatar-01",
+    "file": "athenix-avatar-01.svg",
+    "alt": "Woman wearing a rose hijab",
+    "tags": [
+      "woman",
+      "hijab"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-02",
+    "file": "athenix-avatar-02.svg",
+    "alt": "Man with side-parted black hair and round gold glasses",
+    "tags": [
+      "man",
+      "glasses"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-03",
+    "file": "athenix-avatar-03.svg",
+    "alt": "Woman with long straight black hair in a navy blazer",
+    "tags": [
+      "woman",
+      "long hair"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-04",
+    "file": "athenix-avatar-04.svg",
+    "alt": "Man with an afro in a gold hoodie",
+    "tags": [
+      "man",
+      "afro"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-05",
+    "file": "athenix-avatar-05.svg",
+    "alt": "Sikh man with a navy turban and full beard",
+    "tags": [
+      "man",
+      "turban",
+      "beard"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-06",
+    "file": "athenix-avatar-06.svg",
+    "alt": "Woman with a hair bun and gold hoop earrings",
+    "tags": [
+      "woman",
+      "bun",
+      "earrings"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-07",
+    "file": "athenix-avatar-07.svg",
+    "alt": "Person in an Athenix owl-ear hoodie",
+    "tags": [
+      "neutral",
+      "hoodie",
+      "owl"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-08",
+    "file": "athenix-avatar-08.svg",
+    "alt": "Man with a buzz cut and short beard",
+    "tags": [
+      "man",
+      "beard"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-09",
+    "file": "athenix-avatar-09.svg",
+    "alt": "Woman with long curly hair",
+    "tags": [
+      "woman",
+      "curly hair"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-10",
+    "file": "athenix-avatar-10.svg",
+    "alt": "Woman with a black bob and fringe in a gold cardigan",
+    "tags": [
+      "woman",
+      "bob"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-11",
+    "file": "athenix-avatar-11.svg",
+    "alt": "Man with curly hair and square glasses",
+    "tags": [
+      "man",
+      "curly hair",
+      "glasses"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-12",
+    "file": "athenix-avatar-12.svg",
+    "alt": "Woman with a brown ponytail in a navy hoodie",
+    "tags": [
+      "woman",
+      "ponytail"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-13",
+    "file": "athenix-avatar-13.svg",
+    "alt": "Older man with a grey beard and round glasses",
+    "tags": [
+      "man",
+      "older",
+      "beard",
+      "glasses"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-14",
+    "file": "athenix-avatar-14.svg",
+    "alt": "Woman with long box braids",
+    "tags": [
+      "woman",
+      "braids"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-15",
+    "file": "athenix-avatar-15.svg",
+    "alt": "Woman wearing a navy hijab",
+    "tags": [
+      "woman",
+      "hijab"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-16",
+    "file": "athenix-avatar-16.svg",
+    "alt": "Man wearing a songkok and baju Melayu",
+    "tags": [
+      "man",
+      "songkok"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-17",
+    "file": "athenix-avatar-17.svg",
+    "alt": "Woman with long wavy auburn hair and freckles",
+    "tags": [
+      "woman",
+      "long hair",
+      "freckles"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-18",
+    "file": "athenix-avatar-18.svg",
+    "alt": "Man with a man bun and headphones",
+    "tags": [
+      "man",
+      "headphones"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-19",
+    "file": "athenix-avatar-19.svg",
+    "alt": "Older woman with short grey curls and round glasses",
+    "tags": [
+      "woman",
+      "older",
+      "glasses"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-20",
+    "file": "athenix-avatar-20.svg",
+    "alt": "Graduate in a mortarboard cap with a gold tassel",
+    "tags": [
+      "neutral",
+      "graduate"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-21",
+    "file": "athenix-avatar-21.svg",
+    "alt": "Woman with side-swept black hair and a bindi",
+    "tags": [
+      "woman",
+      "long hair",
+      "bindi"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-22",
+    "file": "athenix-avatar-22.svg",
+    "alt": "Man with wavy blond hair and stubble",
+    "tags": [
+      "man",
+      "stubble"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-23",
+    "file": "athenix-avatar-23.svg",
+    "alt": "Person in a gold beanie with a hearing aid",
+    "tags": [
+      "neutral",
+      "beanie",
+      "hearing aid"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-24",
+    "file": "athenix-avatar-24.svg",
+    "alt": "Man with long locs",
+    "tags": [
+      "man",
+      "locs"
+    ],
+    "kind": "person"
+  },
+  {
+    "id": "athenix-avatar-25",
+    "file": "athenix-avatar-25.svg",
+    "alt": "Athenix owl",
+    "tags": [
+      "owl",
+      "mascot"
+    ],
+    "kind": "owl"
+  },
+  {
+    "id": "athenix-avatar-26",
+    "file": "athenix-avatar-26.svg",
+    "alt": "Athenix owl on gold",
+    "tags": [
+      "owl",
+      "mascot"
+    ],
+    "kind": "owl"
+  },
+  {
+    "id": "athenix-avatar-27",
+    "file": "athenix-avatar-27.svg",
+    "alt": "Athenix owl in a graduation cap",
+    "tags": [
+      "owl",
+      "mascot",
+      "graduate"
+    ],
+    "kind": "owl"
+  },
+  {
+    "id": "athenix-avatar-28",
+    "file": "athenix-avatar-28.svg",
+    "alt": "Athenix owl with headphones",
+    "tags": [
+      "owl",
+      "mascot",
+      "headphones"
+    ],
+    "kind": "owl"
+  },
+  {
+    "id": "athenix-avatar-29",
+    "file": "athenix-avatar-29.svg",
+    "alt": "Athenix owl reading a book",
+    "tags": [
+      "owl",
+      "mascot",
+      "book"
+    ],
+    "kind": "owl"
+  },
+  {
+    "id": "athenix-avatar-30",
+    "file": "athenix-avatar-30.svg",
+    "alt": "Athenix owl with a scarf",
+    "tags": [
+      "owl",
+      "mascot"
+    ],
+    "kind": "owl"
+  }
+]

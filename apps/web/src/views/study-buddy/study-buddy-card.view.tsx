@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type MouseEvent } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 
 import {
   matchReasons,
@@ -13,6 +13,11 @@ import {
   type StudyBuddyAction,
 } from "@/views/study-buddy/study-buddy-actions.view";
 import { Avatar } from "@/views/shared/avatar.view";
+import { useBuddyMaterialsLoader } from "@/views/study-buddy/buddy-materials-context.view";
+import {
+  BuddySharedMaterialsSection,
+  type BuddyMaterialsLoad,
+} from "@/views/study-buddy/buddy-shared-materials.view";
 
 const maxCardInterests = 5;
 
@@ -78,9 +83,27 @@ export function StudyBuddyCard({ buddy, action, showMatch = false }: StudyBuddyC
   const academic = academicLine(buddy);
   const nameId = `buddy-${buddy.id}-name`;
   const showScore = showMatch && buddy.matchScore > 0;
+  const loadMaterials = useBuddyMaterialsLoader();
+  const [materials, setMaterials] = useState<BuddyMaterialsLoad>(null);
+
+  function fetchMaterials() {
+    if (!loadMaterials) {
+      return;
+    }
+
+    setMaterials({ status: "loading" });
+    loadMaterials(buddy.id)
+      .then(setMaterials)
+      .catch(() => setMaterials({ status: "failed" }));
+  }
 
   function openProfile() {
     dialogRef.current?.showModal();
+
+    // Loaded once, the first time the profile is opened.
+    if (materials === null) {
+      fetchMaterials();
+    }
   }
 
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
@@ -167,6 +190,10 @@ export function StudyBuddyCard({ buddy, action, showMatch = false }: StudyBuddyC
                   <p>No interests added yet.</p>
                 )}
               </section>
+
+              {loadMaterials ? (
+                <BuddySharedMaterialsSection state={materials} onRetry={fetchMaterials} />
+              ) : null}
             </div>
 
             <aside className="buddy-profile-side">
