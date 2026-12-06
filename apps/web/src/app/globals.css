@@ -10125,6 +10125,17 @@ a.student-avatar {
   gap: 18px;
 }
 
+/* A saved analysis with a study guide: guide full width, NLP details below. */
+.saved-analysis-guide {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.saved-analysis-guide > .analysis-details .document-detail-results {
+  margin-top: 4px;
+}
+
 .document-detail-results .result-card {
   min-width: 0;
 }

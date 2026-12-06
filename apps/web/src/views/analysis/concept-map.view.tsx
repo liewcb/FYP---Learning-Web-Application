@@ -302,6 +302,8 @@ export function ConceptMapView({ guide, rootLabel }: ConceptMapViewProps) {
   }
 
   function closeOnBackdrop(event: MouseEvent<HTMLDialogElement>) {
+    // Clicks inside this window must not reach a window it was opened from.
+    event.stopPropagation();
     if (event.target === event.currentTarget) dialogRef.current?.close();
   }
 
@@ -326,7 +328,14 @@ export function ConceptMapView({ guide, rootLabel }: ConceptMapViewProps) {
         className="buddy-dialog original-viewer-dialog concept-map-dialog"
         ref={dialogRef}
         aria-label={`Concept map: ${rootLabel}`}
-        onClose={() => setFullOpen(false)}
+        // React passes "close" on to outer elements: when the map is opened
+        // from another window (the Dashboard's "Read full analysis"), closing
+        // it must close only the map.
+        onClose={(event) => {
+          event.stopPropagation();
+          setFullOpen(false);
+        }}
+        onCancel={(event) => event.stopPropagation()}
         onClick={closeOnBackdrop}
       >
         {fullOpen ? (

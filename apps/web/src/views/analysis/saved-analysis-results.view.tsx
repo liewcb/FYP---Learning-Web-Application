@@ -17,7 +17,9 @@ interface SavedAnalysisResultsProps {
 export function SavedAnalysisResults({ result, onSentence, title }: SavedAnalysisResultsProps) {
   if (result.study_guide) {
     return (
-      <div className="document-detail-results">
+      // One column: the study guide uses the full width; the older NLP view
+      // sits collapsed underneath.
+      <div className="saved-analysis-guide">
         <StudyGuideView guide={result.study_guide} rootLabel={title} onSentence={onSentence} />
         <details className="analysis-details">
           <summary>
