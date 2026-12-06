@@ -11509,6 +11509,512 @@ ul.quiz-review-options {
 }
 
 /* ------------------------------------------------------------------ */
+/* Content analysis: reading layout. The form is a slim bar and the     */
+/* results use the full width: a sticky study-order rail beside a wide  */
+/* reading column, with Study guide / Concept map / Analysis details.   */
+/* ------------------------------------------------------------------ */
+.analysis-workspace {
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.analysis-bar {
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+.analysis-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 14px;
+}
+
+.analysis-bar-title {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.analysis-bar-title h2 {
+  margin: 0;
+  color: var(--heading);
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.analysis-bar-title p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.analysis-bar-switch {
+  flex: 0 0 250px;
+}
+
+.analysis-bar-row {
+  display: grid;
+  align-items: end;
+  gap: 8px 16px;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.analysis-bar-row .document-source-picker {
+  margin: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.analysis-form.analysis-bar .analysis-submit {
+  width: auto;
+  min-width: 190px;
+}
+
+.analysis-bar-meta {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.analysis-bar-meta strong {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.analysis-bar-meta.done strong {
+  color: var(--success);
+}
+
+.analysis-form .analysis-paste textarea {
+  min-height: 160px;
+}
+
+.analysis-paste-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.analysis-paste-footer .field-hint {
+  margin: 0;
+}
+
+.analysis-workspace .analysis-results {
+  min-height: 0;
+  padding: 28px 32px 34px;
+}
+
+.analysis-workspace .analysis-results .result-empty {
+  min-height: 300px;
+}
+
+.analysis-result-heading {
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 20px;
+}
+
+.analysis-result-heading h2 {
+  font-size: 1.65rem;
+}
+
+.analysis-result-heading p:not(.section-kicker) {
+  font-size: 0.88rem;
+}
+
+.source-switch.analysis-tabs {
+  grid-auto-columns: auto;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+}
+
+.source-switch.analysis-tabs button {
+  padding-inline: 16px;
+}
+
+/* The reading layout of the study guide */
+.study-guide.reading {
+  margin-bottom: 0;
+}
+
+.study-guide-reading {
+  display: grid;
+  align-items: start;
+  gap: 40px;
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.study-guide-reading[hidden] {
+  display: none;
+}
+
+.study-guide-rail {
+  position: sticky;
+  top: 100px;
+  display: grid;
+  max-height: calc(100vh - 124px);
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.study-guide-rail h3 {
+  margin: 0 0 2px 10px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.study-guide-rail ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.study-guide-rail ol a {
+  display: grid;
+  align-items: start;
+  gap: 10px;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  border-radius: 10px;
+  padding: 8px 10px;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease;
+}
+
+.study-guide-rail ol a:hover {
+  background: var(--surface-soft);
+  color: var(--heading);
+}
+
+.study-guide-rail ol a[aria-current="true"] {
+  background: var(--surface-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.study-guide-rail ol a:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.study-guide-rail-step {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.study-guide-rail ol a[aria-current="true"] .study-guide-rail-step {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.study-guide-rail-dot {
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.study-guide-rail-dot.mastered {
+  background: var(--success);
+}
+
+.study-guide-rail-dot.on_track {
+  background: var(--info);
+}
+
+.study-guide-rail-dot.needs_review {
+  background: var(--danger);
+}
+
+.study-guide-rail-footer {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding: 12px 10px 0;
+  font-size: 0.86rem;
+}
+
+.study-guide-rail-footer a {
+  color: var(--info);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.study-guide-rail-footer a:hover {
+  text-decoration: underline;
+}
+
+.study-guide-main {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+/* Larger, roomier type for reading */
+.study-guide.reading .study-guide-overview {
+  padding: 16px 20px;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.study-guide.reading .study-guide-section {
+  border-radius: 16px;
+  scroll-margin-top: 100px;
+}
+
+.study-guide.reading .study-guide-section > summary {
+  gap: 14px;
+  padding: 16px 20px;
+}
+
+.study-guide.reading .study-guide-step {
+  width: 32px;
+  height: 32px;
+  font-size: 0.86rem;
+}
+
+.study-guide.reading .study-guide-title strong {
+  font-size: 1.04rem;
+}
+
+.study-guide.reading .study-guide-title small {
+  font-size: 0.8rem;
+}
+
+.study-guide.reading .study-guide-progress {
+  font-size: 0.74rem;
+}
+
+.study-guide.reading .study-guide-body {
+  gap: 20px;
+  padding: 20px 22px 22px;
+}
+
+.study-guide.reading .study-guide-summary {
+  max-width: 72ch;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.study-guide.reading .study-guide-points {
+  gap: 16px;
+}
+
+.study-guide.reading .study-guide-points p {
+  font-size: 0.98rem;
+  line-height: 1.7;
+}
+
+.study-guide.reading .study-guide-source summary {
+  font-size: 0.8rem;
+}
+
+.study-guide.reading .study-guide-source blockquote {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.study-guide-body-grid {
+  display: grid;
+  align-items: start;
+  gap: 28px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(230px, 1fr);
+}
+
+.study-guide-side {
+  display: grid;
+  gap: 18px;
+  border-radius: 14px;
+  padding: 16px 18px;
+  background: var(--surface-soft);
+}
+
+.study-guide-side .study-guide-check details {
+  background: var(--surface);
+}
+
+.study-guide-side .study-guide-quiz .button {
+  width: 100%;
+}
+
+.study-guide.reading .study-guide-check summary,
+.study-guide.reading .study-guide-check details p {
+  font-size: 0.88rem;
+}
+
+.study-guide.reading .study-guide-glossary {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  scroll-margin-top: 100px;
+}
+
+.study-guide.reading .study-guide-glossary h3 {
+  font-size: 1.08rem;
+}
+
+.study-guide.reading .study-guide-glossary dl {
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.study-guide.reading .study-guide-glossary dl > div {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+}
+
+.study-guide.reading .study-guide-glossary dt {
+  margin-bottom: 4px;
+  font-size: 0.94rem;
+}
+
+.study-guide.reading .study-guide-glossary dd {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Analysis details tab: the NLP output in a grid */
+.analysis-details-panel {
+  display: grid;
+  gap: 18px;
+}
+
+.analysis-details-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.analysis-details-grid .result-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.analysis-details-grid .result-card.wide {
+  grid-column: 1 / -1;
+}
+
+.analysis-details-grid .topic-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1080px) {
+  .study-guide-body-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .study-guide-reading {
+    gap: 18px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On narrow screens the rail becomes a row of chips above the guide. */
+  .study-guide-rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .study-guide-rail ol {
+    gap: 8px;
+    grid-auto-columns: minmax(170px, 1fr);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .study-guide-rail ol a {
+    border: 1px solid var(--line);
+  }
+
+  .study-guide-rail-footer {
+    grid-auto-flow: column;
+    justify-content: start;
+    gap: 18px;
+    border-top: 0;
+    padding: 0 10px;
+  }
+
+  .analysis-details-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analysis-details-grid .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .analysis-bar {
+    padding: 18px;
+  }
+
+  .analysis-bar-switch {
+    flex-basis: 100%;
+  }
+
+  .analysis-bar-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .analysis-form.analysis-bar .analysis-submit {
+    width: 100%;
+  }
+
+  .analysis-workspace .analysis-results {
+    padding: 20px;
+  }
+
+  .source-switch.analysis-tabs {
+    width: 100%;
+    grid-auto-columns: 1fr;
+  }
+
+  .source-switch.analysis-tabs button {
+    padding-inline: 8px;
+  }
+
+  .study-guide.reading .study-guide-glossary dl,
+  .analysis-details-grid .topic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-guide-rail ol a {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Admin: user management, forum moderation, audit log, monitoring.     */
 /* ------------------------------------------------------------------ */
 /* Admin forum moderation: a thread's audience and topics. */
