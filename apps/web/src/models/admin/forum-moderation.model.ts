@@ -10,10 +10,8 @@ export const forumModerationTabLabels: Record<ForumModerationTab, string> = {
 };
 
 export const forumContentStatuses = ["all", "published", "hidden", "deleted"] as const;
-export type ForumContentStatusFilter = (typeof forumContentStatuses)[number];
 
 export const forumReportStatuses = ["pending", "actioned", "dismissed", "all"] as const;
-export type ForumReportStatusFilter = (typeof forumReportStatuses)[number];
 
 export type ModeratedStatus = "published" | "hidden" | "deleted";
 export type ModerationKind = "thread" | "comment";

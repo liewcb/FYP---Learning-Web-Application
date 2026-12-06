@@ -157,10 +157,10 @@ export function scoreCandidate(candidate: FeedCandidate, context: FeedContext): 
       : { kind: "interest_topic", topic: match.topic };
   } else if (isBuddy) {
     reason = { kind: "buddy" };
-  } else if (popular >= 0.4) {
-    reason = { kind: "popular" };
   } else {
-    reason = { kind: "recent" };
+    // Only reached for a followed topic without activity weight yet.
+    const followed = candidate.topics.find((topic) => context.followedTopics.has(topic));
+    reason = { kind: "followed_topic", topic: followed ?? candidate.topics[0] ?? "" };
   }
 
   return { candidate, score, reason };
@@ -226,10 +226,6 @@ export function describeFeedReason(reason: ForumFeedReason, authorName: string):
       return `Because you have been active in #${reason.topic}`;
     case "buddy":
       return `From your study buddy ${authorName}`;
-    case "popular":
-      return "Popular with other students";
-    case "recent":
-      return "New in the forum";
   }
 }
 

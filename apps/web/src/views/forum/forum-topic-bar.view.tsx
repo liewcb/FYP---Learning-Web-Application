@@ -202,7 +202,6 @@ export function ForumTopicBar({
           </p>
           <ForumTopicsView
             scope={scope}
-            activeTopic={null}
             followedTopics={followedTopics}
             popularTopics={popularTopics}
             followAction={followAction}

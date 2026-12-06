@@ -41,7 +41,6 @@ from .schemas import (
 
 logger = logging.getLogger(__name__)
 
-PROMPT_VERSION = "study-guide-v1"
 MAX_GEMINI_ATTEMPTS = 2
 RETRY_DELAY_SECONDS = 1.0
 # Shorter than the quiz timeout: the web server waits up to 180 seconds for
