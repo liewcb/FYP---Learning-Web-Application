@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState } from "react";
 
 import {
@@ -15,7 +16,10 @@ import {
   type QuizAttemptOutcome,
   type QuizAttemptSummary,
 } from "@/models/quiz/quiz-attempt.model";
-import type { DocumentStudySource } from "@/models/document/document.model";
+import type {
+  DocumentStudySource,
+  DocumentStudySourceOption,
+} from "@/models/document/document.model";
 import { InteractiveQuizView } from "@/views/quizzes/interactive-quiz.view";
 import { formatAttemptDate } from "@/views/quizzes/quiz-display";
 
@@ -27,6 +31,8 @@ export type SubmitQuizAttempt = (
 
 interface QuizBuilderViewProps {
   readonly source: DocumentStudySource | null;
+  /** Ready uploads offered in the "Material" picker. */
+  readonly availableSources: readonly DocumentStudySourceOption[];
   readonly sourceNotice?: string;
   readonly savedQuizzes: readonly SavedQuizSummary[];
   readonly selectedQuiz: SavedQuiz | null;
@@ -82,6 +88,7 @@ function PastAttempts({ attempts }: { readonly attempts: readonly QuizAttemptSum
 export function QuizBuilderView({
   action,
   source,
+  availableSources,
   sourceNotice,
   savedQuizzes,
   selectedQuiz,
@@ -96,6 +103,12 @@ export function QuizBuilderView({
   };
   const result = state.result;
   const savedQuizId = state.savedQuizId;
+  const router = useRouter();
+
+  // The server loads the chosen upload's sentences, so picking one reloads the page.
+  function chooseDocument(selectedId: string) {
+    router.push(selectedId ? `/quizzes?documentId=${selectedId}` : "/quizzes");
+  }
 
   return (
     <div className="quiz-workspace">
@@ -113,6 +126,25 @@ export function QuizBuilderView({
             : "Choose a Ready document or paste your notes."}
         </p>
 
+        {availableSources.length > 0 ? (
+          <div className="form-field">
+            <label htmlFor="quiz-document-source">Material</label>
+            <select
+              id="quiz-document-source"
+              value={source?.id.toString() ?? ""}
+              disabled={pending}
+              onChange={(event) => chooseDocument(event.target.value)}
+            >
+              <option value="">Paste my own notes</option>
+              {availableSources.map((document) => (
+                <option key={document.id} value={document.id}>
+                  {document.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
         {sourceNotice ? (
           <p className="form-alert" role="alert">{sourceNotice}</p>
         ) : null}
@@ -121,7 +153,6 @@ export function QuizBuilderView({
           <div className="document-source-callout">
             <strong>{source.title}</strong>
             <span>{source.fileName} · {source.sentenceCount} extracted sentences</span>
-            <Link href="/documents">Choose another upload</Link>
           </div>
         ) : null}
 
@@ -156,7 +187,9 @@ export function QuizBuilderView({
               required
             />
             <p className="field-hint">
-              Or use &ldquo;Make a quiz&rdquo; on a Ready document.
+              {availableSources.length > 0
+                ? "Or choose one of your Ready documents above."
+                : "Upload a document in My Documents to make quizzes from it."}
             </p>
           </div>
         )}

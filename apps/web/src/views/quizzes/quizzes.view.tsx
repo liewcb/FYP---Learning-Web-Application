@@ -2,7 +2,10 @@ import Link from "next/link";
 
 import { createStudentNavigation } from "@/models/home/home.model";
 import type { Viewer } from "@/models/profile/profile.model";
-import type { DocumentStudySource } from "@/models/document/document.model";
+import type {
+  DocumentStudySource,
+  DocumentStudySourceOption,
+} from "@/models/document/document.model";
 import type { QuizGenerationFormState } from "@/models/quiz/quiz.model";
 import type { SavedQuiz, SavedQuizSummary } from "@/models/quiz/quiz.model";
 import type { QuizAttemptSummary } from "@/models/quiz/quiz-attempt.model";
@@ -21,6 +24,7 @@ interface QuizzesViewProps {
   ) => Promise<QuizGenerationFormState>;
   readonly signOutAction: () => Promise<void>;
   readonly source: DocumentStudySource | null;
+  readonly availableSources: readonly DocumentStudySourceOption[];
   readonly sourceNotice?: string;
   readonly savedQuizzes: readonly SavedQuizSummary[];
   readonly selectedQuiz: SavedQuiz | null;
@@ -34,6 +38,7 @@ export function QuizzesView({
   generateAction,
   signOutAction,
   source,
+  availableSources,
   sourceNotice,
   savedQuizzes,
   selectedQuiz,
@@ -85,6 +90,7 @@ export function QuizzesView({
           key={`${source?.id ?? "manual-quiz"}-${selectedQuiz?.id ?? "new"}`}
           action={generateAction}
           source={source}
+          availableSources={availableSources}
           sourceNotice={sourceNotice}
           savedQuizzes={savedQuizzes}
           selectedQuiz={selectedQuiz}

@@ -11,7 +11,10 @@ import {
 } from "@/lib/dependencies/server";
 import { adminBasePath } from "@/models/admin/admin.model";
 import { authRoutes } from "@/models/auth/auth-routes";
-import type { DocumentStudySource } from "@/models/document/document.model";
+import type {
+  DocumentStudySource,
+  DocumentStudySourceOption,
+} from "@/models/document/document.model";
 import type { SavedQuiz } from "@/models/quiz/quiz.model";
 import type { QuizAttemptSummary } from "@/models/quiz/quiz-attempt.model";
 import { QuizzesView } from "@/views/quizzes/quizzes.view";
@@ -55,12 +58,22 @@ export default async function QuizzesPage({ searchParams }: QuizzesPageProps) {
       : Promise.resolve<QuizAttemptSummary[]>([]),
     attempts.history(),
   ]);
+  const documents = await createDocumentController();
+  const ownDocuments = await documents.list();
+  // Ready uploads the student can pick as the quiz source on this page.
+  const availableSources: DocumentStudySourceOption[] = ownDocuments
+    .filter((document) => document.status === "ready" && document.content)
+    .map((document) => ({
+      id: document.id,
+      title: document.title,
+      fileName: document.fileName,
+      sentenceCount: document.content?.sentenceCount ?? 0,
+    }));
   let quizSource: DocumentStudySource | null = null;
   let sourceNotice: string | undefined;
 
   if (requestedDocumentId) {
-    const documents = await createDocumentController();
-    const document = (await documents.list()).find(
+    const document = ownDocuments.find(
       (item) => item.id === requestedDocumentId && item.status === "ready",
     );
     const content = document ? await documents.content(document.id) : null;
@@ -85,6 +98,7 @@ export default async function QuizzesPage({ searchParams }: QuizzesPageProps) {
       generateAction={generateQuizAction}
       signOutAction={signOutAction}
       source={quizSource}
+      availableSources={availableSources}
       sourceNotice={sourceNotice}
       savedQuizzes={savedQuizzes}
       selectedQuiz={selectedQuiz}
