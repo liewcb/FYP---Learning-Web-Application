@@ -22,9 +22,7 @@ export function isForumVisibility(value: unknown): value is ForumVisibility {
 export type ForumFeedReason =
   | { readonly kind: "followed_topic"; readonly topic: string }
   | { readonly kind: "interest_topic"; readonly topic: string }
-  | { readonly kind: "buddy" }
-  | { readonly kind: "popular" }
-  | { readonly kind: "recent" };
+  | { readonly kind: "buddy" };
 
 export interface ForumAuthor {
   readonly id: string;

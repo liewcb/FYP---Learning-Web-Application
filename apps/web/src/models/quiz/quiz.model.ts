@@ -114,22 +114,6 @@ export function isCorrectQuizAnswer(
   return given !== "" && given === normaliseAnswer(question.correct_answer);
 }
 
-export function calculateQuizScore(
-  questions: readonly GeneratedQuizQuestion[],
-  answers: QuizAnswers,
-): QuizScore {
-  const correct = questions.filter((question) =>
-    isCorrectQuizAnswer(question, answers[question.position]),
-  ).length;
-  const total = questions.length;
-
-  return {
-    correct,
-    total,
-    percentage: total === 0 ? 0 : Math.round((correct / total) * 100),
-  };
-}
-
 export function isQuizDifficulty(value: string): value is QuizDifficulty {
   return quizDifficulties.includes(value as QuizDifficulty);
 }

@@ -17,17 +17,15 @@ export type ForumFollowTopicAction = (
 
 interface ForumTopicsViewProps {
   readonly scope: ForumFeedScope;
-  readonly activeTopic: string | null;
   readonly followedTopics: readonly string[];
   readonly popularTopics: readonly ForumTopicCount[];
   readonly followAction: ForumFollowTopicAction;
   readonly unfollowAction: (formData: FormData) => Promise<void>;
 }
 
-/** Topic filter, followed topics and popular topics above the feed. */
+/** Followed topics, a box to follow any topic, and popular topics (Manage topics dialog). */
 export function ForumTopicsView({
   scope,
-  activeTopic,
   followedTopics,
   popularTopics,
   followAction,
@@ -66,23 +64,6 @@ export function ForumTopicsView({
 
   return (
     <section className="forum-topics" aria-label="Topics">
-      {activeTopic ? (
-        <div className="forum-topic-active">
-          <div>
-            <span className="section-kicker">Topic</span>
-            <h3>#{activeTopic}</h3>
-          </div>
-          <div className="forum-topic-active-actions">
-            {followed.has(activeTopic)
-              ? unfollowButton(activeTopic, "Following ✓", "forum-follow-button following")
-              : followButton(activeTopic, "+ Follow topic")}
-            <Link className="text-action" href={forumHref(scope, null)}>
-              Show all topics
-            </Link>
-          </div>
-        </div>
-      ) : null}
-
       {state.error ? (
         <p className="field-error" role="alert">
           {state.error}
@@ -95,10 +76,7 @@ export function ForumTopicsView({
           <ul>
             {followedTopics.map((topic) => (
               <li className="forum-topic-pill followed" key={topic}>
-                <Link
-                  href={forumHref(scope, topic)}
-                  aria-current={topic === activeTopic ? "page" : undefined}
-                >
+                <Link href={forumHref(scope, topic)}>
                   #{topic}
                 </Link>
                 {unfollowButton(topic, "×", "forum-unfollow-button")}
@@ -134,10 +112,7 @@ export function ForumTopicsView({
           <ul>
             {popular.map((item) => (
               <li className="forum-topic-pill" key={item.topic}>
-                <Link
-                  href={forumHref(scope, item.topic)}
-                  aria-current={item.topic === activeTopic ? "page" : undefined}
-                >
+                <Link href={forumHref(scope, item.topic)}>
                   #{item.topic}
                   <small>{item.threadCount}</small>
                 </Link>

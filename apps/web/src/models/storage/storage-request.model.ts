@@ -1,4 +1,3 @@
-export const storageRequestPath = "/storage";
 export const adminStorageRequestsPath = "/admin/storage-requests";
 
 /** Extra space a student can ask for in one request (bytes). */
