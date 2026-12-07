@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { checkUsernameAction, signUpAction } from "@/app/auth/actions";
+import { checkEmailAction, checkUsernameAction, signUpAction } from "@/app/auth/actions";
 import { createProfileController } from "@/lib/dependencies/server";
 import { adminBasePath } from "@/models/admin/admin.model";
 import { authRoutes } from "@/models/auth/auth-routes";
@@ -19,5 +19,11 @@ export default async function RegisterPage() {
     redirect(viewer.role === "admin" ? adminBasePath : authRoutes.home);
   }
 
-  return <SignUpView action={signUpAction} checkUsername={checkUsernameAction} />;
+  return (
+    <SignUpView
+      action={signUpAction}
+      checkUsername={checkUsernameAction}
+      checkEmail={checkEmailAction}
+    />
+  );
 }

@@ -65,9 +65,15 @@ export class SupabaseAuthService implements AuthService {
       return { status: "failed", reason: toFailureReason(error) };
     }
 
+    // With email confirmation enabled, Supabase does not fail for an email
+    // that already has an account: it returns a stand-in user with no
+    // identities and sends nothing. Sign-up checks emails before this, so
+    // this only catches an account created in between.
+    if (data.user && data.user.identities?.length === 0) {
+      return { status: "failed", reason: "email_taken" };
+    }
+
     // With email confirmation enabled, Supabase returns a user but no session.
-    // For an already-registered email it also returns no session, so the
-    // response does not reveal which emails have accounts.
     return data.session
       ? { status: "signed_in" }
       : { status: "confirmation_required" };

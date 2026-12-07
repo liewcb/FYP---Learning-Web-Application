@@ -74,10 +74,15 @@ export interface SignUpFormState {
   readonly values?: SignUpEchoValues;
 }
 
-export interface UsernameCheck {
-  readonly available: boolean;
+/** Whether a username or email can be used for a new account. */
+export interface AvailabilityCheck {
+  /** null when the check itself failed; sign-up checks again on submit. */
+  readonly available: boolean | null;
   readonly message: string;
 }
+
+export type UsernameCheck = AvailabilityCheck;
+export type EmailCheck = AvailabilityCheck;
 
 export type AuthFailureReason =
   | "invalid_credentials"
@@ -121,7 +126,7 @@ export const authFailureMessages: Record<AuthFailureReason, string> = {
     "Please confirm your email address first. Check your inbox for the confirmation link.",
   account_suspended:
     "This account has been suspended. Please contact an administrator.",
-  email_taken: "An account with this email already exists. Try logging in instead.",
+  email_taken: "This email is already registered. Log in or reset your password instead.",
   invalid_email: "Please use a valid email address.",
   weak_password: "Please choose a stronger password.",
   rate_limited: "Too many attempts. Please wait a minute and try again.",
@@ -133,6 +138,17 @@ export const authFailureMessages: Record<AuthFailureReason, string> = {
 
 export const usernameTakenMessage =
   "That username is already taken. Try another one.";
+
+export const emailTakenMessage = authFailureMessages.email_taken;
+
+export const availabilityMessages = {
+  usernameAvailable: "Username is available.",
+  usernameUnchecked:
+    "We couldn't check this username right now. We'll check again when you create the account.",
+  emailAvailable: "Email can be used. We'll send a confirmation link here.",
+  emailUnchecked:
+    "We couldn't check this email right now. We'll check again when you create the account.",
+} as const;
 
 export const confirmationSentNotice =
   "Account created. We've sent a confirmation link to your email. Open it to activate your account, then log in with your username or email.";
@@ -153,7 +169,7 @@ export function isEmailIdentifier(identifier: string): boolean {
   return identifier.includes("@");
 }
 
-function validateEmail(email: string): string | undefined {
+export function validateEmail(email: string): string | undefined {
   if (!email) {
     return "Enter your email address.";
   }

@@ -5,15 +5,21 @@ import type { UsernameDirectory } from "@/interfaces/services/username-directory
 import { authRoutes, safeRedirectPath } from "@/models/auth/auth-routes";
 import {
   authFailureMessages,
+  availabilityMessages,
   confirmationSentNotice,
+  emailTakenMessage,
+  normaliseEmail,
   toSignUpEchoValues,
   usernameTakenMessage,
+  validateEmail,
   validateSignIn,
   validateSignUp,
   type AuthUser,
+  type EmailCheck,
   type EmailConfirmation,
   type SignInFormState,
   type SignInFormValues,
+  type SignUpFieldErrors,
   type SignUpFormState,
   type SignUpFormValues,
   type UsernameCheck,
@@ -141,15 +147,32 @@ export class AuthController {
     const available = await this.isUsernameAvailable(username);
 
     if (available === null) {
-      return {
-        available: false,
-        message: "We couldn't check this username right now. Please try again.",
-      };
+      return { available: null, message: availabilityMessages.usernameUnchecked };
     }
 
     return available
-      ? { available: true, message: "Username is available." }
+      ? { available: true, message: availabilityMessages.usernameAvailable }
       : { available: false, message: usernameTakenMessage };
+  }
+
+  /** Lets the first sign-up step say an email already has an account. */
+  async checkEmail(value: string): Promise<EmailCheck> {
+    const email = normaliseEmail(value);
+    const error = validateEmail(email);
+
+    if (error) {
+      return { available: false, message: error };
+    }
+
+    const available = await this.isEmailAvailable(email);
+
+    if (available === null) {
+      return { available: null, message: availabilityMessages.emailUnchecked };
+    }
+
+    return available
+      ? { available: true, message: availabilityMessages.emailAvailable }
+      : { available: false, message: emailTakenMessage };
   }
 
   /** Returns null when the check itself fails, e.g. the database is unreachable. */
@@ -158,6 +181,17 @@ export class AuthController {
       return await this.usernames.isAvailable(username);
     } catch (error) {
       console.error("Username availability check failed", error);
+
+      return null;
+    }
+  }
+
+  /** Returns null when the check itself fails. */
+  private async isEmailAvailable(email: string): Promise<boolean | null> {
+    try {
+      return await this.usernames.isEmailAvailable(email);
+    } catch (error) {
+      console.error("Email availability check failed", error);
 
       return null;
     }
@@ -179,22 +213,28 @@ export class AuthController {
 
     const { input } = validation;
 
-    const available = await this.isUsernameAvailable(input.username);
+    const [usernameAvailable, emailAvailable] = await Promise.all([
+      this.isUsernameAvailable(input.username),
+      this.isEmailAvailable(input.email),
+    ]);
+    const taken: SignUpFieldErrors = {
+      ...(usernameAvailable === false ? { username: usernameTakenMessage } : {}),
+      ...(emailAvailable === false ? { email: emailTakenMessage } : {}),
+    };
 
-    if (available === null) {
+    if (Object.keys(taken).length > 0) {
+      return { status: "show", state: { fieldErrors: taken, values } };
+    }
+
+    if (usernameAvailable === null) {
       return {
         status: "show",
         state: { error: authFailureMessages.unavailable, values },
       };
     }
 
-    if (!available) {
-      return {
-        status: "show",
-        state: { fieldErrors: { username: usernameTakenMessage }, values },
-      };
-    }
-
+    // A failed email check does not stop sign-up: Supabase still refuses a
+    // registered email, which comes back below as "email_taken".
     const outcome = await this.auth.signUp(
       input,
       new URL(authRoutes.confirm, origin).toString(),
@@ -206,6 +246,13 @@ export class AuthController {
       case "confirmation_required":
         return { status: "show", state: { notice: confirmationSentNotice } };
       case "failed":
+        if (outcome.reason === "email_taken") {
+          return {
+            status: "show",
+            state: { fieldErrors: { email: emailTakenMessage }, values },
+          };
+        }
+
         // Someone may have taken the username between the check and sign-up,
         // which makes the profile insert fail with a generic database error.
         if (

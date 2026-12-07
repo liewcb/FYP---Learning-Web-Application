@@ -12,10 +12,15 @@ import {
 
 import { authRoutes } from "@/models/auth/auth-routes";
 import {
+  availabilityMessages,
   hasAccountStepErrors,
+  normaliseEmail,
   passwordRules,
   signUpAccountFields,
+  validateEmail,
   validateSignUpAccount,
+  type AvailabilityCheck,
+  type EmailCheck,
   type SignUpAccountField,
   type SignUpEchoValues,
   type SignUpFieldErrors,
@@ -26,6 +31,7 @@ import {
   emptyStudyProfileFormValues,
   normaliseUsername,
   profileLimits,
+  validateUsername,
 } from "@/models/profile/study-profile.model";
 import { AuthShell } from "@/views/auth/auth-shell.view";
 import { FormField } from "@/views/auth/form-field.view";
@@ -37,18 +43,100 @@ interface SignUpViewProps {
     formData: FormData,
   ) => Promise<SignUpFormState>;
   readonly checkUsername: (username: string) => Promise<UsernameCheck>;
+  readonly checkEmail: (email: string) => Promise<EmailCheck>;
 }
 
 type Step = "account" | "study";
 
-type UsernameStatus =
+type AvailabilityStatus =
   | { readonly state: "idle" }
-  | { readonly state: "checking"; readonly value: string }
   | {
-      readonly state: "available" | "taken";
+      readonly state: "checking";
+      readonly value: string;
+      readonly request: Promise<AvailabilityCheck>;
+    }
+  | {
+      /** "unchecked": the check itself failed, so it does not block. */
+      readonly state: "available" | "taken" | "unchecked";
       readonly value: string;
       readonly message: string;
     };
+
+const idle: AvailabilityStatus = { state: "idle" };
+
+/**
+ * Asks the server whether a username or email is free, for the hint under
+ * the field and before leaving the first step. A check that is in flight or
+ * already answered for the same value is reused rather than sent again.
+ */
+function useAvailability(options: {
+  readonly check: (value: string) => Promise<AvailabilityCheck>;
+  readonly normalise: (value: string) => string;
+  readonly validate: (value: string) => string | undefined;
+  readonly uncheckedMessage: string;
+}) {
+  const [status, setStatus] = useState<AvailabilityStatus>(idle);
+
+  /** Resolves to null for an empty field. */
+  function run(raw: string): Promise<AvailabilityCheck | null> {
+    const value = options.normalise(raw);
+
+    if (!value) {
+      setStatus(idle);
+      return Promise.resolve(null);
+    }
+
+    if (status.state !== "idle" && status.value === value) {
+      if (status.state === "checking") {
+        return status.request;
+      }
+
+      if (status.state !== "unchecked") {
+        return Promise.resolve({
+          available: status.state === "available",
+          message: status.message,
+        });
+      }
+    }
+
+    // A badly formed value needs no round trip.
+    const invalid = options.validate(value);
+
+    if (invalid) {
+      setStatus({ state: "taken", value, message: invalid });
+      return Promise.resolve({ available: false, message: invalid });
+    }
+
+    const request = options
+      .check(value)
+      .catch((): AvailabilityCheck => ({
+        available: null,
+        message: options.uncheckedMessage,
+      }));
+
+    setStatus({ state: "checking", value, request });
+    void request.then((result) =>
+      setStatus((current) =>
+        current.state === "checking" && current.request === request
+          ? {
+              state:
+                result.available === null
+                  ? "unchecked"
+                  : result.available
+                    ? "available"
+                    : "taken",
+              value,
+              message: result.message,
+            }
+          : current,
+      ),
+    );
+
+    return request;
+  }
+
+  return { status, run, reset: () => setStatus(idle) };
+}
 
 const emptyValues: SignUpEchoValues = {
   fullName: "",
@@ -59,14 +147,25 @@ const emptyValues: SignUpEchoValues = {
 
 const usernameHint =
   "You'll use this to log in. 3–30 lowercase letters, numbers or _.";
+const emailHint = "We'll send a confirmation link here.";
 
-export function SignUpView({ action, checkUsername }: SignUpViewProps) {
+export function SignUpView({ action, checkUsername, checkEmail }: SignUpViewProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [step, setStep] = useState<Step>("account");
   const [handledState, setHandledState] = useState(state);
-  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>({
-    state: "idle",
+  const username = useAvailability({
+    check: checkUsername,
+    normalise: normaliseUsername,
+    validate: (value) => validateUsername(value, { required: true }),
+    uncheckedMessage: availabilityMessages.usernameUnchecked,
   });
+  const email = useAvailability({
+    check: checkEmail,
+    normalise: normaliseEmail,
+    validate: validateEmail,
+    uncheckedMessage: availabilityMessages.emailUnchecked,
+  });
+  const [verifying, setVerifying] = useState(false);
   const [errors, setErrors] = useState<SignUpFieldErrors>({});
   const accountStep = useRef<HTMLFieldSetElement>(null);
 
@@ -74,7 +173,8 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
   // of its fields has a problem.
   if (state !== handledState) {
     setHandledState(state);
-    setUsernameStatus({ state: "idle" });
+    username.reset();
+    email.reset();
     setErrors(state.fieldErrors ?? {});
 
     if (hasAccountStepErrors(state.fieldErrors)) {
@@ -98,47 +198,31 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
     });
   }
 
-  const usernameError =
-    errors.username ??
-    (usernameStatus.state === "taken" ? usernameStatus.message : undefined);
-  const usernameMessage =
-    usernameStatus.state === "checking"
-      ? "Checking availability..."
-      : usernameStatus.state === "available"
-        ? usernameStatus.message
-        : usernameHint;
-
-  async function handleUsernameBlur(value: string) {
-    const username = normaliseUsername(value);
-
-    if (!username) {
-      setUsernameStatus({ state: "idle" });
-      return;
-    }
-
-    setUsernameStatus({ state: "checking", value: username });
-
-    try {
-      const result = await checkUsername(username);
-
-      setUsernameStatus((current) =>
-        current.state !== "idle" && current.value === username
-          ? {
-              state: result.available ? "available" : "taken",
-              value: username,
-              message: result.message,
-            }
-          : current,
-      );
-    } catch {
-      setUsernameStatus({ state: "idle" });
-    }
+  /** The error, hint and hint colour under a field that is checked live. */
+  function availabilityDisplay(
+    field: "username" | "email",
+    status: AvailabilityStatus,
+    hint: string,
+  ) {
+    return {
+      error: errors[field] ?? (status.state === "taken" ? status.message : undefined),
+      hint:
+        status.state === "checking"
+          ? `Checking ${field}...`
+          : status.state === "available" || status.state === "unchecked"
+            ? status.message
+            : hint,
+      hintTone: status.state === "available" ? ("success" as const) : ("default" as const),
+    };
   }
 
-  function goToStudyStep() {
+  const usernameDisplay = availabilityDisplay("username", username.status, usernameHint);
+  const emailDisplay = availabilityDisplay("email", email.status, emailHint);
+
+  async function goToStudyStep() {
     const form = accountStep.current?.form;
 
-    if (!form) {
+    if (!form || verifying) {
       return;
     }
 
@@ -157,8 +241,13 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
       confirmPassword: text("confirmPassword"),
     });
 
-    if (!accountErrors.username && usernameStatus.state === "taken") {
-      accountErrors.username = usernameStatus.message;
+    for (const [field, availability] of [
+      ["username", username],
+      ["email", email],
+    ] as const) {
+      if (!accountErrors[field] && availability.status.state === "taken") {
+        accountErrors[field] = availability.status.message;
+      }
     }
 
     setErrors((current) => {
@@ -178,6 +267,34 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
       return;
     }
 
+    // Both are checked against existing accounts before the second step,
+    // so a used email or username is caught here, not after "Create account".
+    setVerifying(true);
+    const [usernameCheck, emailCheck] = await Promise.all([
+      username.run(text("username")),
+      email.run(text("email")),
+    ]);
+    setVerifying(false);
+
+    // Edited while the check ran: the result is for the old value.
+    const now = new FormData(form);
+
+    if (now.get("username") !== data.get("username") || now.get("email") !== data.get("email")) {
+      return;
+    }
+
+    const taken =
+      usernameCheck?.available === false
+        ? "username"
+        : emailCheck?.available === false
+          ? "email"
+          : null;
+
+    if (taken) {
+      form.querySelector<HTMLInputElement>(`#${taken}`)?.focus();
+      return;
+    }
+
     setStep("study");
   }
 
@@ -188,7 +305,7 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
       event.target instanceof HTMLInputElement
     ) {
       event.preventDefault();
-      goToStudyStep();
+      void goToStudyStep();
     }
   }
 
@@ -285,14 +402,12 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
               autoComplete="username"
               autoCapitalize="none"
               defaultValue={values.username}
-              error={usernameError}
-              hint={usernameMessage}
-              hintTone={usernameStatus.state === "available" ? "success" : "default"}
+              {...usernameDisplay}
               pattern="[A-Za-z0-9_]{3,30}"
               maxLength={profileLimits.usernameMax}
-              onBlur={(event) => handleUsernameBlur(event.currentTarget.value)}
+              onBlur={(event) => void username.run(event.currentTarget.value)}
               onChange={() => {
-                setUsernameStatus({ state: "idle" });
+                username.reset();
                 clearError("username");
               }}
             />
@@ -302,9 +417,12 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
               type="email"
               autoComplete="email"
               defaultValue={values.email}
-              error={errors.email}
-              onChange={() => clearError("email")}
-              hint="We'll send a confirmation link here."
+              {...emailDisplay}
+              onBlur={(event) => void email.run(event.currentTarget.value)}
+              onChange={() => {
+                email.reset();
+                clearError("email");
+              }}
             />
             <FormField
               id="password"
@@ -329,9 +447,10 @@ export function SignUpView({ action, checkUsername }: SignUpViewProps) {
             <button
               className="button button-dark"
               type="button"
-              onClick={goToStudyStep}
+              onClick={() => void goToStudyStep()}
+              disabled={verifying}
             >
-              Continue
+              {verifying ? "Checking..." : "Continue"}
             </button>
           </fieldset>
 

@@ -10,6 +10,7 @@ import {
 } from "@/lib/dependencies/server";
 import { authRoutes } from "@/models/auth/auth-routes";
 import type {
+  EmailCheck,
   SignInFormState,
   SignUpFormState,
   UsernameCheck,
@@ -138,6 +139,12 @@ export async function checkUsernameAction(
   const controller = await createAuthController();
 
   return controller.checkUsername(typeof username === "string" ? username : "");
+}
+
+export async function checkEmailAction(email: string): Promise<EmailCheck> {
+  const controller = await createAuthController();
+
+  return controller.checkEmail(typeof email === "string" ? email : "");
 }
 
 export async function signOutAction(): Promise<void> {
