@@ -9,12 +9,28 @@ import {
 } from "@/app/documents/actions";
 import { ConnectedDocumentViewers } from "@/app/documents/connected-document-viewers";
 import {
+  createSubjectAction,
+  deleteSubjectAction,
+  moveDocumentToSubjectAction,
+  renameSubjectAction,
+} from "@/app/revision/actions";
+import {
   createDocumentController,
   createProfileController,
+  createRevisionController,
 } from "@/lib/dependencies/server";
 import { adminBasePath } from "@/models/admin/admin.model";
 import { authRoutes } from "@/models/auth/auth-routes";
 import { DocumentManagerView } from "@/views/documents/document-manager.view";
+import type { DocumentFolderActions } from "@/views/documents/document-manager-list.view";
+
+// Folders are the student's study subjects, shared with the dashboard.
+const folderActions: DocumentFolderActions = {
+  createFolder: createSubjectAction,
+  renameFolder: renameSubjectAction,
+  deleteFolder: deleteSubjectAction,
+  moveDocument: moveDocumentToSubjectAction,
+};
 
 export const metadata: Metadata = {
   title: "Manage documents",
@@ -33,13 +49,20 @@ export default async function ManageDocumentsPage() {
   }
 
   const controller = await createDocumentController();
-  const documents = await controller.listForManagement();
+  const revision = await createRevisionController();
+  const [documents, { folders, folderOf }] = await Promise.all([
+    controller.listForManagement(),
+    revision.documentFolders(),
+  ]);
 
   return (
     <ConnectedDocumentViewers>
       <DocumentManagerView
         viewer={viewer}
         documents={documents}
+        folders={folders}
+        folderOf={folderOf}
+        folderActions={folderActions}
         processAction={processDocumentAction}
         renameAction={renameDocumentAction}
         deleteAction={deleteDocumentAction}

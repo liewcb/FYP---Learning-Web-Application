@@ -1,10 +1,14 @@
 import Link from "next/link";
 
 import type { ManagedDocumentSummary } from "@/models/document/document.model";
+import type { StudySubject } from "@/models/revision/revision.model";
 import { createStudentNavigation } from "@/models/home/home.model";
 import type { Viewer } from "@/models/profile/profile.model";
 import { formatBytes } from "@/views/documents/document-display";
-import { DocumentManagerList } from "@/views/documents/document-manager-list.view";
+import {
+  DocumentManagerList,
+  type DocumentFolderActions,
+} from "@/views/documents/document-manager-list.view";
 import { DocumentTabs } from "@/views/documents/document-tabs.view";
 import type { ManagedDocumentActions } from "@/views/documents/managed-document-row.view";
 import { ProcessingRefresher } from "@/views/documents/processing-refresher.view";
@@ -13,12 +17,18 @@ import { StudentTopbar } from "@/views/student/student-topbar.view";
 interface DocumentManagerViewProps extends ManagedDocumentActions {
   readonly viewer: Viewer;
   readonly documents: readonly ManagedDocumentSummary[];
+  readonly folders: readonly StudySubject[];
+  readonly folderOf: Readonly<Record<number, number | null>>;
+  readonly folderActions: DocumentFolderActions;
   readonly signOutAction: () => Promise<void>;
 }
 
 export function DocumentManagerView({
   viewer,
   documents,
+  folders,
+  folderOf,
+  folderActions,
   processAction,
   renameAction,
   deleteAction,
@@ -45,7 +55,7 @@ export function DocumentManagerView({
           <div>
             <h1>Manage documents</h1>
             <p>
-              Rename, download or remove your files. Only you can see them.
+              Sort your files into folders, rename, download or remove them. Only you can see them.
             </p>
           </div>
           <Link className="button button-outline" href="/documents">
@@ -83,6 +93,9 @@ export function DocumentManagerView({
         {documents.length > 0 ? (
           <DocumentManagerList
             documents={documents}
+            folders={folders}
+            folderOf={folderOf}
+            folderActions={folderActions}
             processAction={processAction}
             renameAction={renameAction}
             deleteAction={deleteAction}

@@ -9,6 +9,7 @@ import {
   type DocumentRenameFormState,
   type ManagedDocumentSummary,
 } from "@/models/document/document.model";
+import type { StudySubject } from "@/models/revision/revision.model";
 import {
   documentStatusLabels,
   documentTypeLabel,
@@ -36,10 +37,20 @@ export interface ManagedDocumentActions {
 
 interface ManagedDocumentRowProps extends ManagedDocumentActions {
   readonly document: ManagedDocumentSummary;
+  /** With folders and onMove, the row has a Folder menu and can be dragged onto a folder. */
+  readonly folders?: readonly StudySubject[];
+  readonly folderId?: number | null;
+  readonly onMove?: (folderId: number | null) => void;
+  /** The drag data type folder buttons accept. */
+  readonly dragType?: string;
 }
 
 export function ManagedDocumentRow({
   document,
+  folders,
+  folderId = null,
+  onMove,
+  dragType,
   processAction,
   renameAction,
   deleteAction,
@@ -66,9 +77,22 @@ export function ManagedDocumentRow({
     {},
   );
   const titleInputId = `document-title-${document.id}`;
+  const folderSelectId = `document-folder-${document.id}`;
+  const canDrag = Boolean(onMove && dragType) && !editing;
 
   return (
-    <li className="managed-document">
+    <li
+      className="managed-document"
+      draggable={canDrag}
+      onDragStart={(event) => {
+        if (!canDrag || !dragType) {
+          return;
+        }
+
+        event.dataTransfer.setData(dragType, String(document.id));
+        event.dataTransfer.effectAllowed = "move";
+      }}
+    >
       <span className="document-type" aria-hidden="true">
         {documentTypeLabel(document.mimeType)}
       </span>
@@ -152,6 +176,26 @@ export function ManagedDocumentRow({
       </span>
 
       <div className="managed-document-actions">
+        {onMove && folders ? (
+          <span className="managed-document-folder">
+            <label className="visually-hidden" htmlFor={folderSelectId}>
+              Folder for {document.title}
+            </label>
+            <select
+              id={folderSelectId}
+              value={folderId ?? ""}
+              onChange={(event) => onMove(event.target.value ? Number(event.target.value) : null)}
+              title="Folder"
+            >
+              <option value="">No folder</option>
+              {folders.map((folder) => (
+                <option key={folder.id} value={folder.id}>
+                  {folder.name}
+                </option>
+              ))}
+            </select>
+          </span>
+        ) : null}
         {document.canRetry ? (
           <form action={processFormAction}>
             <input type="hidden" name="documentId" value={document.id} />

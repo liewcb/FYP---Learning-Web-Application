@@ -149,7 +149,7 @@ function SubjectForm({
 
   return (
     <form className="rev-dialog-panel" onSubmit={submit}>
-      <h2 id="rev-subject-title">{request.mode === "create" ? "New subject" : "Rename subject"}</h2>
+      <h2 id="rev-subject-title">{request.mode === "create" ? "New folder" : "Rename folder"}</h2>
       <label className="rev-field">
         <span>Name</span>
         <input
@@ -189,7 +189,7 @@ function SubjectForm({
           Cancel
         </button>
         <button className="button button-dark" type="submit" disabled={saving}>
-          {saving ? "Saving..." : request.mode === "create" ? "Create subject" : "Save"}
+          {saving ? "Saving..." : request.mode === "create" ? "Create folder" : "Save"}
         </button>
       </div>
     </form>

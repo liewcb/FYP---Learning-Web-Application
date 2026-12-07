@@ -21,6 +21,7 @@ export function ProfileFormView({ initialValues, action }: ProfileFormViewProps)
   const [state, formAction, pending] = useActionState(action, {});
   const values = state.values ?? initialValues;
   const errors = state.fieldErrors ?? {};
+  const fullNameHint = "Shown to classmates on your profile, in chats and in the forum.";
   const usernameHint =
     "Used to log in and to let classmates find you. Lowercase letters, numbers and _.";
 
@@ -47,14 +48,18 @@ export function ProfileFormView({ initialValues, action }: ProfileFormViewProps)
             defaultValue={values.fullName}
             maxLength={profileLimits.fullNameMax}
             aria-invalid={errors.fullName ? true : undefined}
-            aria-describedby={errors.fullName ? "fullName-error" : undefined}
+            aria-describedby={errors.fullName ? "fullName-error" : "fullName-hint"}
             required
           />
           {errors.fullName ? (
             <p className="field-error" id="fullName-error">
               {errors.fullName}
             </p>
-          ) : null}
+          ) : (
+            <p className="field-hint" id="fullName-hint">
+              {fullNameHint}
+            </p>
+          )}
         </div>
 
         <div className="form-field">

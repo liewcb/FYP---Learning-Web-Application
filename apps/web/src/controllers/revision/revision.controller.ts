@@ -103,6 +103,27 @@ export class RevisionController {
     }
   }
 
+  /**
+   * The student's folders (study subjects) and the folder each document is in,
+   * for Manage documents. Without them the page still lists the documents.
+   */
+  async documentFolders(): Promise<{
+    readonly folders: StudySubject[];
+    readonly folderOf: Readonly<Record<number, number | null>>;
+  }> {
+    try {
+      const [folders, assignments] = await Promise.all([
+        this.revision.listSubjects(),
+        this.revision.listDocumentSubjects(),
+      ]);
+
+      return { folders, folderOf: Object.fromEntries(assignments) };
+    } catch (error) {
+      console.error("Loading document folders failed.", error);
+      return { folders: [], folderOf: {} };
+    }
+  }
+
   async createSubject(ownerId: string, rawName: string, rawColour: string): Promise<RevisionActionState<StudySubject>> {
     const validation = validateSubjectName(rawName);
 
@@ -116,10 +137,10 @@ export class RevisionController {
       return { value: await this.revision.createSubject(ownerId, validation.name, colour) };
     } catch (error) {
       if (error instanceof Error && error.message === "duplicate_subject") {
-        return { error: "You already have a subject with that name." };
+        return { error: "You already have a folder with that name." };
       }
 
-      return failed(error, "The subject could not be created.", "Creating subject failed.");
+      return failed(error, "The folder could not be created.", "Creating subject failed.");
     }
   }
 
@@ -135,10 +156,10 @@ export class RevisionController {
       return {};
     } catch (error) {
       if (error instanceof Error && error.message === "duplicate_subject") {
-        return { error: "You already have a subject with that name." };
+        return { error: "You already have a folder with that name." };
       }
 
-      return failed(error, "The subject could not be renamed.", "Renaming subject failed.");
+      return failed(error, "The folder could not be renamed.", "Renaming subject failed.");
     }
   }
 
@@ -147,7 +168,7 @@ export class RevisionController {
       await this.revision.deleteSubject(subjectId);
       return {};
     } catch (error) {
-      return failed(error, "The subject could not be deleted.", "Deleting subject failed.");
+      return failed(error, "The folder could not be deleted.", "Deleting subject failed.");
     }
   }
 

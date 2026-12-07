@@ -450,8 +450,8 @@ export function RevisionWorkspace({ model, actions }: RevisionWorkspaceProps) {
   function deleteSubject(subject: StudySubject) {
     setConfirm({
       title: `Delete “${subject.name}”?`,
-      body: "Its documents and notes are kept. They just won’t belong to a subject any more.",
-      confirmLabel: "Delete subject",
+      body: "Its documents and notes are kept. They just won’t be in a folder any more.",
+      confirmLabel: "Delete folder",
       onConfirm: async () => {
         const result = await actions.deleteSubject(subject.id).catch(() => ({ error: genericError }));
 
@@ -483,7 +483,7 @@ export function RevisionWorkspace({ model, actions }: RevisionWorkspaceProps) {
     }
 
     const subject = subjects.find((item) => item.id === subjectId);
-    setNotice(subject ? `Moved to ${subject.name}.` : "Removed from its subject.");
+    setNotice(subject ? `Moved to ${subject.name}.` : "Taken out of its folder.");
   }
 
   async function analyse() {

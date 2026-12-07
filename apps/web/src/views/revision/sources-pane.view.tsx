@@ -124,7 +124,7 @@ function SubjectSwitcher({
         aria-expanded={open}
       >
         <SubjectDot subject={current} />
-        <span className="rev-switcher-label">{current ? current.name : "All subjects"}</span>
+        <span className="rev-switcher-label">{current ? current.name : "All folders"}</span>
         <ChevronDownIcon />
       </button>
 
@@ -132,7 +132,7 @@ function SubjectSwitcher({
         <div className="rev-menu rev-switcher-menu" role="menu">
           <button type="button" role="menuitemradio" aria-checked={filter === "all"} onClick={() => choose(() => onFilter("all"))}>
             <SubjectDot subject={null} />
-            <span>All subjects</span>
+            <span>All folders</span>
             <small>{count(null)}</small>
           </button>
           {subjects.map((subject) => (
@@ -153,7 +153,7 @@ function SubjectSwitcher({
             <span className="rev-menu-icon">
               <PlusIcon />
             </span>
-            <span>New subject</span>
+            <span>New folder</span>
           </button>
           {current ? (
             <>
@@ -208,15 +208,15 @@ function MoveMenu({
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Move ${source.title} to a subject`}
-        title="Move to subject"
+        aria-label={`Move ${source.title} to a folder`}
+        title="Move to folder"
       >
         <MoreIcon />
       </button>
       {open ? (
         <div className="rev-menu rev-row-menu-list" role="menu">
-          <p className="rev-menu-heading">Move to subject</p>
-          {option(null, "No subject", "none")}
+          <p className="rev-menu-heading">Move to folder</p>
+          {option(null, "No folder", "none")}
           {subjects.map((subject) => option(subject.id, subject.name, String(subject.id)))}
         </div>
       ) : null}
@@ -315,7 +315,7 @@ export function SourcesPane({
               </Link>
             </>
           ) : (
-            <p>No documents in this subject yet. Use ⋯ on a document to move it here.</p>
+            <p>No documents in this folder yet. Use ⋯ on a document to move it here.</p>
           )}
         </div>
       )}

@@ -298,11 +298,11 @@ export function validateSubjectName(raw: string): { ok: true; name: string } | {
   const name = raw.trim().replace(/\s+/g, " ");
 
   if (!name) {
-    return { ok: false, error: "Give the subject a name." };
+    return { ok: false, error: "Give the folder a name." };
   }
 
   if (name.length > revisionRules.subjectNameMaxLength) {
-    return { ok: false, error: `Subject names can be up to ${revisionRules.subjectNameMaxLength} characters.` };
+    return { ok: false, error: `Folder names can be up to ${revisionRules.subjectNameMaxLength} characters.` };
   }
 
   return { ok: true, name };
