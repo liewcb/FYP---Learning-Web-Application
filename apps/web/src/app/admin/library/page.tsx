@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { ConnectedDocumentViewers } from "@/app/documents/connected-document-viewers";
 import { reviewLibraryMaterialAction } from "@/app/admin/library/action";
 import {
   createAdminController,
@@ -29,5 +30,9 @@ export default async function AdminLibraryPage({ searchParams }: AdminLibraryPag
   const library = await createLibraryController();
   const model = await library.reviewQueue(filter);
 
-  return <AdminLibraryView model={model} reviewAction={reviewLibraryMaterialAction} />;
+  return (
+    <ConnectedDocumentViewers>
+      <AdminLibraryView model={model} reviewAction={reviewLibraryMaterialAction} />
+    </ConnectedDocumentViewers>
+  );
 }

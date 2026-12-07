@@ -316,6 +316,17 @@ export class LibraryController {
     return url;
   }
 
+  /**
+   * Signed link that shows the file in the in-page preview. Access is the
+   * same as downloadUrl (row-level security), but a preview is not counted
+   * as a download.
+   */
+  async viewUrl(id: number): Promise<string | null> {
+    const file = await this.library.findStorage(id);
+
+    return file ? this.storage.createViewUrl(file.path) : null;
+  }
+
   /* ---------- Administrators (callers must check admin access first) ---------- */
 
   async reviewQueue(filter: LibraryReviewFilter): Promise<LibraryReviewModel> {

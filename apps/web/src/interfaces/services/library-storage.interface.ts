@@ -26,4 +26,6 @@ export interface LibraryStorage {
   remove(paths: readonly string[]): Promise<void>;
   /** Short-lived link that downloads the file under its original name. */
   createDownloadUrl(path: string, fileName: string): Promise<string>;
+  /** Short-lived link that shows the file (for the in-page preview) instead of saving it. */
+  createViewUrl(path: string): Promise<string>;
 }

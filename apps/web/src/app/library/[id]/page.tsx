@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+import { ConnectedDocumentViewers } from "@/app/documents/connected-document-viewers";
 import { signOutAction } from "@/app/auth/actions";
 import { removeLibraryMaterialAction } from "@/app/library/actions";
 import { submitReportAction } from "@/app/reports/actions";
@@ -49,13 +50,15 @@ export default async function LibraryDetailPage({ params }: LibraryDetailPagePro
   }
 
   return (
-    <ReportActionProvider action={submitReportAction}>
-      <LibraryDetailView
-        viewer={viewer}
-        model={model}
-        removeAction={removeLibraryMaterialAction}
-        signOutAction={signOutAction}
-      />
-    </ReportActionProvider>
+    <ConnectedDocumentViewers>
+      <ReportActionProvider action={submitReportAction}>
+        <LibraryDetailView
+          viewer={viewer}
+          model={model}
+          removeAction={removeLibraryMaterialAction}
+          signOutAction={signOutAction}
+        />
+      </ReportActionProvider>
+    </ConnectedDocumentViewers>
   );
 }

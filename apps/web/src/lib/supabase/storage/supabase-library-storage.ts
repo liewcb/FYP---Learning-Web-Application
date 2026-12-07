@@ -102,4 +102,16 @@ export class SupabaseLibraryStorage implements LibraryStorage {
 
     return data.signedUrl;
   }
+
+  async createViewUrl(path: string): Promise<string> {
+    const { data, error } = await this.createServiceClient()
+      .storage.from(libraryBucket)
+      .createSignedUrl(path, downloadUrlLifetimeSeconds);
+
+    if (error) {
+      throw new Error(`Unable to open library file: ${error.message}`);
+    }
+
+    return data.signedUrl;
+  }
 }

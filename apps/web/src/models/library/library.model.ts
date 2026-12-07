@@ -133,6 +133,24 @@ export function contributorLabel(
   return material.submitterDiscoverable ? material.submitterName : "A student";
 }
 
+/** Opens a library file in the in-page preview (not counted as a download). */
+export function libraryFileHref(materialId: number): string {
+  return `/library/${materialId}/file`;
+}
+
+export function libraryDownloadHref(materialId: number): string {
+  return `/library/${materialId}/download`;
+}
+
+/** A material whose file can be previewed: it has a file and was not removed. */
+export function canPreviewLibraryFile(material: {
+  readonly fileName: string | null;
+  readonly mimeType: string | null;
+  readonly status: string;
+}): boolean {
+  return Boolean(material.fileName && material.mimeType) && material.status !== "withdrawn";
+}
+
 export function parseLibraryId(value: unknown): number | null {
   const id = typeof value === "number" ? value : Number(value);
 

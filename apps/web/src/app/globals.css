@@ -10580,6 +10580,15 @@ a.student-avatar {
   line-height: 1.5;
 }
 
+/* Library: Preview and View details side by side */
+.lib-card-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+
 .lib-card-footer {
   display: flex;
   flex-wrap: wrap;

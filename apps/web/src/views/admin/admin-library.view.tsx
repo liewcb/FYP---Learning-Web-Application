@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import {
+  canPreviewLibraryFile,
   libraryReviewFilters,
   libraryStatusLabels,
   type LibraryReviewFilter,
@@ -12,6 +13,7 @@ import {
   type LibraryReviewAction,
 } from "@/views/admin/library-review-actions.view";
 import { formatLibraryDateTime } from "@/views/library/library-display";
+import { LibraryPreviewButton } from "@/views/library/library-preview-button.view";
 
 interface AdminLibraryViewProps {
   readonly model: LibraryReviewModel;
@@ -109,14 +111,26 @@ export function AdminLibraryView({ model, reviewAction }: AdminLibraryViewProps)
               ) : null}
 
               {material.fileName ? (
-                <a
-                  className="text-action"
-                  href={`/library/${material.id}/download`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Download file to review ↓
-                </a>
+                <p className="lib-card-links">
+                  {canPreviewLibraryFile(material) && material.mimeType ? (
+                    <LibraryPreviewButton
+                      materialId={material.id}
+                      title={material.title}
+                      mimeType={material.mimeType}
+                      className="text-action"
+                    >
+                      Preview file to review
+                    </LibraryPreviewButton>
+                  ) : null}
+                  <a
+                    className="text-action"
+                    href={`/library/${material.id}/download`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Download ↓
+                  </a>
+                </p>
               ) : null}
 
               <LibraryReviewActions

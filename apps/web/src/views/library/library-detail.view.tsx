@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import {
+  canPreviewLibraryFile,
   contributorLabel,
   describeLibraryEvent,
   libraryStatusLabels,
@@ -10,6 +11,7 @@ import { createStudentNavigation } from "@/models/home/home.model";
 import type { Viewer } from "@/models/profile/profile.model";
 import { documentTypeLabel, formatBytes } from "@/views/documents/document-display";
 import { formatLibraryDate, formatLibraryDateTime } from "@/views/library/library-display";
+import { LibraryPreviewButton } from "@/views/library/library-preview-button.view";
 import {
   RemoveLibraryMaterial,
   type LibraryRemoveAction,
@@ -136,8 +138,18 @@ export function LibraryDetailView({
 
         {material.fileName || canRemove ? (
           <div className="document-detail-actions">
+            {canPreviewLibraryFile(material) && material.mimeType ? (
+              <LibraryPreviewButton
+                materialId={material.id}
+                title={material.title}
+                mimeType={material.mimeType}
+                className="button button-dark"
+              >
+                Preview file
+              </LibraryPreviewButton>
+            ) : null}
             {material.fileName ? (
-              <a className="button button-dark" href={`/library/${material.id}/download`}>
+              <a className="button button-outline" href={`/library/${material.id}/download`}>
                 Download <span aria-hidden="true">↓</span>
               </a>
             ) : null}

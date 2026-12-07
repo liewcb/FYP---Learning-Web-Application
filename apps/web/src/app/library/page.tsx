@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
+import { ConnectedDocumentViewers } from "@/app/documents/connected-document-viewers";
 import { signOutAction } from "@/app/auth/actions";
 import { removeLibraryMaterialAction } from "@/app/library/actions";
 import {
@@ -50,13 +51,15 @@ export default async function LibraryPage({ searchParams }: LibraryPageProps) {
   });
 
   return (
-    <LibraryPageView
-      viewer={viewer}
-      model={model}
-      justSubmitted={params.submitted === "1"}
-      justRemoved={params.removed === "1"}
-      removeAction={removeLibraryMaterialAction}
-      signOutAction={signOutAction}
-    />
+    <ConnectedDocumentViewers>
+      <LibraryPageView
+        viewer={viewer}
+        model={model}
+        justSubmitted={params.submitted === "1"}
+        justRemoved={params.removed === "1"}
+        removeAction={removeLibraryMaterialAction}
+        signOutAction={signOutAction}
+      />
+    </ConnectedDocumentViewers>
   );
 }

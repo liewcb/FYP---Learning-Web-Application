@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import {
+  canPreviewLibraryFile,
   contributorLabel,
   libraryStatusLabels,
   type LibraryMaterial,
@@ -8,6 +9,7 @@ import {
 import type { Viewer } from "@/models/profile/profile.model";
 import { documentTypeLabel } from "@/views/documents/document-display";
 import { formatLibraryDate } from "@/views/library/library-display";
+import { LibraryPreviewButton } from "@/views/library/library-preview-button.view";
 import {
   RemoveLibraryMaterial,
   type LibraryRemoveAction,
@@ -85,9 +87,19 @@ export function LibraryMaterialCard({
             {material.viewCount} view{material.viewCount === 1 ? "" : "s"}
           </span>
         ) : null}
-        <Link className="text-action" href={`/library/${material.id}`}>
-          View details
-        </Link>
+        <span className="lib-card-links">
+          {canPreviewLibraryFile(material) && material.mimeType ? (
+            <LibraryPreviewButton
+              materialId={material.id}
+              title={material.title}
+              mimeType={material.mimeType}
+              className="text-action"
+            />
+          ) : null}
+          <Link className="text-action" href={`/library/${material.id}`}>
+            View details
+          </Link>
+        </span>
         {removeAction ? (
           <RemoveLibraryMaterial
             materialId={material.id}
