@@ -41,7 +41,7 @@ export class ForumModerationController {
           tab: "comments",
           filters,
           pendingCount,
-          comments: await this.forum.listComments(filters.status, filters.search, listLimit),
+          comments: await this.forum.listComments(filters, listLimit),
         };
     }
   }

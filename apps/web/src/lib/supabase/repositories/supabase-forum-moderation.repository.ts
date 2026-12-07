@@ -1,8 +1,10 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { ForumModerationRepository } from "@/interfaces/repositories/forum-moderation.repository";
+import { loadAvatarUrls } from "@/lib/supabase/repositories/avatar-urls";
 import {
   toModeratedStatus,
+  type CommentSearchScope,
   type ForumReport,
   type ModeratedComment,
   type ModeratedThread,
@@ -16,6 +18,7 @@ interface ThreadRow {
   title: string;
   content: string;
   status: string;
+  author_id: string | null;
   author_name: string;
   comment_count: number | string;
   upvote_count: number | string;
@@ -27,9 +30,14 @@ interface CommentRow {
   id: number;
   thread_id: number;
   thread_title: string;
+  thread_status: string;
+  thread_author_id: string | null;
+  thread_author_name: string;
   content: string;
   status: string;
+  author_id: string | null;
   author_name: string;
+  author_username: string | null;
   pending_report_count: number | string;
   created_at: string;
 }
@@ -104,7 +112,10 @@ export class SupabaseForumModerationRepository implements ForumModerationReposit
     }
 
     const rows = (data ?? []) as ThreadRow[];
-    const details = await this.threadDetails(rows.map((row) => row.id));
+    const [details, avatars] = await Promise.all([
+      this.threadDetails(rows.map((row) => row.id)),
+      loadAvatarUrls(this.supabase, rows.map((row) => row.author_id)),
+    ]);
 
     return rows.map((row) => ({
       id: row.id,
@@ -112,6 +123,7 @@ export class SupabaseForumModerationRepository implements ForumModerationReposit
       content: row.content,
       status: toModeratedStatus(row.status),
       authorName: row.author_name,
+      authorAvatarUrl: (row.author_id && avatars.get(row.author_id)) || null,
       commentCount: Number(row.comment_count),
       upvoteCount: Number(row.upvote_count),
       pendingReportCount: Number(row.pending_report_count),
@@ -150,24 +162,46 @@ export class SupabaseForumModerationRepository implements ForumModerationReposit
     );
   }
 
-  async listComments(status: string, search: string, limit: number): Promise<ModeratedComment[]> {
+  async listComments(
+    query: {
+      readonly status: string;
+      readonly search: string;
+      readonly searchIn: CommentSearchScope;
+      readonly threadId: number | null;
+    },
+    limit: number,
+  ): Promise<ModeratedComment[]> {
     const { data, error } = await this.supabase.rpc("admin_list_forum_comments", {
-      p_status: status,
-      p_search: search || null,
+      p_status: query.status,
+      p_search: query.search || null,
       p_limit: limit,
+      p_search_in: query.searchIn,
+      p_thread_id: query.threadId,
     });
 
     if (error) {
       throw new Error(`Unable to load forum comments: ${error.message}`);
     }
 
-    return ((data ?? []) as CommentRow[]).map((row) => ({
+    const rows = (data ?? []) as CommentRow[];
+    const avatars = await loadAvatarUrls(
+      this.supabase,
+      rows.flatMap((row) => [row.author_id, row.thread_author_id]),
+    );
+    const avatarOf = (id: string | null) => (id && avatars.get(id)) || null;
+
+    return rows.map((row) => ({
       id: row.id,
       threadId: row.thread_id,
       threadTitle: row.thread_title,
+      threadStatus: toModeratedStatus(row.thread_status),
+      threadAuthorName: row.thread_author_name,
+      threadAuthorAvatarUrl: avatarOf(row.thread_author_id),
       content: row.content,
       status: toModeratedStatus(row.status),
       authorName: row.author_name,
+      authorUsername: row.author_username,
+      authorAvatarUrl: avatarOf(row.author_id),
       pendingReportCount: Number(row.pending_report_count),
       createdAt: row.created_at,
     }));

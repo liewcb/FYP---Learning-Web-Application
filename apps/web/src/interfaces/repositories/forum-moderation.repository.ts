@@ -1,4 +1,5 @@
 import type {
+  CommentSearchScope,
   ForumReport,
   ModeratedComment,
   ModeratedThread,
@@ -11,7 +12,15 @@ import type {
 export interface ForumModerationRepository {
   listReports(status: string, limit: number): Promise<ForumReport[]>;
   listThreads(status: string, search: string, limit: number): Promise<ModeratedThread[]>;
-  listComments(status: string, search: string, limit: number): Promise<ModeratedComment[]>;
+  listComments(
+    query: {
+      readonly status: string;
+      readonly search: string;
+      readonly searchIn: CommentSearchScope;
+      readonly threadId: number | null;
+    },
+    limit: number,
+  ): Promise<ModeratedComment[]>;
   moderate(
     kind: ModerationKind,
     id: number,

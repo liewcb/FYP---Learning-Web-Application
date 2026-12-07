@@ -32,10 +32,42 @@ export const reportStatusLabels: Record<string, string> = {
 
 export const moderationReasonMax = 500;
 
+/** Where the Comments tab search looks. */
+export const commentSearchScopes = ["all", "comment", "author", "post"] as const;
+export type CommentSearchScope = (typeof commentSearchScopes)[number];
+
+export const commentSearchScopeLabels: Record<CommentSearchScope, string> = {
+  all: "Search everything",
+  comment: "Comment text",
+  author: "Commenter name",
+  post: "Post title",
+};
+
+export const commentSearchPlaceholders: Record<CommentSearchScope, string> = {
+  all: "Search comments, commenters or post titles",
+  comment: "Search what the comment says",
+  author: "Search by the commenter's name or username",
+  post: "Search by the post's title",
+};
+
+/** How the Comments tab lists comments. */
+export const commentLayouts = ["grouped", "latest"] as const;
+export type CommentLayout = (typeof commentLayouts)[number];
+
+export const commentLayoutLabels: Record<CommentLayout, string> = {
+  grouped: "Group by post",
+  latest: "Newest first",
+};
+
 export interface ForumModerationFilters {
   readonly tab: ForumModerationTab;
   readonly status: string;
   readonly search: string;
+  /** Comments tab only. */
+  readonly searchIn: CommentSearchScope;
+  readonly layout: CommentLayout;
+  /** Comments tab only: list the comments on this post alone. */
+  readonly threadId: number | null;
 }
 
 export interface ModeratedThread {
@@ -44,6 +76,7 @@ export interface ModeratedThread {
   readonly content: string;
   readonly status: ModeratedStatus;
   readonly authorName: string;
+  readonly authorAvatarUrl: string | null;
   readonly commentCount: number;
   readonly upvoteCount: number;
   readonly pendingReportCount: number;
@@ -57,11 +90,61 @@ export interface ModeratedComment {
   readonly id: number;
   readonly threadId: number;
   readonly threadTitle: string;
+  readonly threadStatus: ModeratedStatus;
+  /** Who wrote the post this comment replies to. */
+  readonly threadAuthorName: string;
+  readonly threadAuthorAvatarUrl: string | null;
   readonly content: string;
   readonly status: ModeratedStatus;
+  /** Who wrote the comment. */
   readonly authorName: string;
+  readonly authorUsername: string | null;
+  readonly authorAvatarUrl: string | null;
   readonly pendingReportCount: number;
   readonly createdAt: string;
+}
+
+/** The comments of one post, for the "Group by post" layout. */
+export interface CommentThreadGroup {
+  readonly threadId: number;
+  readonly threadTitle: string;
+  readonly threadStatus: ModeratedStatus;
+  readonly threadAuthorName: string;
+  readonly threadAuthorAvatarUrl: string | null;
+  readonly comments: readonly ModeratedComment[];
+  readonly pendingReportCount: number;
+}
+
+/**
+ * Groups comments by the post they reply to. Posts keep the order of their
+ * newest listed comment; comments inside a post read oldest first, like the forum.
+ */
+export function groupCommentsByThread(comments: readonly ModeratedComment[]): CommentThreadGroup[] {
+  const groups = new Map<number, ModeratedComment[]>();
+
+  for (const comment of comments) {
+    const list = groups.get(comment.threadId);
+
+    if (list) {
+      list.push(comment);
+    } else {
+      groups.set(comment.threadId, [comment]);
+    }
+  }
+
+  return [...groups.values()].map((list) => {
+    const first = list[0];
+
+    return {
+      threadId: first.threadId,
+      threadTitle: first.threadTitle,
+      threadStatus: first.threadStatus,
+      threadAuthorName: first.threadAuthorName,
+      threadAuthorAvatarUrl: first.threadAuthorAvatarUrl,
+      comments: [...list].reverse(),
+      pendingReportCount: list.reduce((total, comment) => total + comment.pendingReportCount, 0),
+    };
+  });
 }
 
 export interface ForumReport {
@@ -114,6 +197,9 @@ export function parseForumModerationFilters(params: {
   readonly tab?: SearchParamValue;
   readonly status?: SearchParamValue;
   readonly q?: SearchParamValue;
+  readonly in?: SearchParamValue;
+  readonly view?: SearchParamValue;
+  readonly thread?: SearchParamValue;
 }): ForumModerationFilters {
   const tabValue = firstValue(params.tab);
   const tab = (forumModerationTabs as readonly string[]).includes(tabValue)
@@ -123,10 +209,20 @@ export function parseForumModerationFilters(params: {
   const allowed: readonly string[] =
     tab === "reports" ? forumReportStatuses : forumContentStatuses;
 
+  const searchIn = firstValue(params.in);
+  const layout = firstValue(params.view);
+  const thread = firstValue(params.thread);
+  const threadId = /^\d+$/.test(thread) ? Number(thread) : null;
+
   return {
     tab,
     status: allowed.includes(status) ? status : allowed[0],
     search: firstValue(params.q).trim().slice(0, 100),
+    searchIn: (commentSearchScopes as readonly string[]).includes(searchIn)
+      ? (searchIn as CommentSearchScope)
+      : "all",
+    layout: (commentLayouts as readonly string[]).includes(layout) ? (layout as CommentLayout) : "grouped",
+    threadId: threadId !== null && Number.isSafeInteger(threadId) && threadId > 0 ? threadId : null,
   };
 }
 

@@ -2,6 +2,11 @@ import Link from "next/link";
 
 import {
   adminForumPath,
+  commentLayoutLabels,
+  commentLayouts,
+  commentSearchPlaceholders,
+  commentSearchScopeLabels,
+  commentSearchScopes,
   forumContentStatuses,
   forumModerationTabLabels,
   forumModerationTabs,
@@ -11,11 +16,14 @@ import {
   type ForumModerationModel,
   type ModeratedStatus,
 } from "@/models/admin/forum-moderation.model";
+import { createInitials } from "@/models/forum/forum.model";
 import {
   ForumModerationActions,
   type ModerationFormAction,
 } from "@/views/admin/forum-moderation-actions.view";
 import { excerpt, formatAdminDateTime } from "@/views/admin/admin-display";
+import { AdminForumComments, commentsHref } from "@/views/admin/admin-forum-comments.view";
+import { Avatar } from "@/views/shared/avatar.view";
 
 interface AdminForumViewProps {
   readonly model: ForumModerationModel;
@@ -81,6 +89,23 @@ export function AdminForumView({ model, moderateAction, dismissAction }: AdminFo
             <option key={status} value={status}>{statusFilterLabels[status]}</option>
           ))}
         </select>
+        {model.tab === "comments" ? (
+          <>
+            <label className="visually-hidden" htmlFor="forum-layout">Show comments</label>
+            <select id="forum-layout" name="view" defaultValue={filters.layout}>
+              {commentLayouts.map((layout) => (
+                <option key={layout} value={layout}>{commentLayoutLabels[layout]}</option>
+              ))}
+            </select>
+            <label className="visually-hidden" htmlFor="forum-search-in">Search in</label>
+            <select id="forum-search-in" name="in" defaultValue={filters.searchIn}>
+              {commentSearchScopes.map((scope) => (
+                <option key={scope} value={scope}>{commentSearchScopeLabels[scope]}</option>
+              ))}
+            </select>
+            {filters.threadId ? <input type="hidden" name="thread" value={filters.threadId} /> : null}
+          </>
+        ) : null}
         {model.tab !== "reports" ? (
           <>
             <label className="visually-hidden" htmlFor="forum-search">Search</label>
@@ -89,12 +114,24 @@ export function AdminForumView({ model, moderateAction, dismissAction }: AdminFo
               name="q"
               type="search"
               defaultValue={filters.search}
-              placeholder={model.tab === "threads" ? "Search titles and posts" : "Search comments"}
+              placeholder={
+                model.tab === "threads"
+                  ? "Search titles and posts"
+                  : commentSearchPlaceholders[filters.searchIn]
+              }
             />
           </>
         ) : null}
         <button className="button button-dark" type="submit">Apply</button>
       </form>
+
+      {model.tab === "comments" && filters.threadId ? (
+        <p className="admin-filter-banner">
+          Showing only the comments on{" "}
+          <strong>&ldquo;{model.comments[0]?.threadTitle ?? "this post"}&rdquo;</strong>.{" "}
+          <Link href={commentsHref(filters, { thread: null })}>Show all comments</Link>
+        </p>
+      ) : null}
 
       {model.tab === "reports" ? (
         model.reports.length > 0 ? (
@@ -151,11 +188,15 @@ export function AdminForumView({ model, moderateAction, dismissAction }: AdminFo
             {model.threads.map((thread) => (
               <li className="lib-review-card" key={thread.id}>
                 <div className="lib-card-top">
-                  <span className="document-type" aria-hidden="true">POST</span>
+                  <Avatar
+                    className="forum-avatar"
+                    initials={createInitials(thread.authorName)}
+                    url={thread.authorAvatarUrl}
+                  />
                   <div className="lib-card-title">
                     <strong>{thread.title}</strong>
                     <small>
-                      By {thread.authorName} · {formatAdminDateTime(thread.createdAt)} ·{" "}
+                      Posted by {thread.authorName} · {formatAdminDateTime(thread.createdAt)} ·{" "}
                       {thread.commentCount} comments · {thread.upvoteCount} upvotes
                       {thread.pendingReportCount > 0 ? ` · ${thread.pendingReportCount} pending reports` : ""}
                     </small>
@@ -171,6 +212,15 @@ export function AdminForumView({ model, moderateAction, dismissAction }: AdminFo
                     <li key={topic}>#{topic}</li>
                   ))}
                 </ul>
+                {thread.commentCount > 0 ? (
+                  <Link
+                    className="admin-thread-comments-link"
+                    href={`${adminForumPath}?tab=comments&status=all&thread=${thread.id}`}
+                  >
+                    Read its {thread.commentCount} comment{thread.commentCount === 1 ? "" : "s"}{" "}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ) : null}
                 <ForumModerationActions
                   kind="thread"
                   id={thread.id}
@@ -184,30 +234,11 @@ export function AdminForumView({ model, moderateAction, dismissAction }: AdminFo
           <EmptyState message="No threads match this filter." />
         )
       ) : model.comments.length > 0 ? (
-        <ul className="lib-review-list">
-          {model.comments.map((comment) => (
-            <li className="lib-review-card" key={comment.id}>
-              <div className="lib-card-top">
-                <span className="document-type" aria-hidden="true">REPLY</span>
-                <div className="lib-card-title">
-                  <strong>On “{comment.threadTitle}”</strong>
-                  <small>
-                    By {comment.authorName} · {formatAdminDateTime(comment.createdAt)}
-                    {comment.pendingReportCount > 0 ? ` · ${comment.pendingReportCount} pending reports` : ""}
-                  </small>
-                </div>
-                <StatusChip status={comment.status} />
-              </div>
-              <p className="lib-card-description">{excerpt(comment.content)}</p>
-              <ForumModerationActions
-                kind="comment"
-                id={comment.id}
-                status={comment.status}
-                moderateAction={moderateAction}
-              />
-            </li>
-          ))}
-        </ul>
+        <AdminForumComments
+          comments={model.comments}
+          filters={filters}
+          moderateAction={moderateAction}
+        />
       ) : (
         <EmptyState message="No comments match this filter." />
       )}
