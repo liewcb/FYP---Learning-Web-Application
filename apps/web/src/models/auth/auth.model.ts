@@ -1,3 +1,4 @@
+import type { AssuranceLevel } from "@/models/auth/two-step.model";
 import {
   normaliseUsername,
   validateFullName,
@@ -12,6 +13,8 @@ export interface AuthUser {
   readonly id: string;
   readonly email: string;
   readonly fullName: string;
+  /** From the verified session token: "aal2" once the 6-digit code was entered. */
+  readonly assuranceLevel: AssuranceLevel | null;
 }
 
 /** What Supabase Auth needs to sign someone in. */
@@ -97,7 +100,8 @@ export type AuthFailureReason =
   | "unavailable";
 
 export type SignInOutcome =
-  | { readonly status: "signed_in" }
+  /** secondStep: the account has an authenticator app, so a code is needed next. */
+  | { readonly status: "signed_in"; readonly secondStep: boolean }
   | { readonly status: "failed"; readonly reason: AuthFailureReason };
 
 export type SignUpOutcome =

@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import {
+  confirmTwoStepSetupAction,
+  startTwoStepSetupAction,
+} from "@/app/auth/actions";
+import {
   chooseAvatarPresetAction,
   removeAvatarAction,
   updateProfileAction,
@@ -10,8 +14,10 @@ import {
 import {
   createAdminController,
   createProfileController,
+  createTwoStepController,
 } from "@/lib/dependencies/server";
 import { authRoutes } from "@/models/auth/auth-routes";
+import { TwoStepSettings } from "@/views/admin/two-step-settings.view";
 import { ProfileView } from "@/views/profile/profile.view";
 
 export const metadata: Metadata = {
@@ -27,7 +33,8 @@ export default async function AdminProfilePage() {
   }
 
   const profiles = await createProfileController();
-  const model = await profiles.page();
+  const twoStep = await createTwoStepController();
+  const [model, twoStepStatus] = await Promise.all([profiles.page(), twoStep.status()]);
 
   if (!model) {
     redirect(authRoutes.signIn);
@@ -40,6 +47,13 @@ export default async function AdminProfilePage() {
       uploadAvatarAction={uploadAvatarAction}
       removeAvatarAction={removeAvatarAction}
       presetAvatarAction={chooseAvatarPresetAction}
+      security={
+        <TwoStepSettings
+          status={twoStepStatus}
+          startAction={startTwoStepSetupAction}
+          confirmAction={confirmTwoStepSetupAction}
+        />
+      }
     />
   );
 }

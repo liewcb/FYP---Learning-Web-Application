@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import type { AvatarUpdateState } from "@/models/profile/avatar.model";
 import {
@@ -25,6 +26,8 @@ interface ProfileViewProps {
   readonly presetAvatarAction: (presetId: string) => Promise<AvatarUpdateState>;
   /** Students only: the switch for appearing in study-buddy recommendations. */
   readonly buddyVisibilityAction?: BuddyVisibilityAction;
+  /** Admins only: the two-step verification card, under Account. */
+  readonly security?: ReactNode;
 }
 
 const dateFormat = new Intl.DateTimeFormat("en-MY", {
@@ -40,6 +43,7 @@ export function ProfileView({
   removeAvatarAction,
   presetAvatarAction,
   buddyVisibilityAction,
+  security,
 }: ProfileViewProps) {
   const { viewer, profile, account } = model;
   const usage = account ? storageUsagePercent(account) : 0;
@@ -107,6 +111,8 @@ export function ProfileView({
               </div>
             </dl>
           </section>
+
+          {security}
 
           {profile.role === "student" && buddyVisibilityAction ? (
             <section className="profile-card" aria-labelledby="buddy-visibility-title">

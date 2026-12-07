@@ -11,6 +11,7 @@ import type {
   SignUpInput,
   SignUpOutcome,
 } from "@/models/auth/auth.model";
+import { toAssuranceLevel } from "@/models/auth/two-step.model";
 import type {
   RecoverySession,
   RequestResetOutcome,
@@ -80,13 +81,18 @@ export class SupabaseAuthService implements AuthService {
   }
 
   async signIn(credentials: EmailCredentials): Promise<SignInOutcome> {
-    const { error } = await this.supabase.auth.signInWithPassword(credentials);
+    const { data, error } = await this.supabase.auth.signInWithPassword(credentials);
 
     if (error) {
       return { status: "failed", reason: toFailureReason(error) };
     }
 
-    return { status: "signed_in" };
+    // The user in this response comes straight from Supabase Auth.
+    const secondStep = (data.user?.factors ?? []).some(
+      (factor) => factor.factor_type === "totp" && factor.status === "verified",
+    );
+
+    return { status: "signed_in", secondStep };
   }
 
   async signOut(): Promise<void> {
@@ -114,6 +120,7 @@ export class SupabaseAuthService implements AuthService {
       email: typeof claims.email === "string" ? claims.email : "",
       fullName:
         typeof metadata.full_name === "string" ? metadata.full_name : "",
+      assuranceLevel: toAssuranceLevel(claims.aal),
     };
   }
 

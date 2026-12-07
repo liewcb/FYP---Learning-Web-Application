@@ -37,6 +37,12 @@ export class AdminController {
       return { status: "denied", redirectTo: authRoutes.home };
     }
 
+    // Administrators also need the 6-digit code from their authenticator app
+    // (or to link one first). The database checks the same thing.
+    if (current.user.assuranceLevel !== "aal2") {
+      return { status: "denied", redirectTo: authRoutes.twoStep };
+    }
+
     return { status: "allowed", viewer: current.viewer };
   }
 

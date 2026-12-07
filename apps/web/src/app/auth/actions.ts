@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import {
   createAuthController,
   createPasswordResetController,
+  createTwoStepController,
 } from "@/lib/dependencies/server";
 import { authRoutes } from "@/models/auth/auth-routes";
 import type {
@@ -20,6 +21,11 @@ import {
   type NewPasswordFormState,
   type PasswordResetFormState,
 } from "@/models/auth/password-reset.model";
+import type {
+  TwoStepCodeState,
+  TwoStepSetupMode,
+  TwoStepSetupState,
+} from "@/models/auth/two-step.model";
 
 function isString(value: FormDataEntryValue): value is string {
   return typeof value === "string";
@@ -145,6 +151,58 @@ export async function checkEmailAction(email: string): Promise<EmailCheck> {
   const controller = await createAuthController();
 
   return controller.checkEmail(typeof email === "string" ? email : "");
+}
+
+/** The 6-digit code after the password. */
+export async function verifyTwoStepAction(
+  _previous: TwoStepCodeState,
+  formData: FormData,
+): Promise<TwoStepCodeState> {
+  const controller = await createTwoStepController();
+  const result = await controller.verify({
+    code: field(formData, "code"),
+    next: formData.get("next"),
+  });
+
+  if (result.status === "show") {
+    return result.state;
+  }
+
+  revalidatePath("/", "layout");
+  redirect(result.to);
+}
+
+/** Shows the QR code for linking an authenticator app. */
+export async function startTwoStepSetupAction(): Promise<TwoStepSetupState> {
+  const controller = await createTwoStepController();
+
+  return controller.startSetup();
+}
+
+/** The first code from the newly linked app turns two-step verification on. */
+export async function confirmTwoStepSetupAction(
+  _previous: TwoStepSetupState,
+  formData: FormData,
+): Promise<TwoStepSetupState> {
+  const mode: TwoStepSetupMode = field(formData, "mode") === "replace" ? "replace" : "required";
+  const controller = await createTwoStepController();
+  const result = await controller.confirmSetup({
+    factorId: field(formData, "factorId"),
+    code: field(formData, "code"),
+    mode,
+    next: formData.get("next"),
+  });
+
+  if (result.status === "show") {
+    if (result.state.notice) {
+      revalidatePath("/admin/profile");
+    }
+
+    return result.state;
+  }
+
+  revalidatePath("/", "layout");
+  redirect(result.to);
 }
 
 export async function signOutAction(): Promise<void> {

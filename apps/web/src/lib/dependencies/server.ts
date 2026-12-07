@@ -14,6 +14,7 @@ import { ReportReviewController } from "@/controllers/admin/report-review.contro
 import { ReportController } from "@/controllers/reports/report.controller";
 import { ChatGroupController } from "@/controllers/chat/chat-group.controller";
 import { PasswordResetController } from "@/controllers/auth/password-reset.controller";
+import { TwoStepController } from "@/controllers/auth/two-step.controller";
 import { DocumentController } from "@/controllers/documents/document.controller";
 import { ForumController } from "@/controllers/forum/forum.controller";
 import { NotificationController } from "@/controllers/notifications/notification.controller";
@@ -56,6 +57,7 @@ import { defaultPlatformStorageCapacityBytes } from "@/models/admin/system-monit
 import { SupabaseAuthService } from "@/lib/supabase/services/supabase-auth.service";
 import { SupabaseLoginAttemptStore } from "@/lib/supabase/services/supabase-login-attempt-store";
 import { SupabaseUsernameDirectory } from "@/lib/supabase/services/supabase-username-directory";
+import { SupabaseTwoStepService } from "@/lib/supabase/services/supabase-two-step.service";
 import { LibraryController } from "@/controllers/library/library.controller";
 import { SupabaseLibraryRepository } from "@/lib/supabase/repositories/supabase-library.repository";
 import { SupabaseLibraryStorage } from "@/lib/supabase/storage/supabase-library-storage";
@@ -112,6 +114,17 @@ export async function createPasswordResetController(): Promise<PasswordResetCont
   return new PasswordResetController(
     new SupabaseAuthService(supabase),
     new SupabaseUsernameDirectory(supabase, createServiceRoleClient),
+    new SupabaseLoginAttemptStore(createServiceRoleClient),
+  );
+}
+
+export async function createTwoStepController(): Promise<TwoStepController> {
+  const supabase = await createClient();
+
+  return new TwoStepController(
+    new SupabaseAuthService(supabase),
+    new SupabaseProfileRepository(supabase),
+    new SupabaseTwoStepService(supabase),
     new SupabaseLoginAttemptStore(createServiceRoleClient),
   );
 }

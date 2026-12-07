@@ -30,6 +30,7 @@ import {
   loginAttemptKey,
   loginAttemptPolicy,
 } from "@/models/auth/login-attempts.model";
+import { twoStepHref } from "@/models/auth/two-step.model";
 import {
   normaliseUsername,
   validateUsername,
@@ -112,7 +113,12 @@ export class AuthController {
       console.error("Unable to clear failed login attempts", error);
     }
 
-    return { status: "redirect", to: safeRedirectPath(next) };
+    // The password was right; an account with an authenticator app still
+    // needs its 6-digit code before it is fully signed in.
+    return {
+      status: "redirect",
+      to: outcome.secondStep ? twoStepHref(safeRedirectPath(next)) : safeRedirectPath(next),
+    };
   }
 
   private async recordFailure(

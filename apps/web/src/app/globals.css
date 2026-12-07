@@ -14678,3 +14678,97 @@ button.document-title-link:focus-visible strong {
   color: var(--info);
   text-decoration: underline;
 }
+
+/* Two-step verification: the 6-digit code, linking an authenticator app,
+   and the card on the admin profile. */
+.two-step-code input {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.45em;
+  text-align: center;
+  /* Letter spacing also follows the last digit; this keeps the code centred. */
+  text-indent: 0.45em;
+}
+
+.two-step-code input::placeholder {
+  color: var(--line-strong);
+}
+
+.two-step-setup {
+  display: grid;
+  gap: 20px;
+}
+
+.two-step-steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 1.3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.two-step-qr {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+/* Always dark on white, so phone cameras can read it in dark mode too. */
+.two-step-qr img {
+  width: 184px;
+  height: 184px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  background: #fff;
+}
+
+.two-step-secret {
+  display: grid;
+  gap: 8px;
+}
+
+.two-step-secret-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.two-step-secret code {
+  flex: 1 1 14rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  /* Wraps between the groups of four, not inside one. */
+  overflow-wrap: anywhere;
+}
+
+.two-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.two-step-actions .button {
+  flex: 1 1 auto;
+}
+
+.two-step-card .two-step-actions,
+.two-step-card .two-step-setup,
+.two-step-card .form-notice {
+  margin-top: 20px;
+}
+
+.two-step-card .two-step-qr img {
+  width: 164px;
+  height: 164px;
+}

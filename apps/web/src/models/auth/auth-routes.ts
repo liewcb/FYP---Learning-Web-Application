@@ -4,6 +4,8 @@ export const authRoutes = {
   confirm: "/auth/confirm",
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
+  /** The 6-digit code step after the password (and first-time setup). */
+  twoStep: "/two-step",
   home: "/",
 } as const;
 
