@@ -116,7 +116,8 @@ export function reportOutcomeState(outcome: ReportOutcome): ReportFormState {
   }
 }
 
-export type ReportStatus = "pending" | "actioned" | "dismissed";
+/** "overturned": upheld, then reversed when the reported student appealed. */
+export type ReportStatus = "pending" | "actioned" | "dismissed" | "overturned";
 
 export type ReportResolution =
   | "no_violation"
@@ -128,6 +129,7 @@ export const reportStatusLabels: Record<ReportStatus, string> = {
   pending: "Under review",
   actioned: "Action taken",
   dismissed: "No violation",
+  overturned: "Reversed on appeal",
 };
 
 /** What the reporter is told; a moderator's own message is shown as well. */
@@ -139,7 +141,7 @@ export const resolutionSummaries: Record<ReportResolution, string> = {
 };
 
 export function toReportStatus(value: string): ReportStatus {
-  return value === "actioned" || value === "dismissed" ? value : "pending";
+  return value === "actioned" || value === "dismissed" || value === "overturned" ? value : "pending";
 }
 
 export function toReportResolution(value: string | null): ReportResolution | null {
@@ -166,6 +168,137 @@ export interface MyReport {
 }
 
 export const myReportsPath = "/reports";
+
+// Reports about the student, and appeals ---------------------------------------
+
+export const myReportsTabs = ["sent", "about-me"] as const;
+export type MyReportsTab = (typeof myReportsTabs)[number];
+
+export function parseMyReportsTab(value: string | string[] | undefined): MyReportsTab {
+  return (Array.isArray(value) ? value[0] : value) === "about-me" ? "about-me" : "sent";
+}
+
+export function myReportsHref(tab: MyReportsTab): string {
+  return tab === "sent" ? myReportsPath : `${myReportsPath}?tab=${tab}`;
+}
+
+/** What the reported student calls the thing that was reported. */
+export const reportedThingNouns: Record<ReportTargetType, string> = {
+  user: "profile",
+  chat_message: "chat message",
+  forum_thread: "forum post",
+  forum_comment: "forum comment",
+  library_material: "library material",
+};
+
+export type UpheldResolution = Exclude<ReportResolution, "no_violation">;
+
+/** What the reported student is told happened. */
+export const upheldSummaries: Record<UpheldResolution, string> = {
+  content_removed: "A moderator found that it broke the rules and removed it.",
+  user_suspended: "A moderator found that it broke the rules and suspended your account.",
+  removed_and_suspended: "A moderator found that it broke the rules, removed it and suspended your account.",
+};
+
+/** Short names for moderators. */
+export const upheldResolutionLabels: Record<UpheldResolution, string> = {
+  content_removed: "Content removed",
+  user_suspended: "Account suspended",
+  removed_and_suspended: "Content removed, account suspended",
+};
+
+export function toUpheldResolution(value: string | null): UpheldResolution | null {
+  const resolution = toReportResolution(value);
+
+  return resolution === null || resolution === "no_violation" ? null : resolution;
+}
+
+export type AppealStatus = "pending" | "accepted" | "rejected";
+
+export function toAppealStatus(value: string | null): AppealStatus | null {
+  return value === "pending" || value === "accepted" || value === "rejected" ? value : null;
+}
+
+export const appealStatusLabels: Record<AppealStatus, string> = {
+  pending: "Appeal under review",
+  accepted: "Appeal accepted",
+  rejected: "Appeal not accepted",
+};
+
+export const appealRules = {
+  statementMin: 20,
+  statementMax: 1000,
+  responseMax: 500,
+} as const;
+
+export interface ReportAppeal {
+  readonly id: number;
+  readonly status: AppealStatus;
+  readonly statement: string;
+  /** The administrator's explanation, if any. */
+  readonly response: string | null;
+  readonly createdAt: string;
+  readonly decidedAt: string | null;
+}
+
+/**
+ * A decision that upheld reports about the student's profile or content.
+ * Several reports about one thing are decided together and appealed once;
+ * who reported it is never shown.
+ */
+export interface ReportedDecision {
+  /** The earliest report of the decision: what an appeal is sent for. */
+  readonly reportId: number;
+  readonly targetType: ReportTargetType;
+  /** The student's own words that were reported; null for a profile. */
+  readonly excerpt: string | null;
+  readonly reasons: readonly string[];
+  readonly resolution: UpheldResolution;
+  readonly overturned: boolean;
+  readonly decidedAt: string;
+  readonly appeal: ReportAppeal | null;
+}
+
+export function canAppeal(decision: ReportedDecision): boolean {
+  return !decision.overturned && decision.appeal === null;
+}
+
+export type AppealOutcome =
+  | "submitted"
+  | "already_appealed"
+  | "not_found"
+  | "invalid"
+  | "unauthenticated";
+
+export const appealOutcomes: readonly AppealOutcome[] = [
+  "submitted",
+  "already_appealed",
+  "not_found",
+  "invalid",
+  "unauthenticated",
+];
+
+export interface AppealFormState {
+  readonly notice?: string;
+  readonly error?: string;
+}
+
+export function appealOutcomeState(outcome: AppealOutcome): AppealFormState {
+  switch (outcome) {
+    case "submitted":
+      return { notice: "Appeal sent. An administrator will review it, and you will be notified of the outcome." };
+    case "already_appealed":
+      return { error: "You have already appealed this decision." };
+    case "not_found":
+      return { error: "This decision can no longer be appealed." };
+    case "invalid":
+      return {
+        error: `Write between ${appealRules.statementMin} and ${appealRules.statementMax} characters.`,
+      };
+    case "unauthenticated":
+      return { error: "Your session expired. Sign in and try again." };
+  }
+}
 
 // Administrators -----------------------------------------------------------------
 
@@ -214,19 +347,26 @@ export function decisionSuspends(decision: ReportDecision): boolean {
 export const reportReviewStatuses = ["pending", "actioned", "dismissed", "all"] as const;
 export type ReportReviewStatus = (typeof reportReviewStatuses)[number];
 
-export const reportReviewStatusLabels: Record<ReportReviewStatus, string> = {
+/** The queue's tabs: reports by status, then appeals against decisions. */
+export const reportReviewTabs = [...reportReviewStatuses, "appeals"] as const;
+export type ReportReviewTab = (typeof reportReviewTabs)[number];
+
+export const reportReviewStatusLabels: Record<ReportReviewTab, string> = {
   pending: "Open",
   actioned: "Action taken",
   dismissed: "Dismissed",
   all: "All",
+  appeals: "Appeals",
 };
 
 export interface ReportReviewFilters {
-  readonly status: ReportReviewStatus;
+  readonly status: ReportReviewTab;
   readonly targetType: ReportTargetType | "all";
   readonly page: number;
   /** The report open in the detail panel. */
   readonly reportId: number | null;
+  /** The appeal open in the detail panel (Appeals tab). */
+  readonly appealId: number | null;
 }
 
 export interface AdminReportSummary {
@@ -333,14 +473,83 @@ export interface AdminReportDetail {
   }[];
 }
 
+/** An appeal against a decision, as administrators see it. */
+export interface AdminReportAppeal {
+  readonly id: number;
+  /** The earliest report of the appealed decision. */
+  readonly reportId: number;
+  readonly status: AppealStatus;
+  readonly statement: string;
+  readonly response: string | null;
+  readonly createdAt: string;
+  readonly decidedAt: string | null;
+  readonly reviewerName: string | null;
+  readonly targetType: ReportTargetType;
+  readonly targetLabel: string;
+  readonly excerpt: string | null;
+  readonly reasons: readonly string[];
+  /** Reports closed by the decision. */
+  readonly reportCount: number;
+  /** "overturned" once an appeal was accepted. */
+  readonly reportStatus: ReportStatus;
+  readonly resolution: UpheldResolution;
+  /** The moderator's reason for the decision (internal). */
+  readonly decisionNote: string | null;
+  readonly decidedAtOriginal: string;
+  readonly decidedByName: string | null;
+  readonly appellant: ReportPerson & { readonly id: string; readonly accountStatus: string };
+}
+
 export interface ReportReviewModel {
   readonly filters: ReportReviewFilters;
   readonly reports: readonly AdminReportSummary[];
+  readonly appeals: readonly AdminReportAppeal[];
   readonly total: number;
   readonly pageCount: number;
   readonly openCount: number;
+  /** Appeals waiting for a decision, for the tab's badge. */
+  readonly pendingAppeals: number;
   readonly selected: AdminReportDetail | null;
+  readonly selectedAppeal: AdminReportAppeal | null;
   readonly decisions: readonly ReportDecision[];
+}
+
+export type AppealDecisionOutcome =
+  | "accepted"
+  | "rejected"
+  | "not_found"
+  | "already_decided"
+  | "response_required"
+  | "invalid";
+
+export const appealDecisionMessages: Record<
+  Exclude<AppealDecisionOutcome, "accepted" | "rejected">,
+  string
+> = {
+  not_found: "That appeal no longer exists.",
+  already_decided: "Another administrator has already decided this appeal.",
+  response_required: "Explain to the student why the decision stands.",
+  invalid: "This decision could not be understood.",
+};
+
+/** What accepting an appeal does to the content, before the administrator confirms. */
+export function appealRestoreNote(appeal: Pick<AdminReportAppeal, "targetType" | "resolution">): string | null {
+  if (appeal.resolution === "user_suspended") {
+    return null;
+  }
+
+  switch (appeal.targetType) {
+    case "forum_thread":
+      return "The post will be published again.";
+    case "forum_comment":
+      return "The comment will be published again.";
+    case "library_material":
+      return "The material will be published in the library again, unless it has since been deleted.";
+    case "chat_message":
+      return "The chat message cannot be restored: it was erased when it was removed.";
+    case "user":
+      return null;
+  }
 }
 
 export interface ReportDecisionState {
@@ -379,19 +588,22 @@ export function parseReportReviewFilters(params: {
   readonly type?: SearchParamValue;
   readonly page?: SearchParamValue;
   readonly report?: SearchParamValue;
+  readonly appeal?: SearchParamValue;
 }): ReportReviewFilters {
   const status = firstValue(params.status);
   const type = firstValue(params.type);
   const page = Number(firstValue(params.page));
   const reportId = Number(firstValue(params.report));
+  const appealId = Number(firstValue(params.appeal));
 
   return {
-    status: (reportReviewStatuses as readonly string[]).includes(status)
-      ? (status as ReportReviewStatus)
+    status: (reportReviewTabs as readonly string[]).includes(status)
+      ? (status as ReportReviewTab)
       : "pending",
     targetType: isReportTargetType(type) ? type : "all",
     page: Number.isSafeInteger(page) && page > 1 ? page : 1,
     reportId: Number.isSafeInteger(reportId) && reportId > 0 ? reportId : null,
+    appealId: Number.isSafeInteger(appealId) && appealId > 0 ? appealId : null,
   };
 }
 
@@ -403,9 +615,10 @@ export function reportReviewHref(
   const params = new URLSearchParams();
 
   if (next.status !== "pending") params.set("status", next.status);
-  if (next.targetType !== "all") params.set("type", next.targetType);
+  if (next.targetType !== "all" && next.status !== "appeals") params.set("type", next.targetType);
   if (next.page > 1) params.set("page", String(next.page));
   if (next.reportId !== null) params.set("report", String(next.reportId));
+  if (next.appealId !== null) params.set("appeal", String(next.appealId));
 
   const query = params.toString();
 

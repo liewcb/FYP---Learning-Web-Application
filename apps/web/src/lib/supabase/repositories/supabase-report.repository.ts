@@ -2,11 +2,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { ReportRepository } from "@/interfaces/repositories/report.repository";
 import {
+  appealOutcomes,
   isReportTargetType,
   reportOutcomes,
+  toAppealStatus,
   toReportResolution,
   toReportStatus,
+  toUpheldResolution,
+  type AppealOutcome,
   type MyReport,
+  type ReportedDecision,
   type ReportOutcome,
   type SubmitReportInput,
 } from "@/models/reports/report.model";
@@ -22,6 +27,52 @@ interface MyReportRow {
   reporter_message: string | null;
   created_at: string;
   reviewed_at: string | null;
+}
+
+interface DecisionRow {
+  report_id: number;
+  target_type: string;
+  excerpt: string | null;
+  reasons: string[] | null;
+  resolution: string | null;
+  status: string;
+  decided_at: string;
+  appeal_id: number | null;
+  appeal_status: string | null;
+  appeal_statement: string | null;
+  appeal_response: string | null;
+  appealed_at: string | null;
+  appeal_decided_at: string | null;
+}
+
+function toDecision(row: DecisionRow): ReportedDecision | null {
+  const resolution = toUpheldResolution(row.resolution);
+  const appealStatus = toAppealStatus(row.appeal_status);
+
+  if (!isReportTargetType(row.target_type) || resolution === null) {
+    return null;
+  }
+
+  return {
+    reportId: row.report_id,
+    targetType: row.target_type,
+    excerpt: row.excerpt?.trim() || null,
+    reasons: row.reasons ?? [],
+    resolution,
+    overturned: row.status === "overturned",
+    decidedAt: row.decided_at,
+    appeal:
+      row.appeal_id !== null && appealStatus !== null
+        ? {
+            id: row.appeal_id,
+            status: appealStatus,
+            statement: row.appeal_statement ?? "",
+            response: row.appeal_response,
+            createdAt: row.appealed_at ?? row.decided_at,
+            decidedAt: row.appeal_decided_at,
+          }
+        : null,
+  };
 }
 
 /** Table-returning functions come back as an array with one row. */
@@ -84,5 +135,34 @@ export class SupabaseReportRepository implements ReportRepository {
           ]
         : [],
     );
+  }
+
+  async listDecisionsAboutMe(): Promise<ReportedDecision[]> {
+    const { data, error } = await this.supabase.rpc("my_reported_decisions");
+
+    if (error) {
+      throw new Error(`Unable to load decisions about you: ${error.message}`);
+    }
+
+    return ((data ?? []) as DecisionRow[]).flatMap((row) => toDecision(row) ?? []);
+  }
+
+  async submitAppeal(reportId: number, statement: string): Promise<AppealOutcome> {
+    const { data, error } = await this.supabase.rpc("submit_report_appeal", {
+      p_report: reportId,
+      p_statement: statement,
+    });
+
+    if (error) {
+      throw new Error(`Unable to send appeal: ${error.message}`);
+    }
+
+    const outcome = firstRow<{ outcome: unknown }>(data)?.outcome;
+
+    if (!appealOutcomes.includes(outcome as AppealOutcome)) {
+      throw new Error(`Unexpected appeal result: ${String(outcome)}`);
+    }
+
+    return outcome as AppealOutcome;
   }
 }

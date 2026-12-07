@@ -9,6 +9,7 @@ import {
 import {
   adminReportReviewPath,
   isReportDecision,
+  myReportsPath,
   type ReportDecisionState,
 } from "@/models/reports/report.model";
 
@@ -47,6 +48,41 @@ export async function decideReportAction(
 
   if (state.notice) {
     for (const path of [adminReportReviewPath, "/admin", "/admin/audit-log", "/admin/users", "/admin/forum", "/forum", "/library"]) {
+      revalidatePath(path);
+    }
+  }
+
+  return state;
+}
+
+/** Accepts or rejects a student's appeal against a decision. */
+export async function decideReportAppealAction(
+  _previous: ReportDecisionState,
+  formData: FormData,
+): Promise<ReportDecisionState> {
+  if ((await (await createAdminController()).access()).status !== "allowed") {
+    return { error: "You do not have permission to review appeals." };
+  }
+
+  const appealId = Number(field(formData, "appealId"));
+  const decision = field(formData, "decision");
+
+  if (!Number.isSafeInteger(appealId) || appealId <= 0) {
+    return { error: "This appeal could not be found." };
+  }
+
+  if (decision !== "accept" && decision !== "reject") {
+    return { error: "Choose whether to accept or reject the appeal." };
+  }
+
+  const state = await (await createReportReviewController()).decideAppeal({
+    appealId,
+    accept: decision === "accept",
+    response: field(formData, "response"),
+  });
+
+  if (state.notice) {
+    for (const path of [adminReportReviewPath, "/admin", "/admin/audit-log", "/admin/forum", "/forum", "/library", myReportsPath]) {
       revalidatePath(path);
     }
   }

@@ -1,10 +1,14 @@
 import type { ReportRepository } from "@/interfaces/repositories/report.repository";
 import {
+  appealOutcomeState,
+  appealRules,
   isReportReason,
   isReportTargetType,
   reportOutcomeState,
   reportRules,
+  type AppealFormState,
   type MyReport,
+  type ReportedDecision,
   type ReportFormState,
   type ReportTarget,
 } from "@/models/reports/report.model";
@@ -79,5 +83,34 @@ export class ReportController {
 
   async listMine(): Promise<MyReport[]> {
     return this.reports.listMine(myReportsLimit);
+  }
+
+  /** Upheld reports about the student, each with its appeal if one was sent. */
+  async listAboutMe(): Promise<ReportedDecision[]> {
+    return this.reports.listDecisionsAboutMe();
+  }
+
+  async submitAppeal(input: { readonly reportId: unknown; readonly statement: unknown }): Promise<AppealFormState> {
+    const reportId = Number(input.reportId);
+    const statement = typeof input.statement === "string" ? input.statement.trim() : "";
+
+    if (!Number.isSafeInteger(reportId) || reportId <= 0) {
+      return appealOutcomeState("not_found");
+    }
+
+    if (statement.length < appealRules.statementMin) {
+      return { error: `Explain in at least ${appealRules.statementMin} characters why the decision is wrong.` };
+    }
+
+    if (statement.length > appealRules.statementMax) {
+      return { error: `Keep your statement under ${appealRules.statementMax} characters.` };
+    }
+
+    try {
+      return appealOutcomeState(await this.reports.submitAppeal(reportId, statement));
+    } catch (error) {
+      console.error("Appeal failed.", error);
+      return { error: "The appeal could not be sent. Please try again." };
+    }
   }
 }

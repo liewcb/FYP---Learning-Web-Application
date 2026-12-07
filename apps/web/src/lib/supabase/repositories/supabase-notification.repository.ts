@@ -44,6 +44,8 @@ function toDetails(value: Record<string, unknown> | null): NotificationDetails {
     excerpt: text("excerpt"),
     kind: text("kind"),
     reason: text("reason"),
+    resolution: text("resolution"),
+    restored: item.restored === true ? true : undefined,
     requestedBytes: number("requested_bytes"),
     grantedQuotaBytes: number("granted_quota_bytes"),
   };

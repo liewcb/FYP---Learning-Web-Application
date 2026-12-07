@@ -1,7 +1,11 @@
 import { chatHref } from "@/models/chat/chat.model";
 import {
+  isReportTargetType,
+  myReportsHref,
   myReportsPath,
+  reportedThingNouns,
   resolutionSummaries,
+  toUpheldResolution,
   type ReportResolution,
 } from "@/models/reports/report.model";
 import { videoCallHref } from "@/models/video/video-call.model";
@@ -22,6 +26,9 @@ export const notificationTypes = [
   "forum_content_hidden",
   "forum_content_removed",
   "forum_content_restored",
+  "report_upheld",
+  "report_appeal_accepted",
+  "report_appeal_rejected",
 ] as const;
 
 export type NotificationType = (typeof notificationTypes)[number];
@@ -51,9 +58,13 @@ export interface AppNotification {
 export interface NotificationDetails {
   readonly title?: string;
   readonly excerpt?: string;
-  /** "post" or "comment" for forum moderation. */
+  /** "post" or "comment" for forum moderation; what was reported for report decisions. */
   readonly kind?: string;
   readonly reason?: string;
+  /** How a report about the student was resolved. */
+  readonly resolution?: string;
+  /** An accepted appeal put the content back. */
+  readonly restored?: boolean;
   readonly requestedBytes?: number;
   readonly grantedQuotaBytes?: number;
 }
@@ -72,6 +83,19 @@ function quoted(text: string | undefined): string {
 function withReason(message: string, reason: string | undefined): string {
   return reason ? `${message} Reason: ${reason}` : message;
 }
+
+/** "your forum post “…”" or "your profile". */
+function reportedThing(details: NotificationDetails): string {
+  const noun = details.kind && isReportTargetType(details.kind) ? reportedThingNouns[details.kind] : "content";
+
+  return `your ${noun}${details.kind === "user" ? "" : quoted(details.excerpt)}`;
+}
+
+const upheldConsequences: Record<string, string> = {
+  content_removed: "It was removed.",
+  user_suspended: "Your account was suspended.",
+  removed_and_suspended: "It was removed and your account was suspended.",
+};
 
 export interface NotificationSummary {
   readonly items: readonly AppNotification[];
@@ -138,6 +162,21 @@ export function notificationMessage(notification: AppNotification): string {
       return `An administrator removed your ${notification.details.kind ?? "post"}${quoted(notification.details.excerpt)}.`;
     case "forum_content_restored":
       return `Your ${notification.details.kind ?? "post"}${quoted(notification.details.excerpt)} was restored.`;
+    case "report_upheld": {
+      const resolution = toUpheldResolution(notification.details.resolution ?? null);
+      const consequence = resolution ? ` ${upheldConsequences[resolution]}` : "";
+
+      return `A moderator upheld a report about ${reportedThing(notification.details)}.${consequence} If you think this is wrong, you can appeal in My reports.`;
+    }
+    case "report_appeal_accepted":
+      return `Your appeal was accepted: the decision about ${reportedThing(notification.details)} was reversed${
+        notification.details.restored ? " and it was restored" : ""
+      }.${notification.details.reason ? ` Administrator: ${notification.details.reason}` : ""}`;
+    case "report_appeal_rejected":
+      return withReason(
+        `Your appeal about ${reportedThing(notification.details)} was not accepted. The decision stands.`,
+        notification.details.reason,
+      );
   }
 }
 
@@ -170,6 +209,10 @@ export function notificationHref(notification: AppNotification): string {
     case "forum_content_removed":
     case "forum_content_restored":
       return "/forum?scope=mine";
+    case "report_upheld":
+    case "report_appeal_accepted":
+    case "report_appeal_rejected":
+      return myReportsHref("about-me");
   }
 }
 

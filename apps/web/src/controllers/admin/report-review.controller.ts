@@ -2,6 +2,8 @@ import type { ReportModerationRepository } from "@/interfaces/repositories/repor
 import type { ChatAttachmentStorage } from "@/interfaces/services/chat-attachment-storage.interface";
 import type { AdminUserActionState } from "@/models/admin/admin-users.model";
 import {
+  appealDecisionMessages,
+  appealRules,
   decisionsFor,
   decisionSuspends,
   reportReviewPageSize,
@@ -32,23 +34,75 @@ export class ReportReviewController {
 
   async load(filters: ReportReviewFilters): Promise<ReportReviewModel> {
     const offset = (filters.page - 1) * reportReviewPageSize;
-    const [page, open, selected] = await Promise.all([
-      this.reports.list(filters, reportReviewPageSize, offset),
-      filters.status === "pending" && filters.targetType === "all"
+    const status = filters.status === "appeals" ? null : filters.status;
+    const [page, open, appealPage, pendingAppeals, selected, selectedAppeal] = await Promise.all([
+      status === null ? null : this.reports.list({ status, targetType: filters.targetType }, reportReviewPageSize, offset),
+      status === "pending" && filters.targetType === "all"
         ? null
         : this.reports.list({ status: "pending", targetType: "all" }, 1, 0),
+      // Pending appeals come first, then decided ones.
+      status === null ? this.reports.listAppeals("all", reportReviewPageSize, offset) : null,
+      this.reports.listAppeals("pending", 1, 0),
       filters.reportId === null ? null : this.reports.find(filters.reportId),
+      filters.appealId === null ? null : this.reports.findAppeal(filters.appealId),
     ]);
+    const total = page?.total ?? appealPage?.total ?? 0;
 
     return {
       filters,
-      reports: page.reports,
-      total: page.total,
-      pageCount: Math.max(1, Math.ceil(page.total / reportReviewPageSize)),
-      openCount: open ? open.total : page.total,
+      reports: page?.reports ?? [],
+      appeals: appealPage?.appeals ?? [],
+      total,
+      pageCount: Math.max(1, Math.ceil(total / reportReviewPageSize)),
+      openCount: open ? open.total : (page?.total ?? 0),
+      pendingAppeals: pendingAppeals.total,
       selected,
+      selectedAppeal,
       decisions: selected ? decisionsFor(selected.targetType, selected.reportedUser) : [],
     };
+  }
+
+  /** Accept (reverse the decision, restoring removed content) or reject an appeal. */
+  async decideAppeal(input: {
+    readonly appealId: number;
+    readonly accept: boolean;
+    readonly response: string;
+  }): Promise<ReportDecisionState> {
+    const response = input.response.trim();
+
+    if (response.length > appealRules.responseMax) {
+      return { error: `Keep the reply under ${appealRules.responseMax} characters.` };
+    }
+
+    if (!input.accept && !response) {
+      return { error: appealDecisionMessages.response_required };
+    }
+
+    try {
+      const result = await this.reports.decideAppeal({
+        appealId: input.appealId,
+        accept: input.accept,
+        response: response || null,
+      });
+
+      if (result.outcome === "rejected") {
+        return { notice: "Appeal rejected. The decision stands, and the student was notified." };
+      }
+
+      if (result.outcome !== "accepted") {
+        return { error: appealDecisionMessages[result.outcome] };
+      }
+
+      const restored = result.restored ? " and the content was restored" : "";
+      const suspended = result.stillSuspended
+        ? " Their account is still suspended: reactivate it in User management if that should be lifted too."
+        : "";
+
+      return { notice: `Appeal accepted. The decision was reversed${restored}, and the student was notified.${suspended}` };
+    } catch (error) {
+      console.error("Appeal decision failed.", error);
+      return { error: "The decision could not be saved. Please try again." };
+    }
   }
 
   async decide(input: {

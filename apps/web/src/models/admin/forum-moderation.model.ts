@@ -27,6 +27,7 @@ export const reportStatusLabels: Record<string, string> = {
   pending: "Pending",
   actioned: "Actioned",
   dismissed: "Dismissed",
+  overturned: "Reversed on appeal",
   reviewed: "Reviewed",
 };
 

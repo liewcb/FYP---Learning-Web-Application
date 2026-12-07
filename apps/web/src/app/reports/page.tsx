@@ -2,20 +2,25 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { signOutAction } from "@/app/auth/actions";
+import { submitReportAppealAction } from "@/app/reports/actions";
 import {
   createProfileController,
   createReportController,
 } from "@/lib/dependencies/server";
 import { adminBasePath } from "@/models/admin/admin.model";
 import { authRoutes } from "@/models/auth/auth-routes";
-import type { MyReport } from "@/models/reports/report.model";
+import {
+  parseMyReportsTab,
+  type MyReport,
+  type ReportedDecision,
+} from "@/models/reports/report.model";
 import { MyReportsPageView } from "@/views/reports/my-reports-page.view";
 
 export const metadata: Metadata = {
   title: "My reports",
 };
 
-export default async function MyReportsPage() {
+export default async function MyReportsPage({ searchParams }: PageProps<"/reports">) {
   const viewer = await (await createProfileController()).currentViewer();
 
   if (!viewer) {
@@ -26,21 +31,28 @@ export default async function MyReportsPage() {
     redirect(adminBasePath);
   }
 
-  let reports: MyReport[] = [];
-  let loadError: string | null = null;
+  const tab = parseMyReportsTab((await searchParams).tab);
+  const controller = await createReportController();
+  const [sent, aboutMe] = await Promise.allSettled([controller.listMine(), controller.listAboutMe()]);
 
-  try {
-    reports = await (await createReportController()).listMine();
-  } catch (error) {
-    console.error("Loading reports failed.", error);
-    loadError = "Your reports could not be loaded. Please try again.";
-  }
+  if (sent.status === "rejected") console.error("Loading reports failed.", sent.reason);
+  if (aboutMe.status === "rejected") console.error("Loading decisions about the student failed.", aboutMe.reason);
+
+  const reports: MyReport[] = sent.status === "fulfilled" ? sent.value : [];
+  const decisions: ReportedDecision[] = aboutMe.status === "fulfilled" ? aboutMe.value : [];
 
   return (
     <MyReportsPageView
       viewer={viewer}
+      tab={tab}
       reports={reports}
-      loadError={loadError}
+      decisions={decisions}
+      loadError={
+        tab === "sent"
+          ? sent.status === "rejected" ? "Your reports could not be loaded. Please try again." : null
+          : aboutMe.status === "rejected" ? "These decisions could not be loaded. Please try again." : null
+      }
+      appealAction={submitReportAppealAction}
       signOutAction={signOutAction}
     />
   );

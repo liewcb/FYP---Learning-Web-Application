@@ -3,14 +3,18 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ReportModerationRepository } from "@/interfaces/repositories/report-moderation.repository";
 import {
   isReportTargetType,
+  toAppealStatus,
   toReportResolution,
   toReportStatus,
+  toUpheldResolution,
+  type AdminReportAppeal,
   type AdminReportDetail,
   type AdminReportSummary,
+  type AppealDecisionOutcome,
   type ReportContextMessage,
   type ReportDecision,
   type ReportEvidence,
-  type ReportReviewFilters,
+  type ReportReviewStatus,
   type ReportTargetType,
   type ResolveOutcome,
 } from "@/models/reports/report.model";
@@ -31,6 +35,79 @@ interface SummaryRow {
   created_at: string;
   reviewed_at: string | null;
   total_count: number;
+}
+
+interface AppealRow {
+  appeal_id: number;
+  report_id: number;
+  appeal_status: string;
+  statement: string;
+  admin_response: string | null;
+  appealed_at: string;
+  appeal_decided_at: string | null;
+  appeal_reviewer_name: string | null;
+  target_type: string;
+  target_label: string;
+  excerpt: string | null;
+  reasons: string[] | null;
+  report_count: number;
+  report_status: string;
+  resolution: string | null;
+  decision_note: string | null;
+  decided_at: string;
+  decided_by_name: string | null;
+  appellant_id: string;
+  appellant_name: string | null;
+  appellant_username: string | null;
+  appellant_email: string | null;
+  appellant_account_status: string | null;
+  total_count: number;
+}
+
+const appealDecisionOutcomes = new Set<AppealDecisionOutcome>([
+  "accepted",
+  "rejected",
+  "not_found",
+  "already_decided",
+  "response_required",
+  "invalid",
+]);
+
+function toAppeal(row: AppealRow): AdminReportAppeal | null {
+  const status = toAppealStatus(row.appeal_status);
+  const resolution = toUpheldResolution(row.resolution);
+
+  if (!isReportTargetType(row.target_type) || status === null || resolution === null) {
+    return null;
+  }
+
+  return {
+    id: row.appeal_id,
+    reportId: row.report_id,
+    status,
+    statement: row.statement,
+    response: row.admin_response,
+    createdAt: row.appealed_at,
+    decidedAt: row.appeal_decided_at,
+    reviewerName: row.appeal_reviewer_name,
+    targetType: row.target_type,
+    targetLabel: row.target_label,
+    excerpt: row.excerpt?.trim() || null,
+    reasons: row.reasons ?? [],
+    reportCount: Number(row.report_count),
+    reportStatus: toReportStatus(row.report_status),
+    resolution,
+    decisionNote: row.decision_note,
+    decidedAtOriginal: row.decided_at,
+    decidedByName: row.decided_by_name,
+    appellant: {
+      id: row.appellant_id,
+      name: row.appellant_name ?? "A student",
+      username: row.appellant_username,
+      email: row.appellant_email,
+      accountStatus: row.appellant_account_status ?? "active",
+    },
+  };
 }
 
 type Json = Record<string, unknown>;
@@ -122,7 +199,7 @@ export class SupabaseReportModerationRepository implements ReportModerationRepos
   constructor(private readonly supabase: SupabaseClient) {}
 
   async list(
-    filters: Pick<ReportReviewFilters, "status" | "targetType">,
+    filters: { readonly status: ReportReviewStatus; readonly targetType: ReportTargetType | "all" },
     limit: number,
     offset: number,
   ): Promise<{ readonly reports: AdminReportSummary[]; readonly total: number }> {
@@ -265,6 +342,78 @@ export class SupabaseReportModerationRepository implements ReportModerationRepos
       outcome: row!.outcome as ResolveOutcome,
       closedReports: Number(row!.closed_reports ?? 0),
       removedPath: row!.removed_path,
+    };
+  }
+
+  async listAppeals(
+    status: "pending" | "decided" | "all",
+    limit: number,
+    offset: number,
+  ): Promise<{ readonly appeals: AdminReportAppeal[]; readonly total: number }> {
+    const { data, error } = await this.supabase.rpc("admin_list_report_appeals", {
+      p_status: status,
+      p_limit: limit,
+      p_offset: offset,
+    });
+
+    if (error) {
+      throw new Error(`Unable to load appeals: ${error.message}`);
+    }
+
+    const rows = (data ?? []) as AppealRow[];
+
+    return {
+      total: rows[0] ? Number(rows[0].total_count) : 0,
+      appeals: rows.flatMap((row) => toAppeal(row) ?? []),
+    };
+  }
+
+  async findAppeal(appealId: number): Promise<AdminReportAppeal | null> {
+    const { data, error } = await this.supabase.rpc("admin_list_report_appeals", {
+      p_status: "all",
+      p_limit: 1,
+      p_offset: 0,
+      p_appeal: appealId,
+    });
+
+    if (error) {
+      throw new Error(`Unable to load appeal: ${error.message}`);
+    }
+
+    const row = firstRow<AppealRow>(data);
+
+    return row ? toAppeal(row) : null;
+  }
+
+  async decideAppeal(input: {
+    readonly appealId: number;
+    readonly accept: boolean;
+    readonly response: string | null;
+  }): Promise<{
+    readonly outcome: AppealDecisionOutcome;
+    readonly restored: boolean;
+    readonly stillSuspended: boolean;
+  }> {
+    const { data, error } = await this.supabase.rpc("admin_decide_report_appeal", {
+      p_appeal: input.appealId,
+      p_accept: input.accept,
+      p_response: input.response,
+    });
+
+    if (error) {
+      throw new Error(`Unable to record the appeal decision: ${error.message}`);
+    }
+
+    const row = firstRow<{ outcome: unknown; restored: boolean | null; still_suspended: boolean | null }>(data);
+
+    if (!appealDecisionOutcomes.has(row?.outcome as AppealDecisionOutcome)) {
+      throw new Error(`Unexpected appeal decision result: ${String(row?.outcome)}`);
+    }
+
+    return {
+      outcome: row!.outcome as AppealDecisionOutcome,
+      restored: row!.restored === true,
+      stillSuspended: row!.still_suspended === true,
     };
   }
 }

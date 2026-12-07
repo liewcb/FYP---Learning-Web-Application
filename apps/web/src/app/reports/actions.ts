@@ -3,7 +3,11 @@
 import { revalidatePath } from "next/cache";
 
 import { createProfileController, createReportController } from "@/lib/dependencies/server";
-import { myReportsPath, type ReportFormState } from "@/models/reports/report.model";
+import {
+  myReportsPath,
+  type AppealFormState,
+  type ReportFormState,
+} from "@/models/reports/report.model";
 
 export interface ReportActionInput {
   readonly targetType: string;
@@ -32,6 +36,30 @@ export async function submitReportAction(input: ReportActionInput): Promise<Repo
 
   if (state.notice) {
     revalidatePath(myReportsPath);
+  }
+
+  return state;
+}
+
+/** Sends the reported student's statement asking administrators to cancel a decision. */
+export async function submitReportAppealAction(
+  _previous: AppealFormState,
+  formData: FormData,
+): Promise<AppealFormState> {
+  const viewer = await (await createProfileController()).currentViewer();
+
+  if (viewer?.role !== "student") {
+    return { error: "Your session expired. Sign in and try again." };
+  }
+
+  const state = await (await createReportController()).submitAppeal({
+    reportId: formData.get("reportId"),
+    statement: formData.get("statement"),
+  });
+
+  if (state.notice) {
+    revalidatePath(myReportsPath);
+    revalidatePath("/admin/report-review");
   }
 
   return state;

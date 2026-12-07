@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { decideReportAction } from "@/app/admin/report-review/actions";
+import { decideReportAction, decideReportAppealAction } from "@/app/admin/report-review/actions";
 import {
   createAdminController,
   createReportReviewController,
@@ -27,5 +27,11 @@ export default async function AdminReportReviewPage({ searchParams }: AdminRepor
   const filters = parseReportReviewFilters(await searchParams);
   const model = await (await createReportReviewController()).load(filters);
 
-  return <AdminReportReviewView model={model} decideAction={decideReportAction} />;
+  return (
+    <AdminReportReviewView
+      model={model}
+      decideAction={decideReportAction}
+      decideAppealAction={decideReportAppealAction}
+    />
+  );
 }

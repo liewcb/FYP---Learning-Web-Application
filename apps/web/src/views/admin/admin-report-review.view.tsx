@@ -2,17 +2,21 @@ import Link from "next/link";
 
 import {
   adminReportReviewPath,
+  appealRestoreNote,
   reportPersonLabel,
   reportReasonLabel,
   reportReviewHref,
   reportReviewStatusLabels,
-  reportReviewStatuses,
+  reportReviewTabs,
   reportStatusLabels,
   reportTargetCodes,
   reportTargetLabels,
   reportTargetTypes,
   resolutionSummaries,
+  upheldResolutionLabels,
+  type AdminReportAppeal,
   type AdminReportDetail,
+  type AppealStatus,
   type ReportContextMessage,
   type ReportEvidence,
   type ReportReviewModel,
@@ -20,6 +24,7 @@ import {
 } from "@/models/reports/report.model";
 import { AdminPagination } from "@/views/admin/admin-pagination.view";
 import { excerpt, formatAdminDateTime } from "@/views/admin/admin-display";
+import { AppealDecisionForm } from "@/views/admin/appeal-decision-form.view";
 import {
   ReportDecisionForm,
   type ReportDecisionAction,
@@ -29,12 +34,26 @@ import { ReportReviewDialog } from "@/views/admin/report-review-dialog.view";
 interface AdminReportReviewViewProps {
   readonly model: ReportReviewModel;
   readonly decideAction: ReportDecisionAction;
+  readonly decideAppealAction: ReportDecisionAction;
 }
 
 const statusChip: Record<ReportStatus, string> = {
   pending: "processing",
   actioned: "failed",
   dismissed: "ready",
+  overturned: "ready",
+};
+
+const appealChip: Record<AppealStatus, string> = {
+  pending: "processing",
+  accepted: "ready",
+  rejected: "failed",
+};
+
+const appealLabels: Record<AppealStatus, string> = {
+  pending: "Waiting",
+  accepted: "Accepted",
+  rejected: "Rejected",
 };
 
 /** Words for where the reported thing stands now. */
@@ -225,8 +244,152 @@ function ReportDetail({
   );
 }
 
-export function AdminReportReviewView({ model, decideAction }: AdminReportReviewViewProps) {
+function AppealDetail({
+  appeal,
+  model,
+  decideAppealAction,
+}: {
+  readonly appeal: AdminReportAppeal;
+  readonly model: ReportReviewModel;
+  readonly decideAppealAction: ReportDecisionAction;
+}) {
+  const suspended = appeal.appellant.accountStatus === "suspended";
+  const originalHref = reportReviewHref(model.filters, {
+    status: "all",
+    targetType: "all",
+    page: 1,
+    appealId: null,
+    reportId: appeal.reportId,
+  });
+
+  return (
+    <div className="report-detail">
+      <header className="report-detail-top">
+        <p className="section-kicker">{reportTargetLabels[appeal.targetType]} · appeal #{appeal.id}</p>
+        <h2 id="report-detail-title">{appeal.targetLabel}</h2>
+      </header>
+
+      <dl className="report-facts">
+        <div>
+          <dt>Student</dt>
+          <dd>
+            {reportPersonLabel(appeal.appellant)} · {suspended ? "suspended" : "active"}
+          </dd>
+        </div>
+        <div>
+          <dt>Reported for</dt>
+          <dd>
+            {appeal.reasons.map(reportReasonLabel).join(", ") || "—"}
+            {appeal.reportCount > 1 ? ` (${appeal.reportCount} reports)` : ""}
+          </dd>
+        </div>
+        <div>
+          <dt>Decision</dt>
+          <dd>
+            {upheldResolutionLabels[appeal.resolution]} by {appeal.decidedByName ?? "an administrator"} ·{" "}
+            {formatAdminDateTime(appeal.decidedAtOriginal)}
+          </dd>
+        </div>
+        <div>
+          <dt>Appealed</dt>
+          <dd>{formatAdminDateTime(appeal.createdAt)}</dd>
+        </div>
+      </dl>
+
+      {appeal.decisionNote ? (
+        <p className="admin-report-reason">
+          <strong>Reason for the decision (internal):</strong> {appeal.decisionNote}
+        </p>
+      ) : null}
+
+      <div className="report-evidence">
+        <h3>What was reported</h3>
+        {appeal.excerpt ? (
+          <blockquote className="admin-quoted-post">{appeal.excerpt}</blockquote>
+        ) : (
+          <p className="report-evidence-note">Their profile.</p>
+        )}
+        <Link className="report-original-link" href={originalHref} scroll={false}>
+          Open the original report and evidence
+        </Link>
+      </div>
+
+      <div className="report-evidence">
+        <h3>The student’s statement</h3>
+        <blockquote className="admin-quoted-post report-appeal-statement">{appeal.statement}</blockquote>
+      </div>
+
+      {appeal.status === "pending" ? (
+        <AppealDecisionForm
+          key={appeal.id}
+          appealId={appeal.id}
+          restoreNote={appealRestoreNote(appeal)}
+          suspendedName={suspended ? appeal.appellant.name : null}
+          action={decideAppealAction}
+        />
+      ) : (
+        <div className="report-decided">
+          <h3>Appeal decision</h3>
+          <p>
+            <span className={`status-chip ${appealChip[appeal.status]}`}>{appealLabels[appeal.status]}</span>{" "}
+            by {appeal.reviewerName ?? "an administrator"} · {formatAdminDateTime(appeal.decidedAt)}
+          </p>
+          {appeal.response ? <p>Reply to the student: “{appeal.response}”</p> : null}
+          {appeal.status === "accepted" ? <p>The decision was reversed. The student was notified.</p> : <p>The student was notified.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AppealQueue({ model }: { readonly model: ReportReviewModel }) {
   const { filters } = model;
+
+  if (model.appeals.length === 0) {
+    return (
+      <div className="admin-empty">
+        <p>No appeals yet. Students can appeal a decision about their profile or content once, from My reports.</p>
+      </div>
+    );
+  }
+
+  return (
+    <ul className="lib-review-list">
+      {model.appeals.map((appeal) => (
+        <li
+          className={appeal.id === filters.appealId ? "lib-review-card report-card selected" : "lib-review-card report-card"}
+          key={appeal.id}
+        >
+          <div className="lib-card-top">
+            <span className="document-type" title={reportTargetLabels[appeal.targetType]} aria-hidden="true">
+              {reportTargetCodes[appeal.targetType]}
+            </span>
+            <div className="lib-card-title">
+              <strong>{appeal.targetLabel}</strong>
+              <small>
+                Appeal by {appeal.appellant.name} · {formatAdminDateTime(appeal.createdAt)} ·{" "}
+                {upheldResolutionLabels[appeal.resolution]}
+              </small>
+            </div>
+            <span className={`status-chip ${appealChip[appeal.status]}`}>{appealLabels[appeal.status]}</span>
+          </div>
+          <p className="admin-report-reason">“{excerpt(appeal.statement, 160)}”</p>
+          <Link
+            className="button button-outline report-open"
+            href={reportReviewHref(filters, { appealId: appeal.id })}
+            scroll={false}
+          >
+            {appeal.status === "pending" ? "Review appeal" : "View decision"}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function AdminReportReviewView({ model, decideAction, decideAppealAction }: AdminReportReviewViewProps) {
+  const { filters } = model;
+  const appealsTab = filters.status === "appeals";
 
   return (
     <>
@@ -236,24 +399,29 @@ export function AdminReportReviewView({ model, decideAction }: AdminReportReview
         <p>
           Reports from students about profiles, chat messages, forum posts and library
           materials. A decision closes every open report about the same thing and notifies each
-          reporter. Removed content is kept in the report as evidence.
+          reporter. Removed content is kept in the report as evidence. The student can appeal a
+          decision once; accepting the appeal reverses it.
         </p>
       </section>
 
       <nav className="page-tabs" aria-label="Report status">
-        {reportReviewStatuses.map((status) => (
+        {reportReviewTabs.map((status) => (
           <Link
             key={status}
             className={status === filters.status ? "page-tab active" : "page-tab"}
-            href={reportReviewHref(filters, { status, page: 1, reportId: null })}
+            href={reportReviewHref(filters, { status, page: 1, reportId: null, appealId: null })}
             aria-current={status === filters.status ? "page" : undefined}
           >
             {reportReviewStatusLabels[status]}
             {status === "pending" ? <span className="page-tab-count">{model.openCount}</span> : null}
+            {status === "appeals" && model.pendingAppeals > 0 ? (
+              <span className="page-tab-count" title={`${model.pendingAppeals} waiting`}>{model.pendingAppeals}</span>
+            ) : null}
           </Link>
         ))}
       </nav>
 
+      {appealsTab ? null : (
       <form className="admin-toolbar" action={adminReportReviewPath} method="get">
         {filters.status !== "pending" ? <input type="hidden" name="status" value={filters.status} /> : null}
         <label className="visually-hidden" htmlFor="report-type">What was reported</label>
@@ -265,9 +433,12 @@ export function AdminReportReviewView({ model, decideAction }: AdminReportReview
         </select>
         <button className="button button-dark" type="submit">Apply</button>
       </form>
+      )}
 
       <div className="report-review-queue">
-        {model.reports.length > 0 ? (
+        {appealsTab ? (
+          <AppealQueue model={model} />
+        ) : model.reports.length > 0 ? (
           <ul className="lib-review-list">
             {model.reports.map((report) => (
               <li
@@ -315,9 +486,26 @@ export function AdminReportReviewView({ model, decideAction }: AdminReportReview
         <AdminPagination
           page={filters.page}
           pageCount={model.pageCount}
-          hrefFor={(page) => reportReviewHref(filters, { page, reportId: null })}
+          hrefFor={(page) => reportReviewHref(filters, { page, reportId: null, appealId: null })}
         />
       </div>
+
+      {filters.appealId !== null && filters.reportId === null ? (
+        <ReportReviewDialog
+          key={`appeal-${filters.appealId}`}
+          closeHref={reportReviewHref(filters, { appealId: null })}
+          labelledBy="report-detail-title"
+        >
+          {model.selectedAppeal ? (
+            <AppealDetail appeal={model.selectedAppeal} model={model} decideAppealAction={decideAppealAction} />
+          ) : (
+            <div className="report-detail">
+              <h2 id="report-detail-title">Appeal not found</h2>
+              <p>It may have been deleted with the student’s account.</p>
+            </div>
+          )}
+        </ReportReviewDialog>
+      ) : null}
 
       {filters.reportId !== null ? (
         // Keyed by report, so switching reports opens a fresh window.
