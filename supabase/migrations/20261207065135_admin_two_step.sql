@@ -1,3 +1,9 @@
+-- Administrators sign in with a password and then a 6-digit code from an
+-- authenticator app (Supabase Auth TOTP). Only a session that passed the code
+-- step carries aal = 'aal2' in its token. The app sends administrators to
+-- /two-step before the admin area; these checks make sure that someone with
+-- only the password cannot skip that page and use the Data API directly.
+
 -- Every admin_* function starts with private.require_admin().
 create or replace function private.require_admin()
 returns uuid
