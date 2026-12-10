@@ -3770,12 +3770,12 @@ a.student-avatar {
   list-style: none;
 }
 
-.forum-selected-files .selected-upload-file.invalid {
+.selected-upload-file.invalid {
   border-color: var(--danger-line);
   background: var(--danger-soft);
 }
 
-.forum-selected-files .selected-upload-file.invalid small {
+.selected-upload-file.invalid small {
   color: var(--danger-ink);
 }
 

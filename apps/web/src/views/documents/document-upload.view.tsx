@@ -1,12 +1,14 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import {
   documentUploadRules,
+  validateDocumentFile,
   type DocumentUploadFormState,
 } from "@/models/document/document.model";
 import { formatBytes } from "@/views/documents/document-display";
+import { formText, withFailureState } from "@/views/shared/form-action";
 
 interface DocumentUploadViewProps {
   readonly action: (
@@ -16,13 +18,47 @@ interface DocumentUploadViewProps {
 }
 
 export function DocumentUploadView({ action }: DocumentUploadViewProps) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(
+    withFailureState(action, (formData) => ({
+      error: "The upload didn't go through. Check the file is a PDF or DOCX under 25 MB and try again.",
+      values: { title: formText(formData, "title") },
+    })),
+    {},
+  );
   const [title, setTitle] = useState(state.values?.title ?? "");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const fileProblem = selectedFile
+    ? validateDocumentFile({
+        fileName: selectedFile.name,
+        mimeType: selectedFile.type,
+        sizeBytes: selectedFile.size,
+      })
+    : null;
+
+  // React clears the file input after each submission, so clear the chip too.
+  useEffect(() => {
+    const form = formRef.current;
+    const clear = () => setSelectedFile(null);
+
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, []);
 
   return (
-    <form className="module-card upload-form" action={formAction} noValidate>
+    <form
+      ref={formRef}
+      className="module-card upload-form"
+      action={formAction}
+      onSubmit={(event) => {
+        if (fileProblem) {
+          event.preventDefault();
+          fileInput.current?.focus();
+        }
+      }}
+      noValidate
+    >
       <div className="module-card-heading">
         <span className="module-icon" aria-hidden="true">↑</span>
         <div>
@@ -67,6 +103,7 @@ export function DocumentUploadView({ action }: DocumentUploadViewProps) {
             name="file"
             type="file"
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            aria-invalid={fileProblem ? true : undefined}
             onChange={(event) => {
               const file = event.target.files?.[0] ?? null;
               setSelectedFile(file);
@@ -79,13 +116,19 @@ export function DocumentUploadView({ action }: DocumentUploadViewProps) {
           />
         </label>
         {selectedFile ? (
-          <div className="selected-upload-file" role="status">
+          <div
+            className={`selected-upload-file${fileProblem ? " invalid" : ""}`}
+            role="status"
+          >
             <span className="selected-upload-file-icon" aria-hidden="true">
               {selectedFile.name.toLowerCase().endsWith(".pdf") ? "PDF" : "DOC"}
             </span>
             <span className="selected-upload-file-details">
               <strong>{selectedFile.name}</strong>
-              <small>{formatBytes(selectedFile.size)} · ready to upload</small>
+              <small>
+                {formatBytes(selectedFile.size)}
+                {fileProblem ? "" : " · ready to upload"}
+              </small>
             </span>
             <button
               className="text-action"
@@ -99,6 +142,9 @@ export function DocumentUploadView({ action }: DocumentUploadViewProps) {
               Remove
             </button>
           </div>
+        ) : null}
+        {fileProblem ? (
+          <p className="field-error" role="alert">{fileProblem}</p>
         ) : null}
       </div>
 

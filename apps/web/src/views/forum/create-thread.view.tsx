@@ -5,11 +5,13 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import {
   forumRules,
   forumVisibilityLabels,
+  validateForumAttachments,
   type ForumThreadFormState,
 } from "@/models/forum/forum.model";
 import { ForumToast } from "@/views/forum/forum-toast.view";
 import { ForumAttachmentPicker } from "@/views/forum/forum-attachment-picker.view";
 import { ForumTopicInput } from "@/views/forum/forum-topic-input.view";
+import { formText, withFailureState } from "@/views/shared/form-action";
 
 interface CreateThreadViewProps {
   readonly action: (
@@ -40,8 +42,23 @@ function CreateThreadForm({
   hasStudyBuddies,
   onCancel,
 }: CreateThreadViewProps & { readonly onCancel: () => void }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(
+    withFailureState(action, (formData) => ({
+      error: "Your post didn't go through. Check your connection and try again.",
+      values: {
+        title: formText(formData, "title"),
+        content: formText(formData, "content"),
+        visibility: formText(formData, "visibility"),
+        topics: formData
+          .getAll("topics")
+          .filter((value): value is string => typeof value === "string"),
+      },
+    })),
+    {},
+  );
   const formRef = useRef<HTMLFormElement>(null);
+  const [attachmentProblem, setAttachmentProblem] = useState<string | null>(null);
+  const attachmentError = attachmentProblem ?? state.fieldErrors?.attachments;
 
   // postedAt changes on every successful post, even when the message is the same.
   useEffect(() => {
@@ -55,6 +72,11 @@ function CreateThreadForm({
       ref={formRef}
       className="module-card forum-compose"
       action={formAction}
+      onSubmit={(event) => {
+        if (attachmentProblem) {
+          event.preventDefault();
+        }
+      }}
       noValidate
     >
       <div className="module-card-heading">
@@ -167,9 +189,14 @@ function CreateThreadForm({
         ) : null}
       </fieldset>
 
-      <ForumAttachmentPicker key={`files-${state.postedAt ?? "new"}`} />
-      {state.fieldErrors?.attachments ? (
-        <span className="field-error">{state.fieldErrors.attachments}</span>
+      <ForumAttachmentPicker
+        key={`files-${state.postedAt ?? "new"}`}
+        onFilesChange={(files) => setAttachmentProblem(validateForumAttachments(files))}
+      />
+      {attachmentError ? (
+        <span className="field-error" role={attachmentProblem ? "alert" : undefined}>
+          {attachmentError}
+        </span>
       ) : null}
 
       <div className="forum-compose-actions">

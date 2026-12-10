@@ -272,6 +272,30 @@ export type ForumThreadValidationResult =
       readonly fieldErrors: ForumThreadFormState["fieldErrors"];
     };
 
+export function validateForumAttachments(
+  attachments: readonly { readonly type: string; readonly size: number }[],
+): string | null {
+  if (attachments.length > forumRules.maxAttachments) {
+    return `Attach no more than ${forumRules.maxAttachments} files.`;
+  }
+
+  if (attachments.some((file) => !allowedAttachmentTypes.has(file.type))) {
+    return "Attachments must be JPEG, PNG, WebP, PDF or DOCX files.";
+  }
+
+  if (attachments.some((file) => file.size > forumRules.maxAttachmentBytes)) {
+    return "Each attachment must be 10 MB or smaller.";
+  }
+
+  const totalBytes = attachments.reduce((total, file) => total + file.size, 0);
+
+  if (totalBytes > forumRules.maxCombinedAttachmentBytes) {
+    return "Combined attachments must be 25 MB or smaller.";
+  }
+
+  return null;
+}
+
 export function validateForumThread(
   values: ForumThreadFormValues,
   attachments: readonly File[],
@@ -294,25 +318,10 @@ export function validateForumThread(
     fieldErrors.content = `Post must be ${forumRules.contentMinLength}–${forumRules.contentMaxLength} characters.`;
   }
 
-  if (attachments.length > forumRules.maxAttachments) {
-    fieldErrors.attachments = `Attach no more than ${forumRules.maxAttachments} files.`;
-  } else {
-    const unsupported = attachments.find(
-      (file) => !allowedAttachmentTypes.has(file.type),
-    );
-    const oversized = attachments.find(
-      (file) => file.size > forumRules.maxAttachmentBytes,
-    );
-    const totalBytes = attachments.reduce((total, file) => total + file.size, 0);
+  const attachmentError = validateForumAttachments(attachments);
 
-    if (unsupported) {
-      fieldErrors.attachments =
-        "Attachments must be JPEG, PNG, WebP, PDF or DOCX files.";
-    } else if (oversized) {
-      fieldErrors.attachments = "Each attachment must be 10 MB or smaller.";
-    } else if (totalBytes > forumRules.maxCombinedAttachmentBytes) {
-      fieldErrors.attachments = "Combined attachments must be 25 MB or smaller.";
-    }
+  if (attachmentError) {
+    fieldErrors.attachments = attachmentError;
   }
 
   if (Object.keys(fieldErrors).length > 0) {

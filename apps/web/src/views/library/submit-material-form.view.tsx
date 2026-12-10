@@ -6,12 +6,14 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import {
   libraryRules,
   parseLibrarySubmissionSource,
+  validateLibraryFile,
   type LibrarySubmissionSource,
   type LibrarySubmitFormState,
   type LibrarySubmitFormValues,
   type LibrarySubmittableDocument,
 } from "@/models/library/library.model";
 import { documentStatusLabels, formatBytes } from "@/views/documents/document-display";
+import { formText, withFailureState } from "@/views/shared/form-action";
 
 interface SubmitMaterialFormProps {
   readonly documents: readonly LibrarySubmittableDocument[];
@@ -29,7 +31,21 @@ export function SubmitMaterialForm({
   subjects,
   action,
 }: SubmitMaterialFormProps) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(
+    withFailureState(action, (formData) => ({
+      error: "The submission didn't go through. Check your connection and try again.",
+      values: {
+        source: formText(formData, "source"),
+        documentId: formText(formData, "documentId"),
+        title: formText(formData, "title"),
+        description: formText(formData, "description"),
+        subjectName: formText(formData, "subjectName"),
+        moduleCode: formText(formData, "moduleCode"),
+        tags: formText(formData, "tags"),
+      },
+    })),
+    {},
+  );
   const selected = documents.find((document) => document.id === selectedId) ?? null;
   const values: LibrarySubmitFormValues = state.values ?? {
     source: documents.length > 0 ? "document" : "upload",
@@ -51,6 +67,9 @@ export function SubmitMaterialForm({
   const [file, setFile] = useState<File | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const fileCheck = source === "upload" && file ? validateLibraryFile(file) : null;
+  const fileProblem = fileCheck && !fileCheck.ok ? fileCheck.error : null;
+  const fileError = fileProblem ?? errors.file;
 
   // React clears the form after each submission, file input included, so the
   // file shown here is cleared too and the student picks it again.
@@ -88,6 +107,12 @@ export function SubmitMaterialForm({
       ref={formRef}
       className="module-card lib-submit-form"
       action={formAction}
+      onSubmit={(event) => {
+        if (fileProblem) {
+          event.preventDefault();
+          fileInput.current?.focus();
+        }
+      }}
       noValidate
     >
       <div className="module-card-heading">
@@ -175,17 +200,23 @@ export function SubmitMaterialForm({
               type="file"
               accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
               onChange={(event) => fileChanged(event.target.files?.[0] ?? null)}
-              aria-invalid={errors.file ? true : undefined}
+              aria-invalid={fileError ? true : undefined}
             />
           </label>
           {file ? (
-            <div className="selected-upload-file" role="status">
+            <div
+              className={`selected-upload-file${fileProblem ? " invalid" : ""}`}
+              role="status"
+            >
               <span className="selected-upload-file-icon" aria-hidden="true">
                 {file.name.toLowerCase().endsWith(".pdf") ? "PDF" : "DOC"}
               </span>
               <span className="selected-upload-file-details">
                 <strong>{file.name}</strong>
-                <small>{formatBytes(file.size)} · ready to submit</small>
+                <small>
+                  {formatBytes(file.size)}
+                  {fileProblem ? "" : " · ready to submit"}
+                </small>
               </span>
               <button
                 className="text-action"
@@ -200,7 +231,11 @@ export function SubmitMaterialForm({
               </button>
             </div>
           ) : null}
-          {errors.file ? <p className="field-error">{errors.file}</p> : null}
+          {fileError ? (
+            <p className="field-error" role={fileProblem ? "alert" : undefined}>
+              {fileError}
+            </p>
+          ) : null}
         </div>
       )}
 

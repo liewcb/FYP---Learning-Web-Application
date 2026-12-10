@@ -92,6 +92,28 @@ export function validateDocumentTitle(rawTitle: string): DocumentTitleValidation
   return { ok: true, value: title };
 }
 
+export function validateDocumentFile(
+  file: Omit<DocumentUploadMetadata, "title">,
+): string | null {
+  if (!file.fileName.trim() || file.sizeBytes <= 0) {
+    return "Choose a PDF or DOCX file to upload.";
+  }
+
+  if (
+    !documentUploadRules.allowedMimeTypes.includes(
+      file.mimeType as (typeof documentUploadRules.allowedMimeTypes)[number],
+    )
+  ) {
+    return "Only PDF and DOCX files are supported.";
+  }
+
+  if (file.sizeBytes > documentUploadRules.maxBytes) {
+    return "The file must be 25 MB or smaller.";
+  }
+
+  return null;
+}
+
 export function validateDocumentUpload(
   metadata: DocumentUploadMetadata,
 ): DocumentUploadValidation {
@@ -101,20 +123,10 @@ export function validateDocumentUpload(
     return titleValidation;
   }
 
-  if (!metadata.fileName.trim() || metadata.sizeBytes <= 0) {
-    return { ok: false, error: "Choose a PDF or DOCX file to upload." };
-  }
+  const fileError = validateDocumentFile(metadata);
 
-  if (
-    !documentUploadRules.allowedMimeTypes.includes(
-      metadata.mimeType as (typeof documentUploadRules.allowedMimeTypes)[number],
-    )
-  ) {
-    return { ok: false, error: "Only PDF and DOCX files are supported." };
-  }
-
-  if (metadata.sizeBytes > documentUploadRules.maxBytes) {
-    return { ok: false, error: "The file must be 25 MB or smaller." };
+  if (fileError) {
+    return { ok: false, error: fileError };
   }
 
   return {

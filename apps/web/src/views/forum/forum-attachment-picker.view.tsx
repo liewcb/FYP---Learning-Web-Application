@@ -33,7 +33,11 @@ function writeInput(element: HTMLInputElement | null, files: readonly File[]) {
   element.files = transfer.files;
 }
 
-export function ForumAttachmentPicker() {
+interface ForumAttachmentPickerProps {
+  readonly onFilesChange?: (files: readonly File[]) => void;
+}
+
+export function ForumAttachmentPicker({ onFilesChange }: ForumAttachmentPickerProps) {
   const [files, setFiles] = useState<File[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const filesRef = useRef<File[]>([]);
@@ -46,6 +50,7 @@ export function ForumAttachmentPicker() {
     writeInput(input.current, next);
     filesRef.current = next;
     setFiles(next);
+    onFilesChange?.(next);
   }
 
   useEffect(() => {
