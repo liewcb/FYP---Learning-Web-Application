@@ -37,7 +37,6 @@ function toFailureReason(error: AuthError): AuthFailureReason {
 
 const rateLimitCodes = new Set(["over_request_rate_limit", "over_email_send_rate_limit"]);
 
-/** Sign-in methods that prove the user just opened a reset email. */
 const recoveryMethods = new Set(["recovery", "otp", "magiclink"]);
 
 export class SupabaseAuthService implements AuthService {
@@ -66,10 +65,6 @@ export class SupabaseAuthService implements AuthService {
       return { status: "failed", reason: toFailureReason(error) };
     }
 
-    // With email confirmation enabled, Supabase does not fail for an email
-    // that already has an account: it returns a stand-in user with no
-    // identities and sends nothing. Sign-up checks emails before this, so
-    // this only catches an account created in between.
     if (data.user && data.user.identities?.length === 0) {
       return { status: "failed", reason: "email_taken" };
     }

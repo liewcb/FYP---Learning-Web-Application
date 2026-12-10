@@ -31,7 +31,6 @@ export type SubmitQuizAttempt = (
 
 interface QuizBuilderViewProps {
   readonly source: DocumentStudySource | null;
-  /** Ready uploads offered in the "Material" picker. */
   readonly availableSources: readonly DocumentStudySourceOption[];
   readonly sourceNotice?: string;
   readonly savedQuizzes: readonly SavedQuizSummary[];

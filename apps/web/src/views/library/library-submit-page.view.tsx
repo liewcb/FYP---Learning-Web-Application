@@ -40,7 +40,6 @@ export function LibrarySubmitPageView({
           <span aria-hidden="true">←</span> Library
         </Link>
 
-        {/* With no documents to share, the form opens on "Upload a new file". */}
         <SubmitMaterialForm
           documents={model.documents}
           selectedId={model.selectedId}

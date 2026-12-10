@@ -7,10 +7,6 @@ import {
 } from "@/lib/dependencies/server";
 import { authRoutes } from "@/models/auth/auth-routes";
 
-/**
- * Opens one of the student's own files for the in-page viewer. Like
- * /download, but the link it redirects to shows the file instead of saving it.
- */
 export async function GET(
   _request: NextRequest,
   context: RouteContext<"/documents/[id]/file">,

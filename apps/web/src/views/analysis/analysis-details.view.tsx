@@ -1,10 +1,6 @@
 import type { ContentAnalysisResult } from "@/models/analysis/content-analysis.model";
 import { AnalysisQualityView } from "@/views/analysis/analysis-quality.view";
 
-/**
- * What the NLP models found, for checking how the study guide was grounded:
- * evaluation figures, keywords, key sentences, topics and concepts.
- */
 export function AnalysisDetailsView({ result }: { readonly result: ContentAnalysisResult }) {
   return (
     <div className="analysis-details-panel">

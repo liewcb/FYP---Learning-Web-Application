@@ -38,11 +38,6 @@ import type {
 } from "@/interfaces/services/video-room.interface";
 import { callShareRules } from "@/models/video/video-call.model";
 
-/**
- * Adaptive streaming sends each viewer only the resolution their tile needs,
- * dynacast stops encoding layers nobody watches, and simulcast lets weak
- * connections fall back to a lower layer, so a five-person call stays light.
- */
 const roomOptions: RoomOptions = {
   adaptiveStream: true,
   dynacast: true,
@@ -50,16 +45,11 @@ const roomOptions: RoomOptions = {
   publishDefaults: { simulcast: true },
 };
 
-/**
- * Below this width the control bar shows icons only. LiveKit decides from
- * the window width, which overflows the narrow column beside a document.
- */
 const compactWidth = 640;
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-/** The room's reliable data channel, limited to the presented-document topic. */
 function createCallChannel(room: Room): CallChannel {
   return {
     send(message) {
@@ -145,11 +135,6 @@ function sameTrack(a: TrackReferenceOrPlaceholder, b: TrackReferenceOrPlaceholde
   return b !== undefined && a.participant.identity === b.participant.identity && a.source === b.source;
 }
 
-/**
- * LiveKit's VideoConference, rebuilt so the control bar and chat fit the
- * column they are in: icons only when narrow, and chat drawn over the video
- * instead of squeezing it to nothing.
- */
 function CallConference() {
   const frameRef = useRef<HTMLDivElement>(null);
   const [compact, setCompact] = useState(false);
@@ -232,7 +217,6 @@ function CallConference() {
   );
 }
 
-/** The call: video grid, mic, camera, screen share and chat, plus the presented document. */
 export function LiveKitCallRoom({ serverUrl, token, onLeave, renderStage }: VideoCallRoomProps) {
   return (
     <LiveKitRoom

@@ -1,9 +1,3 @@
--- Profile pictures. Students upload a small square picture (the browser
--- crops and shrinks it first) to the private `avatars` bucket, under a folder
--- named after their own id, and point profiles.avatar_path at it. Every
--- signed-in user may view pictures, as they may view profiles; the app shows
--- them through short-lived signed links.
-
 insert into storage.buckets (
   id,
   name,

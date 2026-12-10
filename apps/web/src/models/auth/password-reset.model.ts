@@ -1,7 +1,6 @@
 import { validatePassword } from "@/models/auth/auth.model";
 
 export const passwordResetPolicy = {
-  /** How long after opening the reset link the new password may be set. */
   recoveryWindowMinutes: 15,
 } as const;
 
@@ -40,7 +39,6 @@ export type UpdatePasswordOutcome =
       readonly reason: "same_password" | "weak_password" | "session_expired" | "unavailable";
     };
 
-/** A session that was created by opening a password reset link. */
 export interface RecoverySession {
   readonly email: string;
   readonly verifiedAt: Date;

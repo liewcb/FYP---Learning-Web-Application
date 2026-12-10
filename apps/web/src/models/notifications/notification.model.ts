@@ -37,19 +37,14 @@ export interface AppNotification {
   readonly id: number;
   readonly type: NotificationType;
   readonly actorName: string;
-  /** The group chat a group notification is about. */
   readonly conversationId: number | null;
-  /** The call a video call notification links to. */
   readonly videoCallId: number | null;
-  /** The decided report a report notification is about. */
   readonly report: {
     readonly label: string;
     readonly resolution: ReportResolution | null;
   } | null;
-  /** The library material, storage request or forum post a decision is about. */
   readonly libraryMaterialId: number | null;
   readonly forumThreadId: number | null;
-  /** Text for decision notifications: title, excerpt, reason, new quota. */
   readonly details: NotificationDetails;
   readonly read: boolean;
   readonly createdAt: string;
@@ -58,12 +53,9 @@ export interface AppNotification {
 export interface NotificationDetails {
   readonly title?: string;
   readonly excerpt?: string;
-  /** "post" or "comment" for forum moderation; what was reported for report decisions. */
   readonly kind?: string;
   readonly reason?: string;
-  /** How a report about the student was resolved. */
   readonly resolution?: string;
-  /** An accepted appeal put the content back. */
   readonly restored?: boolean;
   readonly requestedBytes?: number;
   readonly grantedQuotaBytes?: number;
@@ -84,7 +76,6 @@ function withReason(message: string, reason: string | undefined): string {
   return reason ? `${message} Reason: ${reason}` : message;
 }
 
-/** "your forum post “…”" or "your profile". */
 function reportedThing(details: NotificationDetails): string {
   const noun = details.kind && isReportTargetType(details.kind) ? reportedThingNouns[details.kind] : "content";
 

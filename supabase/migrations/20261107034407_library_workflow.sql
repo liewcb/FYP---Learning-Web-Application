@@ -1,9 +1,3 @@
--- Library workflow (submission, moderation, counters)
---
--- A submission keeps its own private copy of the file in `library-materials`,
--- so the source document can later be deleted from My Documents without being
--- blocked by a library submission.
-
 -- 1. Source document becomes optional (set null when the document is deleted).
 alter table public.library_materials
   alter column source_document_id drop not null;

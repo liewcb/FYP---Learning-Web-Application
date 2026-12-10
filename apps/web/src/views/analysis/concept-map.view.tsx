@@ -11,11 +11,9 @@ import {
 
 interface ConceptMapViewProps {
   readonly guide: StudyGuide;
-  /** Shown in the top box, usually the document title. */
   readonly rootLabel: string;
 }
 
-/** Section colours cycle after eight sections. */
 const paletteSize = 8;
 
 function colourClass(sectionIndex: number | null): string {
@@ -64,7 +62,6 @@ function linksOf({ layout, selected }: Pick<MapState, "layout" | "selected">) {
   return { relations, touching, linked: new Set(touching.flatMap((link) => [link.from, link.to])) };
 }
 
-/** The drawing itself; `zoom` scales it for the full-screen view. */
 function ConceptMapSvg({
   layout,
   byId,
@@ -174,7 +171,6 @@ function ConceptMapSvg({
   );
 }
 
-/** Definition, links and source sentences of the selected concept. */
 function ConceptMapDetail({
   guide,
   layout,
@@ -246,13 +242,6 @@ function ConceptMapDetail({
 
 const zoomSteps = [0.5, 0.6, 0.75, 0.9, 1, 1.25, 1.5, 1.75, 2] as const;
 
-/**
- * The study guide's structured knowledge as a hierarchical concept map: the
- * material at the top, its sections below, and each section's concepts in a
- * column. Clicking a concept shows its definition, links and source sentences.
- * "Open full map" shows it in a window over the page with zoom controls, like
- * opening a document from My Documents.
- */
 export function ConceptMapView({ guide, rootLabel }: ConceptMapViewProps) {
   const { layout, byId } = useMapState(guide, rootLabel);
   const [selected, setSelected] = useState<string | null>(null);
@@ -271,7 +260,6 @@ export function ConceptMapView({ guide, rootLabel }: ConceptMapViewProps) {
     );
   }
 
-  /** Largest zoom at which the whole map fits the window. */
   function fit() {
     const stage = stageRef.current;
 
@@ -328,9 +316,6 @@ export function ConceptMapView({ guide, rootLabel }: ConceptMapViewProps) {
         className="buddy-dialog original-viewer-dialog concept-map-dialog"
         ref={dialogRef}
         aria-label={`Concept map: ${rootLabel}`}
-        // React passes "close" on to outer elements: when the map is opened
-        // from another window (the Dashboard's "Read full analysis"), closing
-        // it must close only the map.
         onClose={(event) => {
           event.stopPropagation();
           setFullOpen(false);

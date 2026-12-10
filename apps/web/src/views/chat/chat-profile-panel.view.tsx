@@ -30,7 +30,6 @@ const memberSinceFormatter = new Intl.DateTimeFormat("en-MY", {
 interface ChatProfilePanelProps {
   readonly open: boolean;
   readonly summary: ChatSummary;
-  /** The other student of this direct chat. */
   readonly other: ChatParticipant;
   readonly details: ChatProfileDetails | null;
   readonly loading: boolean;
@@ -43,7 +42,6 @@ interface ChatProfilePanelProps {
   readonly onClose: () => void;
 }
 
-/** Contact info: slides in from the right when the chat header is clicked. */
 export function ChatProfilePanel({
   open,
   summary,

@@ -11,11 +11,9 @@ interface LibraryPreviewButtonProps {
   readonly title: string;
   readonly mimeType: string;
   readonly className?: string;
-  /** What the button shows; "Preview" by default. */
   readonly children?: ReactNode;
 }
 
-/** Opens a library material's PDF or Word file in a window over the page. */
 export function LibraryPreviewButton({
   materialId,
   title,

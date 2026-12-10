@@ -20,7 +20,6 @@ async function currentStudentId(): Promise<string | null> {
   return viewer?.role === "student" ? viewer.id : null;
 }
 
-/** Joins the chat's call in progress, or starts one when `start` is true. */
 export async function openVideoCallAction(
   conversationId: number,
   start: boolean,
@@ -51,7 +50,6 @@ export async function inviteToVideoCallAction(
   return calls.invite(id, studentId);
 }
 
-/** Presents one of the student's own documents in the call. */
 export async function startCallShareAction(
   callId: number,
   documentId: number,
@@ -81,7 +79,6 @@ export async function stopCallShareAction(callId: number): Promise<CallShareStat
   return calls.stopShare(id, viewerId);
 }
 
-/** What is presented in the call now; another browser said it changed. */
 export async function loadCallShareAction(callId: number): Promise<CallShareState> {
   const id = parseChatId(callId);
 
@@ -99,7 +96,6 @@ export async function loadCallShareAction(callId: number): Promise<CallShareStat
   }
 }
 
-/** The student left the call; it ends if nobody else is still in it. */
 export async function leaveVideoCallAction(callId: number): Promise<void> {
   const id = parseChatId(callId);
   const viewerId = await currentStudentId();

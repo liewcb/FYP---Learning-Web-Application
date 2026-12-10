@@ -37,7 +37,6 @@ import { FlameIcon, PlayIcon, QuizIcon, UploadIcon } from "@/views/revision/revi
 import { SavedAnalysisDialog, SavedQuizDialog } from "@/views/revision/saved-work-dialogs.view";
 import { SourcesPane, type SubjectFilter } from "@/views/revision/sources-pane.view";
 
-/** Server Actions the workspace calls; supplied by the route. */
 export interface RevisionActions {
   openDocument(documentId: number): Promise<RevisionActionState<ReaderDocument>>;
   createSubject(name: string, colour: string): Promise<RevisionActionState<StudySubject>>;
@@ -71,7 +70,6 @@ export interface RevisionActions {
   ): Promise<QuizAttemptOutcome>;
 }
 
-/** A saved analysis or quiz open over the dashboard. */
 type SavedWork = { readonly kind: "analysis" } | { readonly kind: "quiz"; readonly quizId: number };
 
 interface RevisionWorkspaceProps {
@@ -101,11 +99,6 @@ export function RevisionWorkspace({ model, actions }: RevisionWorkspaceProps) {
       ? { sentence: model.reader.lastSentence, flash: false, key: 0 }
       : null,
   );
-  /**
-   * The document whose original file is shown instead of its text. Opening
-   * another document, or jumping to a passage (a key point, a note), goes
-   * back to the text; key terms are found in the original itself.
-   */
   const [originalOf, setOriginalOf] = useState<number | null>(null);
   const [originalFind, setOriginalFind] = useState<{ readonly query: string } | null>(null);
   const showOriginal = reader !== null && originalOf === reader.id;
@@ -156,7 +149,6 @@ export function RevisionWorkspace({ model, actions }: RevisionWorkspaceProps) {
     setStreak((current) => (current.today ? current : { days: current.days + 1, today: true }));
   }
 
-  /** After a quiz attempt, so the best scores in Study tools are current. */
   async function refreshQuizzes() {
     if (!reader) {
       return;
@@ -516,10 +508,6 @@ export function RevisionWorkspace({ model, actions }: RevisionWorkspaceProps) {
     }
   }
 
-  /**
-   * Shows a sentence of the open document (a key point, a note's passage):
-   * found by its words in the original file when that is open, else in the text.
-   */
   function showSentence(sentence: number) {
     const text = showOriginal && reader ? readerSentenceTexts(reader.blocks).get(sentence) : undefined;
 

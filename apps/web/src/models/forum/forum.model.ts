@@ -1,8 +1,3 @@
-/**
- * Feeds on the forum page. "for_you" is ranked by the viewer's interests
- * (see forum-feed.model.ts); "latest" is every post they can see, newest
- * first; "connections" is posts by their study buddies.
- */
 export const forumFeedScopes = ["for_you", "latest", "connections", "mine"] as const;
 
 export type ForumFeedScope = (typeof forumFeedScopes)[number];
@@ -18,7 +13,6 @@ export function isForumVisibility(value: unknown): value is ForumVisibility {
   return value === "community" || value === "connections";
 }
 
-/** Why a post appears in the "For you" feed, shown above the post. */
 export type ForumFeedReason =
   | { readonly kind: "followed_topic"; readonly topic: string }
   | { readonly kind: "interest_topic"; readonly topic: string }
@@ -30,7 +24,6 @@ export interface ForumAuthor {
   readonly username: string | null;
   readonly avatarPath: string | null;
   readonly initials: string;
-  /** Link to their profile picture, or null to show initials. */
   readonly avatarUrl: string | null;
 }
 
@@ -72,7 +65,6 @@ export interface ForumThread {
   readonly upvoteCount: number;
   readonly viewerHasUpvoted: boolean;
   readonly canDelete: boolean;
-  /** Only set in the "For you" feed. */
   readonly feedReason?: ForumFeedReason;
 }
 
@@ -106,7 +98,6 @@ export interface ForumThreadFormValues {
   readonly content: string;
 }
 
-/** A new post also chooses its audience and topics. */
 export interface ForumNewThreadValues extends ForumThreadFormValues {
   readonly visibility: string;
   readonly topics: readonly string[];
@@ -115,7 +106,6 @@ export interface ForumNewThreadValues extends ForumThreadFormValues {
 export interface ForumThreadFormState {
   readonly error?: string;
   readonly notice?: string;
-  /** Set after a successful post so the form can start fresh. */
   readonly postedAt?: number;
   readonly fieldErrors?: Partial<
     Record<"title" | "content" | "attachments" | "topics" | "visibility", string>
@@ -167,7 +157,6 @@ export function parseForumFeedScope(value: string | string[] | undefined): Forum
 
 /* ---------- Topics ---------- */
 
-/** "Software Security!" -> "software-security"; null when nothing usable is left. */
 export function normalizeForumTopic(raw: string): string | null {
   const topic = raw
     .trim()
@@ -188,7 +177,6 @@ export type ForumTopicsValidation =
   | { readonly ok: true; readonly topics: string[] }
   | { readonly ok: false; readonly error: string };
 
-/** A post needs 1-5 topics; duplicates are merged after normalising. */
 export function validateForumTopics(raw: readonly string[]): ForumTopicsValidation {
   const topics = [
     ...new Set(
@@ -210,7 +198,6 @@ export function validateForumTopics(raw: readonly string[]): ForumTopicsValidati
   return { ok: true, topics };
 }
 
-/** Forum link for a feed, optionally filtered to one topic. */
 export function forumHref(scope: ForumFeedScope, topic: string | null): string {
   return topic
     ? `/forum?scope=${scope}&topic=${encodeURIComponent(topic)}`
@@ -228,11 +215,8 @@ export interface ForumTopicCount {
   readonly threadCount: number;
 }
 
-/** Everything the forum page needs besides the posts. */
-/** A chip in the topic bar above the feed. */
 export interface ForumTopicChip {
   readonly topic: string;
-  /** followed: chosen by the student; learned: from their activity; popular: browsing. */
   readonly kind: "followed" | "learned" | "popular";
 }
 
@@ -240,16 +224,10 @@ export interface ForumFeedContext {
   readonly followedTopics: readonly string[];
   readonly popularTopics: readonly ForumTopicCount[];
   readonly buddyCount: number;
-  /** Chips for the bar above the feed, in display order. */
   readonly topicChips: readonly ForumTopicChip[];
-  /**
-   * True for a student with no followed topics, no forum activity and no
-   * study buddies: For you shows the topic picker instead of posts.
-   */
   readonly needsTopicPicker: boolean;
 }
 
-/** Shown in the topic picker when the forum has few popular topics yet. */
 export const starterForumTopics = [
   "programming",
   "databases",
@@ -359,7 +337,6 @@ export function validateForumComment(content: string): string | null {
 }
 
 
-/** Students flag a post or comment for administrators to review. */
 export interface ForumReportFormState {
   readonly error?: string;
   readonly notice?: string;
@@ -386,7 +363,6 @@ export interface UpdateForumCommentInput {
   readonly content: string;
 }
 
-/** Same rules as a new post, without attachments (those are not editable). */
 export function validateForumThreadEdit(
   values: ForumThreadFormValues,
 ): { ok: true; value: ForumThreadFormValues } | { ok: false; fieldErrors: ForumEditFormState["fieldErrors"] } {
@@ -397,7 +373,6 @@ export function validateForumThreadEdit(
     : { ok: false, fieldErrors: { title: result.fieldErrors?.title, content: result.fieldErrors?.content } };
 }
 
-/** A post counts as edited when it changed more than a minute after posting. */
 export function isEdited(createdAt: string, updatedAt: string): boolean {
   return Date.parse(updatedAt) - Date.parse(createdAt) > 60_000;
 }

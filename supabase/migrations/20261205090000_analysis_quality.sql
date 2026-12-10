@@ -1,12 +1,3 @@
--- Content Analysis: quality evaluation.
---
--- 1. analysis_feedback: a student rates a study guide as helpful or not
---    (one rating per student and analysis, changeable).
--- 2. admin_analysis_quality(p_days): averages of the evaluation figures the AI
---    service stores in document_analyses.model_info -> 'quality'
---    (grounding rate, citation validity, topic and key-sentence coverage,
---    topic silhouette, keyword agreement, timing) plus the helpful ratings.
-
 create table public.analysis_feedback (
   analysis_id bigint not null references public.document_analyses (id) on delete cascade,
   user_id uuid not null references public.profiles (id) on delete cascade,

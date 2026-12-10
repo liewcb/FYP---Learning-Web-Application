@@ -32,7 +32,6 @@ interface ReportDecisionFormProps {
   readonly action: ReportDecisionAction;
 }
 
-/** Decide a report: the reporters are told the outcome, and the reason goes to the audit log. */
 export function ReportDecisionForm({
   reportId,
   decisions,

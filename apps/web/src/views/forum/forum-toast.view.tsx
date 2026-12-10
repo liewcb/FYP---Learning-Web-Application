@@ -10,11 +10,6 @@ interface ForumToastProps {
 
 const visibleMs = 6000;
 
-/**
- * A short confirmation that floats at the bottom of the screen and hides
- * itself after a few seconds. Give it a new `key` for each event so a second
- * post shows a fresh toast.
- */
 export function ForumToast({ message, link }: ForumToastProps) {
   const [open, setOpen] = useState(true);
 

@@ -1,13 +1,3 @@
--- Revision workspace (dashboard, step 1)
---
--- Students group their documents into subjects, read the extracted text,
--- highlight passages, write notes linked to a passage and keep their reading
--- position. Everything here belongs to one student and is private to them.
---
--- Passages are referenced by the sentence index already stored in
--- document_contents.sentences, so no copy of the document text is kept apart
--- from the short quote saved with a note.
-
 create table public.study_subjects (
   id bigint generated always as identity primary key,
   owner_id uuid not null references public.profiles (id) on delete cascade,

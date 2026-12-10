@@ -16,7 +16,6 @@ import {
   type StudyRecommendation,
 } from "@/models/quiz/study-recommendation.model";
 
-/** Recent attempts combined for study-guide section progress. */
 const progressAttemptLimit = 5;
 
 export interface QuizAttemptHistory {
@@ -24,7 +23,6 @@ export interface QuizAttemptHistory {
   readonly performance: QuizPerformanceSummary;
 }
 
-/** Submits, lists and reviews a student's graded quiz attempts. */
 export class QuizAttemptController {
   constructor(private readonly attempts: QuizAttemptRepository) {}
 
@@ -82,11 +80,6 @@ export class QuizAttemptController {
     return this.attempts.listAttempts({ limit, quizId });
   }
 
-  /**
-   * Section progress for a study guide: questions from the student's recent
-   * attempts at quizzes made from this analysis, grouped by the section that
-   * explains each question's topic. Sections without questions are left out.
-   */
   async sectionProgress(analysisId: number): Promise<SectionProgress[]> {
     try {
       const attemptIds = await this.attempts.listGradedAttemptIdsForAnalysis(
@@ -131,10 +124,6 @@ export class QuizAttemptController {
     };
   }
 
-  /**
-   * Builds the study recommendation for an attempt. A failure here never
-   * hides the graded result: the student just gets score-based advice.
-   */
   private async recommend(
     quizId: number,
     attemptId: number,

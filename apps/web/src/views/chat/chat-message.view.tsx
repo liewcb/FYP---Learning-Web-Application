@@ -14,15 +14,11 @@ import { FlagIcon, ReplyIcon, TickIcon, TrashIcon } from "@/views/chat/chat-icon
 interface ChatMessageBubbleProps {
   readonly message: ChatMessage;
   readonly mine: boolean;
-  /** Ticks for the viewer's own messages. */
   readonly tick: TickStatus | null;
-  /** First message in a run from the same sender gets the bubble tail. */
   readonly startsGroup: boolean;
   readonly highlighted: boolean;
   readonly senderName: string;
-  /** Group chats name the sender above their first bubble in a run. */
   readonly showSender: boolean;
-  /** Who wrote the quoted message: "You" or their name. */
   readonly replyName: string | null;
   readonly canAct: boolean;
   readonly saveState: AttachmentSaveState;
@@ -30,7 +26,6 @@ interface ChatMessageBubbleProps {
   readonly onDelete: (message: ChatMessage) => void;
   readonly onJumpTo: (messageId: number) => void;
   readonly onSaveToDocuments: (message: ChatMessage) => void;
-  /** Others' messages can be reported, even in a chat that is now read-only. */
   readonly onReport: (message: ChatMessage) => void;
 }
 

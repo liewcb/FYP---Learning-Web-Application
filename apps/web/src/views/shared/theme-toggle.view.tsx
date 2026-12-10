@@ -20,12 +20,6 @@ function currentTheme(): Theme {
     : "light";
 }
 
-/**
- * Switches between the light and dark themes. The choice is applied to the
- * page straight away and saved in a cookie, so the server renders the same
- * theme on the next visit. Both icons are rendered and CSS shows the right
- * one, which keeps the server and browser output identical.
- */
 export function ThemeToggle({ className }: { readonly className?: string }) {
   function toggle() {
     const next = oppositeTheme(currentTheme());

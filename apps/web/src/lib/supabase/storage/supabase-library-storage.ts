@@ -24,10 +24,6 @@ function safeFileName(fileName: string): string {
   return cleaned || "library-material";
 }
 
-/**
- * The library bucket has no browser policies, so every operation uses the
- * service-role client. Callers must check access first.
- */
 export class SupabaseLibraryStorage implements LibraryStorage {
   constructor(private readonly createServiceClient: () => SupabaseClient) {}
 

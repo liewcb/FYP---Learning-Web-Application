@@ -1,13 +1,3 @@
--- Content Analysis: Gemini study guide.
---
--- The AI service writes readable study notes (overview, sections with cited
--- key points, glossary) next to the NLP results of each analysis. Null means
--- no guide was written (no Gemini key, Gemini failed, or an older analysis);
--- the page then shows the NLP results only.
---
--- The existing table-level select grant and owner RLS policy already cover
--- the new column, so students can read the guide of their own documents only.
-
 alter table public.document_analyses
   add column study_guide jsonb;
 

@@ -1,10 +1,5 @@
 import { comparePoints, type TextPoint, type TextRange } from "@/models/revision/highlight.model";
 
-/**
- * Where a DOM position falls in the document's text. Sentences are rendered
- * with `data-sentence`; a position between them (a space, a passage's margin)
- * moves inward to the nearest sentence: forward for a start, back for an end.
- */
 function pointAt(root: HTMLElement, node: Node, offset: number, edge: "start" | "end"): TextPoint | null {
   const element = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>("[data-sentence]");
 
@@ -32,7 +27,6 @@ function pointAt(root: HTMLElement, node: Node, offset: number, edge: "start" | 
   return previous ? { sentence: Number(previous.dataset.sentence), offset: (previous.textContent ?? "").length } : null;
 }
 
-/** The document text the reader has selected inside `root`, or null when there is none. */
 export function selectedRange(root: HTMLElement, selection: Selection | null): TextRange | null {
   if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
     return null;

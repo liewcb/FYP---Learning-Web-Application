@@ -19,11 +19,9 @@ interface RemoveLibraryMaterialProps {
   readonly materialTitle: string;
   readonly status: LibraryStatus;
   readonly action: LibraryRemoveAction;
-  /** "text" fits a card footer; "button" fits the detail page actions. */
   readonly variant?: "text" | "button";
 }
 
-/** The author's Withdraw / Remove button with a confirmation dialog. */
 export function RemoveLibraryMaterial({
   materialId,
   materialTitle,

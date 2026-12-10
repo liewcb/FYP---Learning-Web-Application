@@ -8,11 +8,6 @@ import {
 import { authRoutes } from "@/models/auth/auth-routes";
 import { parseLibraryId } from "@/models/library/library.model";
 
-/**
- * Opens a library file for the in-page preview. Like /download, but the link
- * it redirects to shows the file instead of saving it, and it is not counted
- * as a download.
- */
 export async function GET(
   _request: NextRequest,
   context: RouteContext<"/library/[id]/file">,

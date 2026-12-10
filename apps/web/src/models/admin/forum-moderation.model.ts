@@ -33,7 +33,6 @@ export const reportStatusLabels: Record<string, string> = {
 
 export const moderationReasonMax = 500;
 
-/** Where the Comments tab search looks. */
 export const commentSearchScopes = ["all", "comment", "author", "post"] as const;
 export type CommentSearchScope = (typeof commentSearchScopes)[number];
 
@@ -51,7 +50,6 @@ export const commentSearchPlaceholders: Record<CommentSearchScope, string> = {
   post: "Search by the post's title",
 };
 
-/** How the Comments tab lists comments. */
 export const commentLayouts = ["grouped", "latest"] as const;
 export type CommentLayout = (typeof commentLayouts)[number];
 
@@ -64,10 +62,8 @@ export interface ForumModerationFilters {
   readonly tab: ForumModerationTab;
   readonly status: string;
   readonly search: string;
-  /** Comments tab only. */
   readonly searchIn: CommentSearchScope;
   readonly layout: CommentLayout;
-  /** Comments tab only: list the comments on this post alone. */
   readonly threadId: number | null;
 }
 
@@ -83,7 +79,6 @@ export interface ModeratedThread {
   readonly pendingReportCount: number;
   readonly createdAt: string;
   readonly topics: readonly string[];
-  /** "community" (Everyone) or "connections" (Study buddies only). */
   readonly visibility: "community" | "connections";
 }
 
@@ -92,12 +87,10 @@ export interface ModeratedComment {
   readonly threadId: number;
   readonly threadTitle: string;
   readonly threadStatus: ModeratedStatus;
-  /** Who wrote the post this comment replies to. */
   readonly threadAuthorName: string;
   readonly threadAuthorAvatarUrl: string | null;
   readonly content: string;
   readonly status: ModeratedStatus;
-  /** Who wrote the comment. */
   readonly authorName: string;
   readonly authorUsername: string | null;
   readonly authorAvatarUrl: string | null;
@@ -105,7 +98,6 @@ export interface ModeratedComment {
   readonly createdAt: string;
 }
 
-/** The comments of one post, for the "Group by post" layout. */
 export interface CommentThreadGroup {
   readonly threadId: number;
   readonly threadTitle: string;
@@ -116,10 +108,6 @@ export interface CommentThreadGroup {
   readonly pendingReportCount: number;
 }
 
-/**
- * Groups comments by the post they reply to. Posts keep the order of their
- * newest listed comment; comments inside a post read oldest first, like the forum.
- */
 export function groupCommentsByThread(comments: readonly ModeratedComment[]): CommentThreadGroup[] {
   const groups = new Map<number, ModeratedComment[]>();
 

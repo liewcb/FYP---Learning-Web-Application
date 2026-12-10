@@ -34,7 +34,6 @@ export function RevisionDialog({
   readonly open: boolean;
   readonly labelledBy: string;
   readonly onClose: () => void;
-  /** For reading and quizzes rather than a short form. */
   readonly wide?: boolean;
   readonly children: ReactNode;
 }) {
@@ -104,7 +103,6 @@ export interface SubjectFormRequest {
   readonly mode: "create" | "rename";
   readonly name: string;
   readonly colour: SubjectColour;
-  /** Resolves to an error message, or null once saved. */
   readonly onSubmit: (name: string, colour: SubjectColour) => Promise<string | null>;
 }
 

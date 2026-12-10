@@ -23,7 +23,6 @@ interface ForumTopicsViewProps {
   readonly unfollowAction: (formData: FormData) => Promise<void>;
 }
 
-/** Followed topics, a box to follow any topic, and popular topics (Manage topics dialog). */
 export function ForumTopicsView({
   scope,
   followedTopics,

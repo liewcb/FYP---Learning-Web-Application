@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-/** Stroke icons for the revision dashboard; colour comes from currentColor. */
 function Icon({ children, size = 18 }: { readonly children: ReactNode; readonly size?: number }) {
   return (
     <svg

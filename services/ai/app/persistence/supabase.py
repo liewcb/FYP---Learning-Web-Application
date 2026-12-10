@@ -275,9 +275,6 @@ class SupabasePersistence:
 
         def question_payload(question) -> dict:
             payload = question.model_dump(mode="json")
-            # Keep the text of each grounding sentence: its index only makes
-            # sense against the sentence list sent to Gemini, while the text
-            # lets study recommendations match a question to analysed topics.
             payload["source_sentences"] = [
                 sentences[index][:2_000]
                 for index in question.source_sentence_indexes

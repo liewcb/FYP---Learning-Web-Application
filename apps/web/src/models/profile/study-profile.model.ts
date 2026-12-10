@@ -1,8 +1,3 @@
-/**
- * Shared profile rules used by both sign-up and the profile page, so the two
- * forms can never disagree about what is valid.
- */
-
 export const studyTimeOptions = [
   { value: "morning", label: "Morning" },
   { value: "afternoon", label: "Afternoon" },
@@ -30,7 +25,6 @@ export const emptyStudyPreferences: StudyPreferences = {
   studyMode: null,
 };
 
-/** Validated study profile, ready to store. */
 export interface StudyProfile {
   readonly academicMajor: string | null;
   readonly yearOfStudy: number | null;
@@ -39,7 +33,6 @@ export interface StudyProfile {
   readonly isDiscoverable: boolean;
 }
 
-/** Raw values submitted by a form. */
 export interface StudyProfileFormValues {
   readonly academicMajor: string;
   readonly yearOfStudy: string;
@@ -73,7 +66,6 @@ export const profileLimits = {
 
 export const usernamePattern = /^[a-z0-9_]{3,30}$/;
 
-/** Names that would let a student impersonate staff or the platform. */
 const reservedUsernames = new Set([
   "admin",
   "administrator",
@@ -105,7 +97,6 @@ export function validateFullName(value: string): string | undefined {
   return undefined;
 }
 
-/** Expects a normalised username. Returns an error message, if any. */
 export function validateUsername(
   username: string,
   { required }: { required: boolean },
@@ -142,7 +133,6 @@ export function parseInterests(value: string): string[] {
   return interests;
 }
 
-/** Reads stored preferences defensively; unknown values are dropped. */
 export function parseStudyPreferences(value: {
   studyTimes?: unknown;
   studyMode?: unknown;

@@ -1,6 +1,3 @@
--- Complete one generated quiz in a single short transaction. This function is
--- SECURITY DEFINER only because the private answer-key table is intentionally
--- unavailable through the Data API. Execution is restricted to service_role.
 create or replace function public.complete_generated_quiz(
   p_quiz_id bigint,
   p_generation_model text,

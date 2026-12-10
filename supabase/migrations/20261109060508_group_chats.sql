@@ -1,24 +1,3 @@
--- Small group chats
---
--- A group is a chat_conversations row of kind 'group' with up to five
--- members. Its creator is the group admin, who invites their own study
--- buddies, removes members, renames, hands over or disbands the group. An
--- invited student joins only after accepting the invitation.
---
--- Members who leave or are removed keep their chat_members row with left_at
--- set: they can still read the history up to that moment but nothing newer.
--- A student who joins sees messages from their joined_at onwards. Disbanding
--- keeps the history readable and refuses new messages, like a removed buddy.
---
--- Membership changes are posted as event messages ("Aina added Wei"), so
--- every member's open chat updates through the existing chat_messages
--- Realtime stream. chat_conversations is not published, because it changes
--- on every message.
---
--- Policies cannot query chat_members from chat_members, so each group keeps
--- its current members in chat_conversations.member_ids, maintained by a
--- trigger. Direct chats keep using user_low / user_high.
-
 -- Conversations ---------------------------------------------------------------
 
 alter table public.chat_conversations
@@ -345,10 +324,6 @@ revoke execute on function private.cancel_group_invites(bigint) from public, ano
 
 -- Chat list -------------------------------------------------------------------
 
--- Groups have no single "other" student: their receipts are those of the
--- slowest current member, and the list shows who sent the last message.
--- Everything respects the student's membership window. The return type
--- changes, so the function is dropped and recreated.
 drop function if exists public.list_my_chats(bigint);
 
 create function public.list_my_chats(p_conversation bigint default null)
@@ -516,11 +491,6 @@ $$;
 
 -- Messages --------------------------------------------------------------------
 
--- Same as before for direct chats. Group messages need a current member of
--- a group that has not been disbanded.
--- Returns: sent | not_found | not_buddies | blocked | not_member | closed |
---          empty | too_long | invalid_attachment | invalid_reply |
---          rate_limited | unauthenticated
 create or replace function public.send_chat_message(
   p_conversation bigint,
   p_body text,
@@ -770,10 +740,6 @@ $$;
 
 -- Groups ----------------------------------------------------------------------
 
--- Creates a group with the signed-in student as admin and invites up to four
--- of their study buddies.
--- Returns: created | invalid_title | no_members | too_many | not_buddies |
---          rate_limited | unauthenticated
 create or replace function public.create_group_chat(p_title text, p_invitees uuid[])
 returns table (outcome text, group_id bigint)
 language plpgsql
@@ -847,11 +813,6 @@ begin
 end;
 $$;
 
--- The admin invites one of their study buddies. Members plus open
--- invitations may not exceed five.
--- Returns: invited | not_found | not_admin | closed | not_buddies |
---          already_member | already_invited | recently_declined | full |
---          unauthenticated
 create or replace function public.invite_to_group(p_conversation bigint, p_invitee uuid)
 returns text
 language plpgsql
@@ -968,9 +929,6 @@ begin
 end;
 $$;
 
--- The invited student accepts or declines. Rejoining starts a fresh
--- membership window, so messages from while they were away stay hidden.
--- Returns: joined | declined | not_found | closed | full | unauthenticated
 create or replace function public.respond_to_group_invite(p_invite bigint, p_accept boolean)
 returns table (outcome text, group_id bigint)
 language plpgsql
@@ -1056,10 +1014,6 @@ begin
 end;
 $$;
 
--- Admin-only changes to a group the admin still belongs to.
--- p_action: remove | make_admin | rename | disband
--- Returns: done | invalid_title | not_found | not_admin | closed |
---          unauthenticated
 create or replace function public.manage_group(
   p_conversation bigint,
   p_action text,
@@ -1155,9 +1109,6 @@ begin
 end;
 $$;
 
--- Any member may leave. An admin who leaves hands the group to the member
--- who joined earliest; the last member to leave disbands it.
--- Returns: left | not_found | unauthenticated
 create or replace function public.leave_group(p_conversation bigint)
 returns text
 language plpgsql
@@ -1222,9 +1173,6 @@ begin
 end;
 $$;
 
--- Members (and open invitations) of a group the student belongs to.
--- Former members get the names only, so they can still read the history.
--- Last-seen times are shared between study buddies only, as in direct chats.
 create or replace function public.list_group_members(p_conversation bigint)
 returns table (
   user_id uuid,

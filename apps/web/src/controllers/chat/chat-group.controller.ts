@@ -13,7 +13,6 @@ import {
 
 const failed = "This group could not be updated. Please try again.";
 
-/** Creating groups, answering invitations and the admin's group settings. */
 export class ChatGroupController {
   constructor(private readonly groups: ChatGroupRepository) {}
 
@@ -100,7 +99,6 @@ export class ChatGroupController {
     }
   }
 
-  /** Null when the student does not belong to the group. */
   async members(groupId: number): Promise<ChatGroupMember[] | null> {
     try {
       const members = await this.groups.listMembers(groupId);

@@ -9,10 +9,6 @@ import {
 interface StudyProfileFieldsProps {
   readonly values: StudyProfileFormValues;
   readonly errors?: StudyProfileErrors;
-  /**
-   * Sign-up asks whether to suggest the student to others. Afterwards it is a
-   * switch on the profile and Study buddy pages that saves as it is flipped.
-   */
   readonly showVisibility?: boolean;
 }
 
@@ -49,10 +45,6 @@ function describedBy(id: string, error?: string, hint?: string) {
   return error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 }
 
-/**
- * Study profile inputs shared by sign-up and the profile page. Uncontrolled,
- * so the surrounding form reads them directly from FormData.
- */
 export function StudyProfileFields({ values, errors = {}, showVisibility = true }: StudyProfileFieldsProps) {
   const interestsHint =
     "Separate with commas, e.g. Databases, Machine Learning. Used to match study partners.";

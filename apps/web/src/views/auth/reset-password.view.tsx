@@ -13,7 +13,6 @@ import { AuthShell } from "@/views/auth/auth-shell.view";
 import { FormField } from "@/views/auth/form-field.view";
 
 interface ResetPasswordViewProps {
-  /** Null when the recovery session has expired. */
   readonly email: string | null;
   readonly action: (
     state: NewPasswordFormState,

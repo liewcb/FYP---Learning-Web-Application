@@ -1,13 +1,3 @@
--- Admin forum moderation: clearer comment list.
---
--- Replaces admin_list_forum_comments (last changed in
--- 20261112143606_user_reports.sql) so the Comments tab can:
---   * search the comment text, the commenter's name or username, the post
---     title, or all of them (p_search_in: 'all' | 'comment' | 'author' | 'post');
---   * list only the comments on one post (p_thread_id);
---   * show who wrote the post being replied to and its status.
--- The return type changes, so the old function is dropped first.
-
 drop function if exists public.admin_list_forum_comments(text, text, integer);
 
 create function public.admin_list_forum_comments(

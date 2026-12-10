@@ -1,15 +1,3 @@
--- Notifications for administrator decisions
---
--- Students are told in the notification bell when an administrator:
---   * approves, rejects or archives their library material,
---   * approves or rejects their storage request,
---   * hides, removes or restores their forum post or comment.
--- Triggers create the notifications, so every path is covered: the admin
--- pages, the report-review module (which can archive materials and remove
--- posts) and any future one. Changes the student makes themselves (for
--- example withdrawing a material) never notify them. The notification keeps
--- a small `details` object (title, excerpt, reason, new quota) for its text.
-
 alter table public.notifications
   add column library_material_id bigint
     references public.library_materials (id) on delete cascade,

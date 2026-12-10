@@ -1,14 +1,3 @@
--- Document text extraction and preprocessing
---
--- The FastAPI service downloads an uploaded learning material with the
--- server-only secret key, extracts and cleans its text, stores the result in
--- document_contents and moves documents.status through
--- uploaded -> processing -> ready | failed. Browser access stays read-only.
-
--- Some development databases received these columns through the dashboard
--- before this migration was committed.  Keep the migration safe for both a
--- fresh database and that already-prepared schema; no existing data is
--- replaced or removed.
 alter table public.document_contents
   add column if not exists page_count integer,
   add column if not exists word_count integer not null default 0,

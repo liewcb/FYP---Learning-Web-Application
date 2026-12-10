@@ -9,10 +9,6 @@ import {
 } from "@/lib/supabase/session-preference";
 
 interface CreateClientOptions {
-  /**
-   * Overrides the saved "Remember me" choice. Passed while signing in, and
-   * saved so later requests (and the proxy) keep the same cookie lifetime.
-   */
   readonly persistentSession?: boolean;
 }
 

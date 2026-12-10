@@ -25,9 +25,6 @@ GEMINI_REQUEST_TIMEOUT_MS = 60_000
 
 logger = logging.getLogger(__name__)
 
-# Gemini accepts only a subset of JSON Schema. Keep the schema sent to the
-# provider deliberately small, then apply the stricter Pydantic validation
-# below after the response returns.
 GEMINI_QUIZ_RESPONSE_SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {

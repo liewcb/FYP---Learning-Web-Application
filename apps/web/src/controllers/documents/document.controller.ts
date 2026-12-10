@@ -26,10 +26,6 @@ export class DocumentController {
     return this.documents.listForCurrentUser();
   }
 
-  /**
-   * Lists the student's documents and, in the background, restarts text
-   * extraction for any upload that was missed or whose worker crashed.
-   */
   async listAndResumeProcessing(): Promise<LearningDocument[]> {
     const now = new Date();
     const documents = await this.documents.listForCurrentUser();
@@ -50,10 +46,6 @@ export class DocumentController {
     return documents.map((document) => document.toManagedSummary(now));
   }
 
-  /**
-   * Cleaned sentences for content analysis and quiz generation. Returns null
-   * until the document has been processed successfully.
-   */
   async content(id: number): Promise<DocumentContent | null> {
     const document = await this.documents.findById(id);
 
@@ -169,9 +161,6 @@ export class DocumentController {
     try {
       await this.ai.processDocument(id);
     } catch (error) {
-      // The AI service records extraction failures on the document itself.
-      // If it was unreachable, the document stays "uploaded" and is restarted
-      // automatically the next time the student opens their documents.
       const reason = error instanceof Error ? error.message : String(error);
       console.warn(`Background processing of document ${id} did not finish: ${reason}`);
     }
@@ -246,7 +235,6 @@ export class DocumentController {
     return this.storage.createDownloadUrl(document.storagePath, document.fileName);
   }
 
-  /** A short-lived link that shows the file in the browser instead of downloading it. */
   async viewUrl(id: number): Promise<string | null> {
     // Row-level security returns only the student's own documents.
     const document = await this.documents.findById(id);

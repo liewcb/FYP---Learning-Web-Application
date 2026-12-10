@@ -1,7 +1,3 @@
-/**
- * Scrolls `container` so `element` sits in its middle, without scrolling the
- * page or any other box around it (scrollIntoView would).
- */
 export function revealWithin(container: HTMLElement, element: Element) {
   const frame = container.getBoundingClientRect();
   const box = element.getBoundingClientRect();

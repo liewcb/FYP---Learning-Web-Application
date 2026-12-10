@@ -77,7 +77,6 @@ interface AnalysisRow {
 const noteColumns =
   "id, subject_id, document_id, sentence_index, quote, title, body, created_at, updated_at";
 const maxKeyTerms = 12;
-/** A pending analysis older than this is treated as abandoned. */
 const staleAnalysisMs = 10 * 60 * 1000;
 
 function toSubject(row: SubjectRow): StudySubject {
@@ -117,7 +116,6 @@ function records(value: unknown): Record<string, unknown>[] {
     : [];
 }
 
-/** Key points in reading order and up to 12 distinct key terms. */
 function toAnalysis(row: AnalysisRow): RevisionAnalysis {
   const keyPoints = records(row.important_sentences)
     .flatMap((item) =>

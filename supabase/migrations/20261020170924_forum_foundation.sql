@@ -144,9 +144,6 @@ alter table public.forum_thread_upvotes enable row level security;
 alter table public.forum_attachments enable row level security;
 alter table public.forum_reports enable row level security;
 
--- A community thread is visible to every signed-in student. A connections-only
--- thread remains owner-only until the peer-connection module adds its real
--- relationship predicate to this single policy.
 create policy forum_threads_visible_select
 on public.forum_threads
 for select

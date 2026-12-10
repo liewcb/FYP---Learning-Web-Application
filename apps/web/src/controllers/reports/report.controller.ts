@@ -18,7 +18,6 @@ const uuidPattern =
 
 const myReportsLimit = 100;
 
-/** Raw values from a report form. */
 export interface ReportFormInput {
   readonly targetType: unknown;
   readonly targetId: unknown;
@@ -43,7 +42,6 @@ function parseTarget(input: ReportFormInput): ReportTarget | null {
   return Number.isSafeInteger(id) && id > 0 ? { type: input.targetType, id } : null;
 }
 
-/** Students report profiles, messages, posts and materials. */
 export class ReportController {
   constructor(private readonly reports: ReportRepository) {}
 
@@ -85,7 +83,6 @@ export class ReportController {
     return this.reports.listMine(myReportsLimit);
   }
 
-  /** Upheld reports about the student, each with its appeal if one was sent. */
   async listAboutMe(): Promise<ReportedDecision[]> {
     return this.reports.listDecisionsAboutMe();
   }

@@ -24,7 +24,6 @@ const dateFormatter = new Intl.DateTimeFormat("en-MY", {
   year: "numeric",
 });
 
-/** Loads one saved item when a dialog opens. `load` must be stable (an action). */
 function useSavedItem<T>(id: number, load: (id: number) => Promise<RevisionActionState<T>>): Loaded<T> {
   const [state, setState] = useState<Loaded<T>>({ status: "loading" });
 
@@ -82,7 +81,6 @@ function DialogHeader({
   );
 }
 
-/** Reads a document's saved content analysis without leaving the dashboard. */
 export function SavedAnalysisDialog({
   documentId,
   documentTitle,
@@ -93,7 +91,6 @@ export function SavedAnalysisDialog({
   readonly documentId: number;
   readonly documentTitle: string;
   readonly load: (documentId: number) => Promise<RevisionActionState<SavedContentAnalysis>>;
-  /** Closes the dialog and shows that sentence in the reader. */
   readonly onSentence: (sentenceIndex: number) => void;
   readonly onClose: () => void;
 }) {
@@ -127,7 +124,6 @@ export function SavedAnalysisDialog({
   );
 }
 
-/** Takes a saved quiz without leaving the dashboard; the attempt is recorded as usual. */
 export function SavedQuizDialog({
   quizId,
   load,
@@ -141,7 +137,6 @@ export function SavedQuizDialog({
     answers: Record<string, string>,
     startedAt: string | null,
   ) => Promise<QuizAttemptOutcome>;
-  /** `attempted` is true once an attempt was graded, so the scores can refresh. */
   readonly onClose: (attempted: boolean) => void;
 }) {
   const quiz = useSavedItem(quizId, load);

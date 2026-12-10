@@ -120,7 +120,6 @@ export class LibraryController {
   async submit(input: {
     readonly viewerId: string;
     readonly values: LibrarySubmitFormValues;
-    /** The new file, when the student chose "Upload a new file". */
     readonly file: File | null;
   }): Promise<LibrarySubmitResult> {
     const { values } = input;
@@ -189,7 +188,6 @@ export class LibraryController {
     }
   }
 
-  /** "Upload a new file": stored only in the library, not in My Documents. */
   private async submitUpload(
     viewerId: string,
     values: LibrarySubmitFormValues,
@@ -246,11 +244,6 @@ export class LibraryController {
     }
   }
 
-  /**
-   * The author removes their own material: pending submissions are withdrawn,
-   * published ones leave the library and rejected ones are cleared away. The
-   * database function checks ownership; the private file copy is then deleted.
-   */
   async remove(input: {
     readonly materialId: number;
     readonly rawReason: string;
@@ -292,11 +285,6 @@ export class LibraryController {
     return { ok: true };
   }
 
-  /**
-   * Signed link for a material the viewer is allowed to read (published,
-   * their own, or any material for an administrator). Row-level security
-   * answers that question, so an unseen material simply returns null.
-   */
   async downloadUrl(id: number, viewerId: string): Promise<string | null> {
     const file = await this.library.findStorage(id);
 
@@ -316,11 +304,6 @@ export class LibraryController {
     return url;
   }
 
-  /**
-   * Signed link that shows the file in the in-page preview. Access is the
-   * same as downloadUrl (row-level security), but a preview is not counted
-   * as a download.
-   */
   async viewUrl(id: number): Promise<string | null> {
     const file = await this.library.findStorage(id);
 

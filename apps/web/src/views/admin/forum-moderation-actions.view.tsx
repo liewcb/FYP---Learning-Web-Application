@@ -19,7 +19,6 @@ interface ForumModerationActionsProps {
   readonly id: number;
   readonly status: ModeratedStatus;
   readonly moderateAction: ModerationFormAction;
-  /** Present when the actions are shown for a pending report. */
   readonly reportId?: number;
   readonly dismissAction?: ModerationFormAction;
 }

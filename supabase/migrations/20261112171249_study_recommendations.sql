@@ -1,12 +1,3 @@
--- Study recommendations
---
--- A quiz question records the positions of the sentences it was generated
--- from, but those positions refer to the (possibly trimmed) sentence list
--- sent to Gemini, not to the document. The question now also keeps the text
--- of those sentences, so a missed question can be matched to the topics
--- found by content analysis and a study recommendation can be generated
--- (Take Quiz use case, steps 8-10).
-
 alter table public.quiz_questions
   add column source_sentences text[] not null default '{}';
 
@@ -14,9 +5,6 @@ alter table public.quiz_questions
   add constraint quiz_questions_source_sentences_count_check
   check (cardinality(source_sentences) <= 10);
 
--- As in 20261012152329_complete_generated_quiz_rpc.sql, now also storing
--- source_sentences. Older AI service versions that do not send the field
--- keep working: it defaults to an empty array.
 create or replace function public.complete_generated_quiz(
   p_quiz_id bigint,
   p_generation_model text,

@@ -58,11 +58,6 @@ function toReceiptEvent(row: Row): ChatReceiptEvent | null {
   };
 }
 
-/**
- * Database changes arrive through Postgres Changes, filtered by the chat
- * tables' row-level security. Typing uses private broadcast channels that
- * only the chat's current members may join (see the group_chats migration).
- */
 export class SupabaseChatRealtime implements ChatRealtime {
   constructor(private readonly supabase: SupabaseClient) {}
 

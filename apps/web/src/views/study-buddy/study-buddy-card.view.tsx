@@ -29,7 +29,6 @@ const memberSinceFormatter = new Intl.DateTimeFormat("en-MY", {
 interface StudyBuddyCardProps {
   readonly buddy: StudyBuddy;
   readonly action: StudyBuddyAction;
-  /** Show the match score and reasons (recommendations and search). */
   readonly showMatch?: boolean;
 }
 

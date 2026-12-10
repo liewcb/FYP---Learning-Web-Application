@@ -19,9 +19,7 @@ export interface AuthService {
   getCurrentUser(): Promise<AuthUser | null>;
   confirmEmail(confirmation: EmailConfirmation): Promise<boolean>;
 
-  /** Emails a reset link to the address, if it has an account. */
   requestPasswordReset(email: string, redirectTo: string): Promise<RequestResetOutcome>;
-  /** The current session, if it was created by opening a reset link. */
   getRecoverySession(): Promise<RecoverySession | null>;
   updatePassword(password: string): Promise<UpdatePasswordOutcome>;
 }

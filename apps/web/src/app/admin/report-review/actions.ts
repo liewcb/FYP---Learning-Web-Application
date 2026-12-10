@@ -19,7 +19,6 @@ function field(formData: FormData, name: string): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Records a moderator's decision on a report and notifies the reporters. */
 export async function decideReportAction(
   _previous: ReportDecisionState,
   formData: FormData,
@@ -55,7 +54,6 @@ export async function decideReportAction(
   return state;
 }
 
-/** Accepts or rejects a student's appeal against a decision. */
 export async function decideReportAppealAction(
   _previous: ReportDecisionState,
   formData: FormData,

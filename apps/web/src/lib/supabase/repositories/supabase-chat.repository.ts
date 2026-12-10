@@ -33,7 +33,6 @@ const reportOutcomes = new Set<ChatReportOutcome>([
   "unauthenticated",
 ]);
 
-/** Database function and arguments behind each chat setting. */
 const settingCalls: Record<
   ChatSettingAction,
   { readonly fn: string; readonly args: Record<string, boolean> }
@@ -48,7 +47,6 @@ const settingCalls: Record<
   unblock: { fn: "set_chat_blocked", args: { p_blocked: false } },
 };
 
-/** Escapes LIKE wildcards so the search matches the typed text literally. */
 function likePattern(query: string): string {
   return `%${query.replace(/[\\%_]/g, (character) => `\\${character}`)}%`;
 }
@@ -124,7 +122,6 @@ function outcome<T extends string>(value: unknown, allowed: Set<T>, name: string
   throw new Error(`Unexpected ${name} result: ${String(value)}`);
 }
 
-/** Table-returning functions come back as an array with one row. */
 function firstRow<T>(data: unknown): T | null {
   return Array.isArray(data) ? ((data[0] as T | undefined) ?? null) : null;
 }
@@ -515,7 +512,6 @@ export class SupabaseChatRepository implements ChatRepository {
       : null;
   }
 
-  /** Loads the messages that `rows` reply to, then maps everything. */
   private async withReplies(rows: readonly ChatMessageRow[]): Promise<ChatMessageRecord[]> {
     const loaded = new Map(rows.map((row) => [row.id, row]));
     const missing = [

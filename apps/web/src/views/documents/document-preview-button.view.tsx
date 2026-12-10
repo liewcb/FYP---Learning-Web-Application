@@ -14,11 +14,9 @@ interface DocumentPreviewButtonProps {
   readonly title: string;
   readonly mimeType: string;
   readonly className?: string;
-  /** What the button shows; the title by default. */
   readonly children?: ReactNode;
 }
 
-/** A document's title that opens the original file in a window over the page. */
 export function DocumentPreviewButton({
   documentId,
   title,

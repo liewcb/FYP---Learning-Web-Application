@@ -1,12 +1,3 @@
--- Admin operations: user management, forum moderation, audit log and
--- system monitoring.
---
--- Every function below is SECURITY DEFINER because it reads columns or rows
--- that students must never see (other users' account status, quotas, e-mail
--- addresses, hidden forum posts, storage usage). Each one first checks that
--- the caller's profile has role = 'admin', so the Data API cannot be used to
--- bypass the admin pages. Every change writes an admin_audit_events row.
-
 -- Shared guard -----------------------------------------------------------------
 
 create or replace function private.is_admin(p_user uuid)
@@ -191,9 +182,6 @@ begin
 end;
 $$;
 
--- Ends a suspended user's open sessions. Best effort: on projects where the
--- database role cannot write auth.sessions, the Auth ban applied by the web
--- server still blocks new sign-ins and token refreshes.
 create or replace function public.admin_end_user_sessions(p_user uuid)
 returns integer
 language plpgsql
@@ -424,10 +412,6 @@ begin
 end;
 $$;
 
--- p_kind: thread | comment. p_action: hide | restore | delete.
--- Content is never physically removed here: 'deleted' and 'hidden' keep the
--- evidence for appeals while the student feed shows only 'published' posts.
--- Returns: updated | unchanged | not_found | invalid | reason_required
 create or replace function public.admin_moderate_forum_content(
   p_kind text,
   p_id bigint,
@@ -607,9 +591,6 @@ $$;
 
 -- System monitoring ------------------------------------------------------------
 
--- One round trip for the monitoring page and the admin dashboard. Sections
--- that read Supabase-managed schemas (auth, storage) degrade to null instead
--- of failing the whole overview.
 create or replace function public.admin_system_overview()
 returns jsonb
 language plpgsql

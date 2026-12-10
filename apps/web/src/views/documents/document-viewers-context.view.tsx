@@ -6,7 +6,6 @@ import type { DocumentViewers } from "@/interfaces/services/document-viewer.inte
 
 const DocumentViewersContext = createContext<DocumentViewers | null>(null);
 
-/** Lets a route supply the PDF and Word viewers once for every page below it. */
 export function DocumentViewersProvider({
   viewers,
   children,

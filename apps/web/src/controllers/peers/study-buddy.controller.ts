@@ -34,11 +34,6 @@ export class StudyBuddyController {
     private readonly library: LibraryRepository,
   ) {}
 
-  /**
-   * What a student has shared in the Library, for their profile. Students who
-   * keep out of recommendations are shown in the Library as "A student", so
-   * their materials are not tied to their profile here either.
-   */
   async sharedMaterials(studentId: string): Promise<BuddySharedMaterials> {
     if (!uuidPattern.test(studentId)) {
       return { status: "failed" };
@@ -94,7 +89,6 @@ export class StudyBuddyController {
     };
   }
 
-  /** Shows or hides the student in study-buddy recommendations and search. */
   async setVisibility(viewerId: string, visible: unknown): Promise<BuddyVisibilityState> {
     if (typeof visible !== "boolean") {
       return { error: buddyVisibilityMessages.failed };

@@ -12,14 +12,11 @@ import {
 import { NotePlusIcon, TrashIcon } from "@/views/revision/revision-icons.view";
 
 export interface ToolbarPlace {
-  /** Pixels inside the reader column. */
   readonly top: number;
   readonly left: number;
-  /** Shown under the text, when there is no room above it. */
   readonly below: boolean;
 }
 
-/** What the toolbar acts on: text just selected, or a highlight that was clicked. */
 export type HighlightToolbarTarget =
   | (ToolbarPlace & { readonly kind: "selection"; readonly range: TextRange })
   | (ToolbarPlace & { readonly kind: "highlight"; readonly highlight: StudyHighlight });
@@ -32,7 +29,6 @@ interface HighlightToolbarProps {
   readonly onClose: () => void;
 }
 
-/** Colours for the selected text or the clicked highlight, with Note and Remove. */
 export function HighlightToolbar({ target, onColour, onNote, onRemove, onClose }: HighlightToolbarProps) {
   const current = target.kind === "highlight" ? target.highlight.colour : null;
   const toolbarRef = useRef<HTMLDivElement>(null);

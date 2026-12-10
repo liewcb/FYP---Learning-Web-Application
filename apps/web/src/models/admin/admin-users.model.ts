@@ -23,7 +23,6 @@ export const adminUserSortLabels: Record<AdminUserSort, string> = {
   storage: "Most storage used",
 };
 
-/** Storage quota presets an administrator can grant (bytes). */
 export const storageQuotaOptions = [
   { label: "500 MB (default)", bytes: 524_288_000 },
   { label: "1 GB", bytes: 1_073_741_824 },
@@ -73,7 +72,6 @@ export interface AdminUserActionState {
   readonly notice?: string;
 }
 
-/** Database outcome codes returned by the admin_* functions. */
 export type AdminChangeOutcome =
   | "updated"
   | "unchanged"

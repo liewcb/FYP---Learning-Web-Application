@@ -17,9 +17,7 @@ interface SharedDocumentStageProps {
   readonly viewerId: string;
   readonly share: CallShare | null;
   readonly viewers: DocumentViewers;
-  /** Another browser says the presentation changed; reload it from the server. */
   readonly onRefresh: () => void;
-  /** Resolves to an error message, or null once stopped. */
   readonly onStop: () => Promise<string | null>;
 }
 
@@ -33,7 +31,6 @@ type FileState =
   | { readonly status: "ready"; readonly data: ArrayBuffer }
   | { readonly status: "error" };
 
-/** Shows the presented document beside the video and keeps everyone on the same page. */
 export function SharedDocumentStage({
   channel,
   viewerId,
@@ -130,7 +127,6 @@ function PresentedDocument({
 }) {
   const [file, setFile] = useState<FileState>({ status: "loading" });
   const [pageCount, setPageCount] = useState<number | null>(null);
-  /** The presenter's position; for the presenter, their own. */
   const [position, setPosition] = useState<Position>({ page: 1, scroll: 0 });
   const [following, setFollowing] = useState(true);
   const [ownPage, setOwnPage] = useState(1);

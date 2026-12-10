@@ -16,7 +16,6 @@ interface ForgotPasswordViewProps {
     state: PasswordResetFormState,
     formData: FormData,
   ) => Promise<PasswordResetFormState>;
-  /** Shown when the user arrives from an expired or invalid reset link. */
   readonly initialError?: string;
 }
 

@@ -1,10 +1,3 @@
--- System reports ("Generate System Report" use case, System Monitoring)
---
--- Live figures (service status, storage, current sessions) come from
--- admin_system_overview(). This function adds what happened during a chosen
--- period: user activity, learning activity, sign-ins and administrative
--- work. Generating a report is itself recorded in the audit log.
-
 create or replace function public.admin_report_activity(
   p_days integer default 30,
   p_record boolean default false

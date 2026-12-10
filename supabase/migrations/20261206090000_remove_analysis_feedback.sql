@@ -1,9 +1,3 @@
--- Content Analysis: remove the "Was this study guide helpful?" rating.
---
--- The rating added in 20261205090000_analysis_quality.sql gave no figure the
--- project could act on, so it is removed. The admin quality summary keeps
--- every automatic evaluation figure and no longer reports ratings.
-
 drop table if exists public.analysis_feedback;
 
 create or replace function public.admin_analysis_quality(p_days integer default 30)

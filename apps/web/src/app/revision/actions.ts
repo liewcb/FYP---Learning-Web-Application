@@ -268,7 +268,6 @@ export async function analyseRevisionDocumentAction(
   return (await createRevisionController()).analyse(id);
 }
 
-/** The full saved analysis of a document, opened from the dashboard. */
 export async function loadSavedAnalysisAction(
   documentId: number,
 ): Promise<RevisionActionState<SavedContentAnalysis>> {
@@ -285,7 +284,6 @@ export async function loadSavedAnalysisAction(
   return (await createRevisionController()).savedAnalysis(id);
 }
 
-/** A saved quiz to take on the dashboard; answers stay on the server. */
 export async function loadSavedQuizAction(quizId: number): Promise<RevisionActionState<SavedQuiz>> {
   const id = parseRevisionId(quizId);
 

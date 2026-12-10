@@ -3,38 +3,27 @@ import { authRoutes, safeRedirectPath } from "@/models/auth/auth-routes";
 import { minutesUntil, type AttemptPolicy } from "@/models/auth/login-attempts.model";
 import type { UserRole, Viewer } from "@/models/profile/profile.model";
 
-/**
- * How strongly the session was signed in: "aal1" after the password only,
- * "aal2" after the 6-digit code as well.
- */
 export type AssuranceLevel = "aal1" | "aal2";
 
 export function toAssuranceLevel(value: unknown): AssuranceLevel | null {
   return value === "aal1" || value === "aal2" ? value : null;
 }
 
-/** Administrators must use an authenticator app; students do not. */
 export function requiresTwoStep(role: UserRole): boolean {
   return role === "admin";
 }
 
-/** The name the authenticator app shows above the codes. */
 export const twoStepIssuer = "Athenix";
 
-/** An authenticator app linked to the account. */
 export interface TotpFactor {
   readonly id: string;
-  /** False until the first code from the app has been entered. */
   readonly verified: boolean;
   readonly createdAt: string;
 }
 
-/** What the setup screen shows while linking a new authenticator app. */
 export interface TotpEnrollment {
   readonly factorId: string;
-  /** An image (SVG data URL) of the QR code to scan. */
   readonly qrCode: string;
-  /** The same key as text, for typing in when the QR code cannot be scanned. */
   readonly secret: string;
 }
 
@@ -56,7 +45,6 @@ export type TotpVerifyOutcome =
 
 export const totpCodeLength = 6;
 
-/** Keeps the digits, so "123 456" and "123-456" work. */
 export function normaliseTotpCode(value: string): string {
   return value.replace(/\D/g, "");
 }
@@ -73,7 +61,6 @@ export function validateTotpCode(code: string): string | undefined {
   return undefined;
 }
 
-/** Five wrong codes in a row lock the code step for 15 minutes. */
 export const twoStepAttemptPolicy: AttemptPolicy = {
   maxAttempts: 5,
   lockMinutes: 15,
@@ -121,7 +108,6 @@ export function totpFailureMessage(reason: TotpFailureReason): string {
   }
 }
 
-/** Where to go once the code step is done. */
 export function twoStepDestination(role: UserRole, next: unknown): string {
   const fallback = role === "admin" ? adminBasePath : authRoutes.home;
   const destination = safeRedirectPath(next, fallback);
@@ -135,7 +121,6 @@ export function twoStepHref(next?: string): string {
     : authRoutes.twoStep;
 }
 
-/** What /two-step shows. */
 export type TwoStepPage =
   | { readonly mode: "verify"; readonly viewer: Viewer; readonly next: string }
   | { readonly mode: "setup"; readonly viewer: Viewer; readonly next: string }
@@ -146,7 +131,6 @@ export interface TwoStepCodeState {
   readonly locked?: boolean;
 }
 
-/** "required": first setup at login. "replace": moving to a new phone. */
 export type TwoStepSetupMode = "required" | "replace";
 
 export interface TwoStepSetupState {
@@ -157,6 +141,5 @@ export interface TwoStepSetupState {
 
 export interface TwoStepStatus {
   readonly enabled: boolean;
-  /** When the authenticator app in use was linked. */
   readonly since: string | null;
 }

@@ -8,7 +8,6 @@ import type {
   ModerationOutcome,
 } from "@/models/admin/forum-moderation.model";
 
-/** Admin-only forum moderation. The database refuses non-admin callers. */
 export interface ForumModerationRepository {
   listReports(status: string, limit: number): Promise<ForumReport[]>;
   listThreads(status: string, search: string, limit: number): Promise<ModeratedThread[]>;

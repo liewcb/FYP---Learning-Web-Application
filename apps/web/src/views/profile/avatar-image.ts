@@ -4,11 +4,6 @@ function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promi
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-/**
- * Turns a chosen photo into the stored picture: the middle square, shrunk
- * to avatarRules.pixels, as WebP (JPEG on browsers that cannot write WebP).
- * Phone photos are turned upright first.
- */
 export async function prepareAvatar(file: Blob): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
 

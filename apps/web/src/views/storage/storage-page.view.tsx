@@ -70,7 +70,6 @@ export function StoragePageView({
           </div>
         </header>
 
-        {/* Grant Usage M2 / M3 for a decision made in the last 14 days. */}
         {decision && (decision.status === "approved" || decision.status === "rejected") ? (
           <p
             className={decision.status === "approved" ? "form-notice" : "form-alert"}

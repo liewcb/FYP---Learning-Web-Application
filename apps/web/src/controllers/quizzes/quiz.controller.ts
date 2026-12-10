@@ -15,7 +15,6 @@ import {
   type QuizGenerationFormValues,
 } from "@/models/quiz/quiz.model";
 
-/** "Quiz me on this section": short and mixed so it fits a quick check. */
 const sectionQuizSettings = {
   question_count: 5,
   difficulty: "mixed",
@@ -136,11 +135,6 @@ export class QuizController {
     }
   }
 
-  /**
-   * Generates and saves a 5-question quiz from one study-guide section of the
-   * document's latest analysis. The quiz is linked to that analysis, so its
-   * results count towards the section's progress.
-   */
   async generateForSection(documentId: number, sectionIndex: number): Promise<SectionQuizResult> {
     try {
       const analysis = await this.results.findLatestReadyAnalysis(documentId);

@@ -39,7 +39,6 @@ interface ChatGroupPanelProps {
   readonly open: boolean;
   readonly summary: ChatSummary;
   readonly members: readonly ChatGroupMember[];
-  /** The viewer's study buddies, who the admin may invite. */
   readonly contacts: readonly ChatContact[];
   readonly details: ChatProfileDetails | null;
   readonly loading: boolean;
@@ -47,13 +46,11 @@ interface ChatGroupPanelProps {
   readonly now: number;
   readonly saveStateFor: (messageId: number) => AttachmentSaveState;
   readonly onSaveToDocuments: (message: Pick<ChatMessage, "id">) => void;
-  /** Resolves to an error message, or null when it worked (or awaits confirmation). */
   readonly onCommand: (command: ChatGroupCommand) => Promise<string | null>;
   readonly onAction: (action: ChatSettingAction) => void;
   readonly onClose: () => void;
 }
 
-/** Someone the admin can invite: a study buddy or a former member. */
 type InvitableStudent = Pick<ChatContact, "id" | "fullName" | "username" | "initials" | "avatarUrl" | "academicLine"> & {
   readonly former: "left" | "removed" | null;
 };
@@ -70,7 +67,6 @@ function invitableLine(student: InvitableStudent): string {
     .join(" · ");
 }
 
-/** The admin's ▾ menu on a member row. */
 function MemberMenu({
   member,
   onCommand,
@@ -151,7 +147,6 @@ function MemberMenu({
   );
 }
 
-/** Group info: members, invitations, shared files and group actions. */
 export function ChatGroupPanel({
   open,
   summary,

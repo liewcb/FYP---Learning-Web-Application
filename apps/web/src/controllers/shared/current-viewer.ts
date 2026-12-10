@@ -10,11 +10,6 @@ export interface CurrentAccount {
   readonly viewer: Viewer;
 }
 
-/**
- * Resolves the signed-in user together with their profile row. The role is
- * read from the database rather than the session token, so a role change
- * applies on the next request.
- */
 export async function loadCurrentAccount(
   auth: AuthService,
   profiles: ProfileRepository,

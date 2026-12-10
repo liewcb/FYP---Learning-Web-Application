@@ -1,11 +1,8 @@
 export const adminMonitoringPath = "/admin/monitoring";
 
-/** A student is flagged once they use this share of their quota. */
 export const userStorageWarningRatio = 0.8;
-/** The platform is flagged once total storage reaches these shares of capacity. */
 export const platformStorageWarningRatio = 0.75;
 export const platformStorageCriticalRatio = 0.9;
-/** Supabase Free plan file storage. Override with PLATFORM_STORAGE_CAPACITY_BYTES. */
 export const defaultPlatformStorageCapacityBytes = 1_073_741_824;
 
 export interface StorageBucketUsage {
@@ -33,14 +30,12 @@ export interface SystemOverview {
     readonly seenLast15Minutes: number;
     readonly seenLast24Hours: number;
   };
-  /** Null when the database role cannot read Supabase Auth sessions. */
   readonly sessions: {
     readonly active: number;
     readonly refreshedLastHour: number;
     readonly usersWithSessions: number;
   } | null;
   readonly storage: {
-    /** Null when the database role cannot read Supabase Storage metadata. */
     readonly buckets: readonly StorageBucketUsage[] | null;
     readonly documentBytes: number;
     readonly quotaBytes: number;
@@ -66,7 +61,6 @@ export interface SystemOverview {
     readonly forumThreads: number;
     readonly forumComments: number;
     readonly pendingForumReports: number;
-    /** Every open report: profiles, messages, posts and materials. */
     readonly pendingReports: number;
     readonly pendingLibraryMaterials: number;
   };
@@ -97,12 +91,10 @@ export interface StorageHeavyUser {
   readonly quotaBytes: number;
 }
 
-/** Averages of the content-analysis evaluation figures (0-1 rates). */
 export interface AnalysisQualitySummary {
   readonly days: number;
   readonly analyses: number;
   readonly withStudyGuide: number;
-  /** Analyses that recorded quality figures (newer analyses only). */
   readonly measured: number;
   readonly groundingRate: number | null;
   readonly citationValidity: number | null;
@@ -117,7 +109,6 @@ export interface AnalysisQualitySummary {
 }
 
 export interface MonitoringModel {
-  /** Null when the summary could not be loaded (for example before the migration). */
   readonly analysisQuality: AnalysisQualitySummary | null;
   readonly overview: SystemOverview;
   readonly services: readonly ServiceStatus[];
@@ -137,11 +128,6 @@ export function percentOf(part: number, whole: number): number {
   return whole > 0 ? Math.round((part / whole) * 100) : 0;
 }
 
-/**
- * Turns raw numbers into the warnings an administrator should act on. The
- * same list feeds the monitoring page and the admin dashboard banner, which
- * is how administrators are notified about threshold breaches.
- */
 export function buildMonitoringAlerts(
   overview: SystemOverview,
   services: readonly ServiceStatus[],

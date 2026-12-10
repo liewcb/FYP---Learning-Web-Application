@@ -27,11 +27,6 @@ const chipTitles: Record<ForumTopicChip["kind"], string> = {
   popular: "Popular in the forum",
 };
 
-/**
- * YouTube-style topic chips above the feed. "All" clears the filter, each
- * chip filters the current feed to one topic, and "Manage topics" opens a
- * dialog to follow, unfollow or find topics.
- */
 export function ForumTopicBar({
   scope,
   activeTopic,

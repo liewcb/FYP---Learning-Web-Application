@@ -31,7 +31,6 @@ interface SourcesPaneProps {
   readonly onDeleteSubject: (subject: StudySubject) => void;
 }
 
-/** Closes a popup menu on an outside click or Escape. */
 function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
 

@@ -7,7 +7,6 @@ import { avatarExtensions, type AvatarType } from "@/models/profile/avatar.model
 
 const avatarsBucket = "avatars";
 
-/** Signed links last a day; the app's own link is cached for less than that. */
 export const avatarUrlLifetimeSeconds = 24 * 60 * 60;
 
 export class SupabaseAvatarStorage implements AvatarStorage {

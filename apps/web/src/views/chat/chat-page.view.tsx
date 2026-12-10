@@ -7,7 +7,6 @@ import { StudentTopbar } from "@/views/student/student-topbar.view";
 interface ChatPageViewProps {
   readonly viewer: Viewer;
   readonly signOutAction: () => Promise<void>;
-  /** The live chat workspace, assembled by the route. */
   readonly children: ReactNode;
 }
 

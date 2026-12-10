@@ -35,10 +35,6 @@ create unique index profiles_username_key on public.profiles (username);
 create index profiles_interests_idx on public.profiles using gin (interests);
 create index profiles_account_status_idx on public.profiles (account_status);
 
--- Supabase's default privileges grant table-wide access to anon and
--- authenticated, which would let a student update their own role, status or
--- quota. Reset and grant only the columns each role may touch. Admin-only
--- columns are changed server-side with the secret key.
 revoke all on public.profiles from anon, authenticated;
 
 grant select (

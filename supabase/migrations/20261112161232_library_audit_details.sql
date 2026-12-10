@@ -1,10 +1,3 @@
--- Library audit details
---
--- The admin audit log could only say "library material approved". It now
--- also records the material's title and the reviewer's reason, so the log
--- reads as "Approved “Safety notes”" with the reason underneath. The trigger
--- is otherwise unchanged from 20261107034407_library_workflow.sql.
-
 create or replace function private.log_library_material_change()
 returns trigger
 language plpgsql

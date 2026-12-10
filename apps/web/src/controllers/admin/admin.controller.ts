@@ -21,11 +21,6 @@ export class AdminController {
     private readonly profiles: ProfileRepository,
   ) {}
 
-  /**
-   * Must be checked by every admin page and admin action. Layouts are not
-   * re-rendered on client-side navigation, so a layout check alone is not
-   * enough.
-   */
   async access(): Promise<AdminAccess> {
     const current = await loadCurrentAccount(this.auth, this.profiles);
 

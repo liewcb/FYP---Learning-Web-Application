@@ -12,7 +12,6 @@ import { CloseIcon, SearchIcon } from "@/views/chat/chat-icons.view";
 
 interface ChatSearchPanelProps {
   readonly open: boolean;
-  /** "with Aina" or "in Calculus revision". */
   readonly scope: string;
   readonly viewerId: string;
   readonly nameFor: (userId: string) => string;
@@ -22,7 +21,6 @@ interface ChatSearchPanelProps {
   readonly onClose: () => void;
 }
 
-/** Wraps each case-insensitive match of `query` in <mark>. */
 function Highlighted({ text, query }: { readonly text: string; readonly query: string }) {
   const needle = query.toLowerCase();
   const lower = text.toLowerCase();
@@ -53,7 +51,6 @@ function Highlighted({ text, query }: { readonly text: string; readonly query: s
   return <>{parts}</>;
 }
 
-/** "Search messages": slides in from the right, like WhatsApp. */
 export function ChatSearchPanel({
   open,
   scope,

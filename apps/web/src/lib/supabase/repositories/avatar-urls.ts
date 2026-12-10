@@ -2,12 +2,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 import { avatarHref } from "@/models/profile/avatar.model";
 
-/**
- * Picture links for the given students, by id; students without a picture
- * are left out. Lists of people come from database functions that do not
- * return pictures, so they are looked up here in one query. Pictures are
- * extra: if the lookup fails, everyone is shown with initials.
- */
 export async function loadAvatarUrls(
   supabase: SupabaseClient,
   ids: readonly (string | null | undefined)[],

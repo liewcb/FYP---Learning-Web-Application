@@ -24,10 +24,6 @@ import {
   type SubjectFormRequest,
 } from "@/views/revision/revision-dialog.view";
 
-/**
- * Folders are the student's study subjects: the same groups the dashboard's
- * Sources pane uses, so a document moved here is grouped there too.
- */
 export interface DocumentFolderActions {
   readonly createFolder: (name: string, colour: string) => Promise<RevisionActionState<StudySubject>>;
   readonly renameFolder: (folderId: number, name: string) => Promise<RevisionActionState>;
@@ -38,13 +34,11 @@ export interface DocumentFolderActions {
 interface DocumentManagerListProps extends ManagedDocumentActions {
   readonly documents: readonly ManagedDocumentSummary[];
   readonly folders: readonly StudySubject[];
-  /** The folder each document is in, by document id. */
   readonly folderOf: Readonly<Record<number, number | null>>;
   readonly folderActions: DocumentFolderActions;
 }
 
 type StatusFilter = DocumentStatus | "all";
-/** Which documents are listed: all, those in no folder, or one folder's. */
 type FolderView = "all" | "none" | number;
 
 const dragType = "application/x-athenix-document";
@@ -69,7 +63,6 @@ function FolderButton({
   readonly count: number;
   readonly icon: ReactNode;
   readonly active: boolean;
-  /** "All documents" is not somewhere a document can be moved to. */
   readonly dropTarget: boolean;
   readonly dragOver: boolean;
   readonly onSelect: () => void;

@@ -3,7 +3,6 @@ export interface AttemptPolicy {
   readonly lockMinutes: number;
 }
 
-/** Three wrong passwords lock the account for 15 minutes. */
 export const loginAttemptPolicy: AttemptPolicy = {
   maxAttempts: 3,
   lockMinutes: 15,
@@ -14,11 +13,6 @@ export interface FailedAttemptResult {
   readonly lockedUntil: Date | null;
 }
 
-/**
- * Counters are keyed by the account's email when it is known. Unknown
- * usernames are counted too, so they get exactly the same messages as real
- * accounts and the login form cannot reveal which usernames exist.
- */
 export function loginAttemptKey(emailOrIdentifier: string): string {
   return `login:${emailOrIdentifier.trim().toLowerCase()}`;
 }

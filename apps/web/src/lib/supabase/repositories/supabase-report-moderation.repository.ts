@@ -148,7 +148,6 @@ function context(value: unknown): ReportContextMessage[] {
   });
 }
 
-/** The snapshot taken when the report was sent, by what was reported. */
 function evidence(type: ReportTargetType, snapshot: Json): ReportEvidence {
   switch (type) {
     case "user":
@@ -190,7 +189,6 @@ function evidence(type: ReportTargetType, snapshot: Json): ReportEvidence {
   }
 }
 
-/** Table-returning functions come back as an array with one row. */
 function firstRow<T>(data: unknown): T | null {
   return Array.isArray(data) ? ((data[0] as T | undefined) ?? null) : null;
 }

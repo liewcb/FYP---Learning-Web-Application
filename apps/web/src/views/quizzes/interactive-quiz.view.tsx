@@ -26,9 +26,7 @@ interface InteractiveQuizViewProps {
   readonly title: string;
   readonly subtitle: string;
   readonly questions: readonly QuizAttemptQuestion[];
-  /** Grades the answers, either locally or through a stored attempt. */
   readonly grade: (answers: QuizAnswers, startedAt: string) => Promise<QuizAttemptOutcome>;
-  /** True when attempts are stored in the student's history. */
   readonly recordsAttempts: boolean;
   readonly footnote?: string;
 }
@@ -51,7 +49,6 @@ export function InteractiveQuizView({
   const [result, setResult] = useState<QuizAttemptResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-  /** Set after an incomplete submit, to mark the unanswered questions (A1). */
   const [showMissing, setShowMissing] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
   const answeredCount = questions.filter(

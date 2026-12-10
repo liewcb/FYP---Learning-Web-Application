@@ -4,17 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 
 interface ReportReviewDialogProps {
-  /** The queue as it was, without this report: where closing goes. */
   readonly closeHref: string;
   readonly labelledBy: string;
   readonly children: ReactNode;
 }
 
-/**
- * Shows one report over the queue, like a study buddy's "View profile".
- * The report is in the address (?report=ID), so the window survives a
- * refresh and closing it simply returns to the queue.
- */
 export function ReportReviewDialog({ closeHref, labelledBy, children }: ReportReviewDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const router = useRouter();

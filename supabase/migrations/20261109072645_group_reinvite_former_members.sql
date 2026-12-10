@@ -1,13 +1,3 @@
--- Re-inviting former group members
---
--- The admin may now invite anyone who left or was removed from the group,
--- not only their own study buddies, so members added by an earlier admin can
--- come back. The five-member limit, blocking and the one-day wait after a
--- declined invitation still apply. Rejoining starts a fresh membership window.
-
--- Returns: invited | not_found | not_admin | closed | not_buddies |
---          already_member | already_invited | recently_declined | full |
---          unauthenticated
 create or replace function public.invite_to_group(p_conversation bigint, p_invitee uuid)
 returns text
 language plpgsql

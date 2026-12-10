@@ -1,17 +1,3 @@
--- Report appeals
---
--- When an administrator upholds reports about a student's profile or content,
--- that student can see the decision under My reports ("About me") and send
--- one statement asking for it to be cancelled. An administrator accepts or
--- rejects the appeal; accepting marks the reports 'overturned' and restores
--- removed forum posts, comments and library materials (an erased chat message
--- cannot come back; a suspension is lifted in User management).
---
--- The reported student never learns who reported them: they see the decision,
--- the reason categories and their own content, through the functions below,
--- not the reports table. A decision may close several reports about the same
--- thing at once; it is appealed once, through its earliest report.
-
 -- Reports reversed on appeal keep their resolution, with status 'overturned'.
 -- (A null resolution no longer slips through the "in" test.)
 alter table public.reports drop constraint reports_decision_check;
@@ -143,9 +129,6 @@ $$;
 revoke execute on function private.report_decision_ids(bigint) from public, anon, authenticated;
 revoke execute on function private.report_own_excerpt(text, jsonb) from public, anon, authenticated;
 
--- Tell the student when reports about them are upheld, once per decision. The
--- decision may already have sent "your post was removed" or "your material was
--- archived"; that is replaced by this one, which also says they can appeal.
 create or replace function private.notify_report_upheld()
 returns trigger
 language plpgsql

@@ -15,7 +15,6 @@ interface ChatConfirmDialogProps {
   readonly onClose: () => void;
 }
 
-/** Centred confirmation for clear, delete and block, like WhatsApp's prompts. */
 export function ChatConfirmDialog({ request, onClose }: ChatConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 

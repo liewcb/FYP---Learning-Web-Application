@@ -13,10 +13,8 @@ export type ChatAttachmentType = (typeof chatAttachmentTypes)[number];
 
 export const chatRules = {
   maxBodyLength: 4000,
-  /** Files uploaded from the device; shared documents may be up to 25 MB. */
   maxUploadBytes: 10 * 1024 * 1024,
   pageSize: 50,
-  /** Pages refresh presence every 30 s, so two missed beats means offline. */
   onlineWindowMs: 75_000,
   refreshIntervalMs: 30_000,
   typingVisibleMs: 4_000,
@@ -24,13 +22,8 @@ export const chatRules = {
   attachmentAccept: ".pdf,.docx,.png,.jpg,.jpeg,.webp",
 } as const;
 
-/**
- * Dates are shown in Malaysian time on both the server and the browser, so
- * server-rendered labels match the hydrated page.
- */
 export const chatTimeZone = "Asia/Kuala_Lumpur";
 
-/** Fired on window when chats change, so the navigation badge refreshes. */
 export const chatsChangedEvent = "athenix:chats-changed";
 
 const attachmentTypes = new Set<string>(chatAttachmentTypes);
@@ -44,10 +37,8 @@ export interface ChatParticipant {
   readonly fullName: string;
   readonly username: string | null;
   readonly initials: string;
-  /** Link to their profile picture, or null to show initials. */
   readonly avatarUrl: string | null;
   readonly academicLine: string | null;
-  /** Null when hidden (no longer buddies) or never recorded. */
   readonly lastSeenAt: string | null;
 }
 
@@ -56,7 +47,6 @@ export interface ChatReceipt {
   readonly lastReadAt: string | null;
 }
 
-/** Membership changes posted into a group as event messages. */
 export const chatEvents = [
   "group_created",
   "member_joined",
@@ -77,7 +67,6 @@ export function isChatEvent(value: unknown): value is ChatEvent {
 export interface ChatLastMessage {
   readonly id: number;
   readonly senderId: string;
-  /** Shown before group messages ("Aina: …"). */
   readonly senderName: string;
   readonly body: string;
   readonly attachmentName: string | null;
@@ -91,7 +80,6 @@ export interface ChatLastMessage {
 export type ChatKind = "direct" | "group";
 
 export const chatGroupRules = {
-  /** Including the admin. */
   maxMembers: 5,
   maxTitleLength: 60,
 } as const;
@@ -100,63 +88,45 @@ export interface ChatGroup {
   readonly title: string;
   readonly initials: string;
   readonly adminId: string | null;
-  /** Current members, including the viewer while they belong to it. */
   readonly memberCount: number;
   readonly disbanded: boolean;
-  /** Why the viewer is no longer a member, or null while they are. */
   readonly leftReason: "left" | "removed" | null;
 }
 
-/** One row of the chat list. */
 export interface ChatSummary {
   readonly id: number;
   readonly kind: ChatKind;
-  /** The other student of a direct chat; null for groups. */
   readonly other: ChatParticipant | null;
-  /** Null for direct chats. */
   readonly group: ChatGroup | null;
-  /**
-   * Direct: false once the students are no longer study buddies, or either
-   * blocked the other. Group: false once the viewer left or it was disbanded.
-   */
   readonly canSend: boolean;
   readonly isBuddy: boolean;
   readonly blockedByMe: boolean;
   readonly blockedMe: boolean;
-  /** The viewer's own settings for this chat. */
   readonly pinnedAt: string | null;
   readonly muted: boolean;
   readonly clearedAt: string | null;
-  /** Deleted by the viewer and no newer message since. */
   readonly hidden: boolean;
   readonly myLastReadAt: string | null;
-  /** In a group, the receipt of the slowest current member. */
   readonly otherReceipt: ChatReceipt;
   readonly lastMessage: ChatLastMessage | null;
   readonly unreadCount: number;
   readonly createdAt: string;
 }
 
-/** A member, former member or invited student of a group. */
 export interface ChatGroupMember {
   readonly id: string;
   readonly fullName: string;
   readonly username: string | null;
   readonly initials: string;
-  /** Link to their profile picture, or null to show initials. */
   readonly avatarUrl: string | null;
   readonly academicLine: string | null;
-  /** Shared between study buddies only. */
   readonly lastSeenAt: string | null;
   readonly isBuddy: boolean;
   readonly status: "member" | "left" | "removed" | "invited";
-  /** Set for invited students, so the admin can cancel the invitation. */
   readonly inviteId: number | null;
-  /** When they joined, or were invited. */
   readonly since: string;
 }
 
-/** An invitation waiting for the viewer's answer. */
 export interface ChatGroupInvite {
   readonly id: number;
   readonly groupId: number;
@@ -171,7 +141,6 @@ export interface ChatAttachment {
   readonly name: string;
   readonly mimeType: string;
   readonly sizeBytes: number;
-  /** Short-lived link for inline image previews; null for documents. */
   readonly previewUrl: string | null;
 }
 
@@ -183,7 +152,6 @@ export interface ChatReplyPreview {
   readonly deleted: boolean;
 }
 
-/** A message as the browser sees it. Storage paths stay on the server. */
 export interface ChatMessage {
   readonly id: number;
   readonly conversationId: number;
@@ -191,11 +159,8 @@ export interface ChatMessage {
   readonly body: string;
   readonly replyTo: ChatReplyPreview | null;
   readonly attachment: ChatAttachment | null;
-  /** Set on group membership events; the sender is who acted. */
   readonly event: ChatEvent | null;
-  /** The student an event is about, e.g. who was removed. */
   readonly eventUserId: string | null;
-  /** The call a "started a video call" message is about. */
   readonly call: ChatCall | null;
   readonly createdAt: string;
   readonly deletedAt: string | null;
@@ -203,11 +168,9 @@ export interface ChatMessage {
 
 export interface ChatCall {
   readonly id: number;
-  /** Null while the call is going on. */
   readonly endedAt: string | null;
 }
 
-/** "12 min", "1 h 5 min", "under a minute": how long an ended call lasted. */
 export function callDurationLabel(startedAt: string, endedAt: string): string {
   const minutes = Math.round((Date.parse(endedAt) - Date.parse(startedAt)) / 60_000);
 
@@ -225,34 +188,27 @@ export function callDurationLabel(startedAt: string, endedAt: string): string {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
-/** A stored message, including the private attachment path. */
 export interface ChatMessageRecord extends Omit<ChatMessage, "attachment"> {
   readonly attachment: (Omit<ChatAttachment, "previewUrl"> & { readonly path: string }) | null;
 }
 
 export interface ActiveChat {
   readonly summary: ChatSummary;
-  /** Oldest first. */
   readonly messages: readonly ChatMessage[];
   readonly hasMore: boolean;
-  /** The first message that was unread when the chat was opened. */
   readonly firstUnreadId: number | null;
-  /** Group members, former members and invitations; empty for direct chats. */
   readonly members: readonly ChatGroupMember[];
 }
 
-/** A study buddy who can be messaged from the New chat dialog. */
 export interface ChatContact {
   readonly id: string;
   readonly fullName: string;
   readonly username: string | null;
   readonly initials: string;
-  /** Link to their profile picture, or null to show initials. */
   readonly avatarUrl: string | null;
   readonly academicLine: string | null;
 }
 
-/** One of the student's own documents that can be shared into a chat. */
 export interface ShareableDocument {
   readonly id: number;
   readonly title: string;
@@ -301,7 +257,6 @@ export interface ChatSaveState {
   readonly error?: string;
 }
 
-/** Per-chat actions from the chat list menu and the contact-info panel. */
 export const chatSettingActions = [
   "pin",
   "unpin",
@@ -343,7 +298,6 @@ export const chatReportDetailsMaxLength = 1000;
 
 export type ChatReportOutcome = "reported" | "duplicate" | "invalid" | "not_found" | "unauthenticated";
 
-/** Group management requests from the group info panel. */
 export type ChatGroupCommand =
   | { readonly type: "invite"; readonly studentId: string }
   | { readonly type: "cancel_invite"; readonly inviteId: number }
@@ -359,7 +313,6 @@ export function isStudentId(value: unknown): value is string {
   return typeof value === "string" && uuidPattern.test(value);
 }
 
-/** Validates a command received by a Server Action. */
 export function parseGroupCommand(value: unknown): ChatGroupCommand | null {
   if (typeof value !== "object" || value === null) {
     return null;
@@ -399,7 +352,6 @@ export interface ChatInviteResponseState {
   readonly error?: string;
 }
 
-/** Checks a group name before it is sent; null when it is fine. */
 export function validateGroupTitle(title: string): string | null {
   const trimmed = title.trim();
 
@@ -412,7 +364,6 @@ export function validateGroupTitle(title: string): string | null {
     : null;
 }
 
-/** Error text for a group database outcome, or null on success. */
 export function groupOutcomeError(outcome: string): string | null {
   switch (outcome) {
     case "created":
@@ -456,12 +407,10 @@ export interface ChatReportState {
   readonly error?: string;
 }
 
-/** Extra details for the contact-info panel. */
 export interface ChatProfileDetails {
   readonly bio: string | null;
   readonly interests: readonly string[];
   readonly memberSince: string | null;
-  /** Files shared in the chat, newest first. */
   readonly files: readonly ChatSharedFile[];
 }
 
@@ -498,7 +447,6 @@ export interface SendChatMessageInput {
   } | null;
 }
 
-/** Outcomes returned by the chat database functions. */
 export type ChatSendOutcome =
   | "sent"
   | "not_found"
@@ -565,7 +513,6 @@ export function sendOutcomeError(outcome: ChatSendOutcome): string | null {
   }
 }
 
-/** Realtime change to a chat_messages row. */
 export interface ChatMessageEvent {
   readonly id: number;
   readonly conversationId: number;
@@ -579,7 +526,6 @@ export interface ChatMessageEvent {
   readonly deletedAt: string | null;
 }
 
-/** Realtime change to a chat_members row. */
 export interface ChatReceiptEvent {
   readonly conversationId: number;
   readonly userId: string;
@@ -610,7 +556,6 @@ function activityTime(chat: ChatSummary): number {
   return Date.parse(chat.lastMessage?.createdAt ?? chat.createdAt);
 }
 
-/** Pinned chats first (most recently pinned on top), then latest activity. */
 export function compareChats(a: ChatSummary, b: ChatSummary): number {
   if (a.pinnedAt || b.pinnedAt) {
     if (!a.pinnedAt) {
@@ -627,15 +572,10 @@ export function compareChats(a: ChatSummary, b: ChatSummary): number {
   return activityTime(b) - activityTime(a);
 }
 
-/**
- * Whether a chat appears in the list: it has a message (like WhatsApp), or
- * was cleared and is kept empty. Deleted chats return with the next message.
- */
 export function isListedChat(chat: ChatSummary): boolean {
   return !chat.hidden && (chat.lastMessage !== null || chat.clearedAt !== null);
 }
 
-/** The name shown for a chat: the other student, or the group. */
 export function chatName(chat: ChatSummary): string {
   return chat.group?.title ?? chat.other?.fullName ?? "Chat";
 }
@@ -652,7 +592,6 @@ export function isGroupAdmin(chat: ChatSummary, viewerId: string): boolean {
   return chat.group !== null && chat.group.adminId === viewerId && chat.canSend;
 }
 
-/** A current member of a group that still exists. */
 export function isActiveGroupMember(chat: ChatSummary): boolean {
   return chat.group !== null && chat.group.leftReason === null && !chat.group.disbanded;
 }
@@ -665,7 +604,6 @@ export type ReadOnlyReason =
   | "removed"
   | "disbanded";
 
-/** Why the composer is replaced by a notice, or null when sending is allowed. */
 export function readOnlyReason(chat: ChatSummary): ReadOnlyReason | null {
   if (chat.canSend) {
     return null;
@@ -682,7 +620,6 @@ export function readOnlyReason(chat: ChatSummary): ReadOnlyReason | null {
   return chat.blockedMe ? "blocked_me" : "not_buddies";
 }
 
-/** Current members first (admin on top), then invitations, then former members. */
 export function sortGroupMembers(
   members: readonly ChatGroupMember[],
   adminId: string | null,
@@ -695,14 +632,12 @@ export function sortGroupMembers(
   );
 }
 
-/** Looks up display names for the senders of a group's messages. */
 export function memberNames(members: readonly ChatGroupMember[]): ReadonlyMap<string, string> {
   return new Map(
     members.filter((member) => member.status !== "invited").map((member) => [member.id, member.fullName]),
   );
 }
 
-/** "You, Aina, Wei" under the group name. */
 export function groupMembersLine(
   members: readonly ChatGroupMember[],
   viewerId: string,
@@ -713,7 +648,6 @@ export function groupMembersLine(
   return (current.some((member) => member.id === viewerId) ? ["You", ...others] : others).join(", ");
 }
 
-/** "Aina removed Wei" for an event message. */
 export function chatEventText(
   event: ChatEvent,
   options: {
@@ -749,7 +683,6 @@ export function chatEventText(
 
 export type TickStatus = "sent" | "delivered" | "read";
 
-/** Ticks for one of the viewer's own messages. */
 export function tickStatus(createdAt: string, receipt: ChatReceipt): TickStatus {
   const sentAt = Date.parse(createdAt);
 
@@ -799,19 +732,16 @@ function dayKey(time: number): string {
   return dayKeyFormatter.format(new Date(time));
 }
 
-/** Calendar days between two instants in Malaysian time (0 = same day). */
 function daysAgo(time: number, now: number): number {
   const [a, b] = [dayKey(time), dayKey(now)].map((key) => Date.parse(`${key}T00:00:00Z`));
 
   return Math.round((b - a) / dayMs);
 }
 
-/** "8:14 pm" */
 export function formatChatTime(iso: string): string {
   return timeFormatter.format(new Date(iso));
 }
 
-/** Time in the chat list: today's time, Yesterday, a weekday or a date. */
 export function formatListTime(iso: string, now: number): string {
   const time = Date.parse(iso);
   const days = daysAgo(time, now);
@@ -827,7 +757,6 @@ export function formatListTime(iso: string, now: number): string {
   return days < 7 ? weekdayFormatter.format(new Date(time)) : shortDateFormatter.format(new Date(time));
 }
 
-/** Date separator between messages. */
 export function formatDayLabel(iso: string, now: number): string {
   const time = Date.parse(iso);
   const days = daysAgo(time, now);
@@ -877,7 +806,6 @@ export function presence(lastSeenAt: string | null, now: number): Presence {
   return { online: false, label: `last seen ${shortDateFormatter.format(new Date(seen))}` };
 }
 
-/** Text shown under a name in the chat list. */
 export function lastMessagePreview(
   message: ChatLastMessage | null,
   viewerId: string,
@@ -928,12 +856,10 @@ export function attachmentKind(mimeType: string): ChatAttachmentKind {
   return mimeType === "application/pdf" ? "pdf" : "docx";
 }
 
-/** My Documents accepts PDF and DOCX only, so images can just be downloaded. */
 export function canSaveToDocuments(mimeType: string): boolean {
   return attachmentKind(mimeType) !== "image";
 }
 
-/** Document title for a saved attachment: its file name without the extension. */
 export function documentTitleFromFileName(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, "").trim().slice(0, 200) || "Shared document";
 }
@@ -957,7 +883,6 @@ export function chatWithHref(studentId: string): string {
   return `/chats?with=${studentId}`;
 }
 
-/** Checks a file chosen from the device before it is uploaded. */
 export function validateChatUpload(file: { type: string; size: number }): string | null {
   if (!isChatAttachmentType(file.type)) {
     return "Attach a PDF, DOCX, PNG, JPG or WebP file.";

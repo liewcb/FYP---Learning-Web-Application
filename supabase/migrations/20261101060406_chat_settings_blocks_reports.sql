@@ -1,14 +1,3 @@
--- Chat settings, blocking and reporting
---
--- Each student can pin, mute, clear or delete a chat for themselves; these
--- settings live on their own chat_members row and never affect the other
--- student. "Clear" hides earlier messages; "delete" also removes the chat
--- from the list until a new message arrives.
---
--- Blocking stops both students from sending in that chat and hides presence.
--- Reports are stored for the admin moderation milestone and are readable by
--- the reporter only (administrators use the service role).
-
 alter table public.chat_members
   add column pinned_at timestamptz,
   add column muted boolean not null default false,
@@ -104,9 +93,6 @@ $$;
 revoke execute on function private.chat_other_member(bigint, uuid) from public, anon, authenticated;
 revoke execute on function private.is_chat_blocked(uuid, uuid) from public, anon, authenticated;
 
--- The list now carries the student's own settings, hides messages from before
--- "clear chat", and puts pinned chats first. The return type changes, so the
--- function is dropped and recreated.
 drop function if exists public.list_my_chats(bigint);
 
 create function public.list_my_chats(p_conversation bigint default null)
@@ -221,9 +207,6 @@ as $$
   limit 200;
 $$;
 
--- Same as before, plus: blocked chats refuse new messages.
--- Returns: sent | not_found | not_buddies | blocked | empty | too_long |
---          invalid_attachment | invalid_reply | rate_limited | unauthenticated
 create or replace function public.send_chat_message(
   p_conversation bigint,
   p_body text,

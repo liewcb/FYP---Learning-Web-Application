@@ -8,10 +8,6 @@ interface AnalysisQualityViewProps {
   readonly quality: AnalysisQuality;
 }
 
-/**
- * Evaluation figures for one analysis, shown inside "Analysis details". Each
- * figure has a one-line explanation so it can be read without the report.
- */
 export function AnalysisQualityView({ quality }: AnalysisQualityViewProps) {
   const rows: { label: string; value: string; hint: string }[] = [
     {

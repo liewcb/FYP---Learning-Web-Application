@@ -33,10 +33,8 @@ import {
   type UpdateStudyNoteInput,
 } from "@/models/revision/revision.model";
 
-/** Same request sizes as the content-analysis page defaults. */
 const analysisRequest = { top_keywords: 12, top_sentences: 6, max_topics: 4 } as const;
 
-/** Recent attempts read to work out each quiz's best score. */
 const attemptLookback = 200;
 
 function failed<T>(error: unknown, message: string, log: string): RevisionActionState<T> {
@@ -103,10 +101,6 @@ export class RevisionController {
     }
   }
 
-  /**
-   * The student's folders (study subjects) and the folder each document is in,
-   * for Manage documents. Without them the page still lists the documents.
-   */
   async documentFolders(): Promise<{
     readonly folders: StudySubject[];
     readonly folderOf: Readonly<Record<number, number | null>>;
@@ -265,7 +259,6 @@ export class RevisionController {
     }
   }
 
-  /** Runs the existing content analysis on a document and saves the result. */
   async analyse(documentId: number): Promise<RevisionActionState<RevisionAnalysis>> {
     try {
       // Row-level security returns only the student's own documents.
@@ -295,7 +288,6 @@ export class RevisionController {
     }
   }
 
-  /** The full saved analysis of a document, to read on the dashboard. */
   async savedAnalysis(documentId: number): Promise<RevisionActionState<SavedContentAnalysis>> {
     try {
       // Row-level security returns only the student's own documents' analyses.
@@ -307,7 +299,6 @@ export class RevisionController {
     }
   }
 
-  /** A saved quiz's questions, without answers, to take on the dashboard. */
   async savedQuiz(quizId: number): Promise<RevisionActionState<SavedQuiz>> {
     try {
       const quiz = await this.results.findSavedQuiz(quizId);

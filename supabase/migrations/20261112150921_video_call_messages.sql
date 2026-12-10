@@ -1,10 +1,3 @@
--- Video calls as chat messages
---
--- The "started a video call" message now names its call and records when
--- the call ended, so the chat can show it as ongoing (with Join) or ended
--- (with its length). end_video_call() stamps the message, and because
--- chat_messages is published to Realtime, open chats see the change at once.
-
 alter table public.chat_messages
   add column video_call_id bigint references public.video_calls (id) on delete set null,
   add column call_ended_at timestamptz,

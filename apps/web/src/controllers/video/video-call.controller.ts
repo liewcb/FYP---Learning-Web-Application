@@ -32,14 +32,9 @@ export class VideoCallController {
     private readonly rooms: VideoRoomService,
     private readonly buddies: StudyBuddyRepository,
     private readonly documents: DocumentRepository,
-    /**
-     * Signs links to presented files, which belong to the presenter, so it
-     * runs with server privileges; created only when a file is opened.
-     */
     private readonly presentedFiles: () => DocumentStorage,
   ) {}
 
-  /** Joins the chat's call in progress, or starts one when `start` is true. */
   async open(conversationId: number, start: boolean): Promise<VideoCallOpenState> {
     if (!this.rooms.serverUrl) {
       return { error: notConfigured };
@@ -72,7 +67,6 @@ export class VideoCallController {
     }
   }
 
-  /** Everything the call page needs, including a fresh join token. */
   async prepareJoin(
     callId: number,
     viewer: { readonly id: string; readonly displayName: string },
@@ -149,7 +143,6 @@ export class VideoCallController {
     }
   }
 
-  /** Presents one of the student's own documents, replacing any other. */
   async startShare(callId: number, documentId: number): Promise<CallShareState> {
     try {
       const result = await this.calls.startShare(callId, documentId);
@@ -166,10 +159,6 @@ export class VideoCallController {
     }
   }
 
-  /**
-   * The presenter stops their presentation. Anyone else may stop one whose
-   * presenter has left the call, so a dropped connection never blocks it.
-   */
   async stopShare(callId: number, viewerId: string): Promise<CallShareState> {
     try {
       const share = await this.calls.findShare(callId);
@@ -205,7 +194,6 @@ export class VideoCallController {
     return share && this.presentShare(callId, share);
   }
 
-  /** A short-lived link to the presented file, or null without access. */
   async sharedFileUrl(callId: number, shareId: number): Promise<string | null> {
     // get_call_share returns the file only to students who may join the call.
     const share = await this.calls.findShare(callId);
@@ -217,7 +205,6 @@ export class VideoCallController {
     return this.presentedFiles().createViewUrl(share.storagePath);
   }
 
-  /** Strips the storage path; the browser gets a link that checks access. */
   private presentShare(callId: number, share: CallShareRecord): CallShare {
     return {
       id: share.id,
@@ -244,7 +231,6 @@ export class VideoCallController {
     }));
   }
 
-  /** The student left the call: end it now if nobody else is still in the room. */
   async leave(callId: number, viewerId: string): Promise<void> {
     if (!this.rooms.serverUrl) {
       return;
@@ -271,7 +257,6 @@ export class VideoCallController {
     }
   }
 
-  /** For CallSettler: ends calls whose room has closed and says when each ended. */
   async settle(callIds: readonly number[]): Promise<ReadonlyMap<number, string>> {
     const ended = new Map<number, string>();
 
@@ -298,7 +283,6 @@ export class VideoCallController {
     return ended;
   }
 
-  /** Ends a call whose media room has closed because everyone left. */
   private async endIfAbandoned(call: VideoCall): Promise<boolean> {
     if (Date.now() - Date.parse(call.startedAt) <= videoCallRules.abandonedAfterMs) {
       return false;
@@ -314,7 +298,6 @@ export class VideoCallController {
     return true;
   }
 
-  /** The viewer's study buddies who are not already part of the call. */
   private async invitableContacts(call: VideoCall): Promise<VideoCallContact[]> {
     const party = new Set(call.partyIds);
     const connections = await this.buddies.listConnections();

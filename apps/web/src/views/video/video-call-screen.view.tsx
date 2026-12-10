@@ -37,7 +37,6 @@ export interface VideoCallActions {
   startShare(callId: number, documentId: number): Promise<CallShareState>;
   stopShare(callId: number): Promise<CallShareState>;
   loadShare(callId: number): Promise<CallShareState>;
-  /** Ends the call if the student was the last one in it. */
   leave(callId: number): Promise<void>;
 }
 
@@ -48,12 +47,10 @@ interface VideoCallScreenProps {
   readonly actions: VideoCallActions;
 }
 
-/** How long leaving waits for the server before going back to the chat. */
 const leaveWaitMs = 1_500;
 
 type SidePanel = "invite" | "present" | null;
 
-/** The student's own documents, to present one to the call. */
 function PresentPanel({
   documents,
   share,
@@ -157,12 +154,10 @@ const statusCopy = {
   },
 } as const;
 
-/** Where "Back" and leaving the call go: the chat, for its members. */
 function backHref(call: VideoCall | null): string {
   return call?.isChatMember ? chatHref(call.conversationId) : "/chats";
 }
 
-/** Study buddies the student can still invite while the call is on. */
 function InvitePanel({
   call,
   contacts,
@@ -292,7 +287,6 @@ export function VideoCallScreen({ state, Room, viewers, actions }: VideoCallScre
     return null;
   }, [actions, callId]);
 
-  /** Tell the server first, so the chat shows the call as ended, but never wait long. */
   async function leaveCall() {
     if (callId !== null) {
       await Promise.race([

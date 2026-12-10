@@ -1,12 +1,5 @@
-/**
- * The Athenix preset avatars in public/avatar-presets (see its manifest.json).
- * A profile that uses one stores "preset:<id>" instead of an uploaded file.
- * Add new presets here as well as to the folder; unknown ids are not shown.
- */
-
 export interface AvatarPreset {
   readonly id: string;
-  /** Describes the picture, for screen readers. */
   readonly alt: string;
   readonly kind: "person" | "owl";
 }
@@ -51,19 +44,16 @@ export function findAvatarPreset(id: unknown): AvatarPreset | null {
   return typeof id === "string" ? (presetsById.get(id) ?? null) : null;
 }
 
-/** The value stored in profiles.avatar_path for a preset. */
 export function presetAvatarPath(id: string): string {
   return `${presetPrefix}${id}`;
 }
 
-/** The preset a stored avatar_path names, or null when it is not a known preset. */
 export function parsePresetAvatarPath(path: unknown): AvatarPreset | null {
   return typeof path === "string" && path.startsWith(presetPrefix)
     ? findAvatarPreset(path.slice(presetPrefix.length))
     : null;
 }
 
-/** Static file: vector, so it stays sharp at any size. */
 export function avatarPresetSrc(preset: AvatarPreset): string {
   return `/avatar-presets/svg/${preset.id}.svg`;
 }

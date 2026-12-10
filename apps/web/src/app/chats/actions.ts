@@ -79,7 +79,6 @@ export async function deleteChatMessageAction(messageId: number): Promise<ChatDe
   return chats.deleteMessage(id);
 }
 
-/** Copies a chat attachment into the student's own My Documents. */
 export async function saveChatAttachmentToDocumentsAction(
   messageId: number,
 ): Promise<ChatSaveState> {
@@ -306,7 +305,6 @@ export async function respondToGroupInviteAction(
   return groups.respond(id, accept === true);
 }
 
-/** Invite, cancel an invitation, remove, make admin, rename, leave or disband. */
 export async function groupCommandAction(
   groupId: number,
   command: unknown,

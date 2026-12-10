@@ -161,7 +161,6 @@ export class AuthController {
       : { available: false, message: usernameTakenMessage };
   }
 
-  /** Lets the first sign-up step say an email already has an account. */
   async checkEmail(value: string): Promise<EmailCheck> {
     const email = normaliseEmail(value);
     const error = validateEmail(email);
@@ -181,7 +180,6 @@ export class AuthController {
       : { available: false, message: emailTakenMessage };
   }
 
-  /** Returns null when the check itself fails, e.g. the database is unreachable. */
   private async isUsernameAvailable(username: string): Promise<boolean | null> {
     try {
       return await this.usernames.isAvailable(username);
@@ -192,7 +190,6 @@ export class AuthController {
     }
   }
 
-  /** Returns null when the check itself fails. */
   private async isEmailAvailable(email: string): Promise<boolean | null> {
     try {
       return await this.usernames.isEmailAvailable(email);

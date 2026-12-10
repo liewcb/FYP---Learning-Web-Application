@@ -347,7 +347,6 @@ export class SupabaseForumRepository implements ForumRepository {
     }));
   }
 
-  /** Loads attachments, comments and upvotes for a page of threads. */
   private async hydrate(rows: readonly ThreadRow[], viewerId: string): Promise<ForumThread[]> {
     if (rows.length === 0) {
       return [];

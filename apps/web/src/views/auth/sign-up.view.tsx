@@ -56,7 +56,6 @@ type AvailabilityStatus =
       readonly request: Promise<AvailabilityCheck>;
     }
   | {
-      /** "unchecked": the check itself failed, so it does not block. */
       readonly state: "available" | "taken" | "unchecked";
       readonly value: string;
       readonly message: string;
@@ -64,11 +63,6 @@ type AvailabilityStatus =
 
 const idle: AvailabilityStatus = { state: "idle" };
 
-/**
- * Asks the server whether a username or email is free, for the hint under
- * the field and before leaving the first step. A check that is in flight or
- * already answered for the same value is reused rather than sent again.
- */
 function useAvailability(options: {
   readonly check: (value: string) => Promise<AvailabilityCheck>;
   readonly normalise: (value: string) => string;
@@ -77,7 +71,6 @@ function useAvailability(options: {
 }) {
   const [status, setStatus] = useState<AvailabilityStatus>(idle);
 
-  /** Resolves to null for an empty field. */
   function run(raw: string): Promise<AvailabilityCheck | null> {
     const value = options.normalise(raw);
 
@@ -198,7 +191,6 @@ export function SignUpView({ action, checkUsername, checkEmail }: SignUpViewProp
     });
   }
 
-  /** The error, hint and hint colour under a field that is checked live. */
   function availabilityDisplay(
     field: "username" | "email",
     status: AvailabilityStatus,
@@ -309,9 +301,6 @@ export function SignUpView({ action, checkUsername, checkEmail }: SignUpViewProp
     }
   }
 
-  // Submitting through startTransition (rather than the form's `action`
-  // prop) stops React from resetting the form, so passwords typed on the
-  // first step survive a validation error on the second.
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);

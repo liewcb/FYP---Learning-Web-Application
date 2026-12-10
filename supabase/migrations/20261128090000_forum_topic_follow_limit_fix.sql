@@ -1,11 +1,3 @@
--- Fix: following a topic failed with "infinite recursion detected in policy
--- for relation forum_topic_follows" (42P17). The insert policy from
--- 20261120120000_forum_topics_feed.sql counted the student's follows with a
--- subquery on the same table, which re-applied the table's own policies.
---
--- The 30-follow limit now lives in a trigger instead, and the insert policy
--- only checks that students follow topics for themselves.
-
 drop policy forum_topic_follows_owner_insert on public.forum_topic_follows;
 
 create policy forum_topic_follows_owner_insert

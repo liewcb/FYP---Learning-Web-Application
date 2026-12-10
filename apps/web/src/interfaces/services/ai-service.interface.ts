@@ -16,16 +16,13 @@ export interface AiServiceStatus {
 
 export interface AiService {
   checkHealth(): Promise<AiServiceStatus>;
-  /** Extract, clean and store the text of an uploaded document. */
   processDocument(documentId: number): Promise<DocumentProcessingResult>;
   analyseContent(request: ContentAnalysisRequest): Promise<ContentAnalysisResult>;
-  /** Analyse a document's sentences and save the result to document_analyses. */
   analyseAndSaveDocument(
     documentId: number,
     request: ContentAnalysisRequest,
   ): Promise<PersistedContentAnalysisResult>;
   generateQuiz(request: QuizGenerationRequest): Promise<GeneratedQuiz>;
-  /** Generate a quiz linked to a saved document analysis. */
   generateAndSaveQuiz(
     documentId: number,
     analysisId: number,

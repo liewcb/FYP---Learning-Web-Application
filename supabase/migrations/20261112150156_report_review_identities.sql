@@ -1,12 +1,3 @@
-  -- Report review: tell people apart
-  --
-  -- admin_get_report now returns the reporter's and the author's email, which
-  -- the Report review window shows when a student has no username. Only
-  -- administrators can call it (private.require_admin), as before.
-
-  -- Everything a moderator needs to decide one report, or null. Reporter and
-  -- author carry their email too, so two students with the same name (and no
-  -- username) can be told apart.
   create or replace function public.admin_get_report(p_report bigint)
   returns jsonb
   language plpgsql

@@ -219,7 +219,6 @@ function quizQuestion(row: QuizQuestionRow): SavedQuizQuestion | null {
   };
 }
 
-/** Supabase adapter for the student-visible, read-only AI history. */
 export class SupabaseLearningResultsRepository implements LearningResultsRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 

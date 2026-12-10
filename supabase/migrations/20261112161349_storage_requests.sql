@@ -1,14 +1,3 @@
--- Storage requests ("Grant Usage" use case, Admin Module)
---
--- A student asks for extra storage with a reason. An administrator approves
--- (the quota grows by the requested amount) or rejects with a note. Every
--- decision is written to admin_audit_events, and a student can have only one
--- pending request at a time.
---
--- Students never write the table directly: the functions below validate the
--- request and snapshot the quota and usage at request time, so the decision
--- is made on the facts the student saw.
-
 create table public.storage_requests (
   id bigint generated always as identity primary key,
   user_id uuid not null references public.profiles (id) on delete cascade,

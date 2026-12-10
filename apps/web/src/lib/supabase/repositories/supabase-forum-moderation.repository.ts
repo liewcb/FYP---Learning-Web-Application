@@ -133,7 +133,6 @@ export class SupabaseForumModerationRepository implements ForumModerationReposit
     }));
   }
 
-  /** Topics and audience of listed threads; empty when unavailable. */
   private async threadDetails(
     ids: readonly number[],
   ): Promise<Map<number, { topics: string[]; visibility: "community" | "connections" }>> {

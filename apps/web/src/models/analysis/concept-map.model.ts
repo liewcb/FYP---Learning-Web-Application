@@ -1,16 +1,3 @@
-/**
- * Concept map for a study guide, drawn as a hierarchy like a hand-made
- * concept map: the material at the top, its study-guide sections below, and
- * each section's concepts stacked under it. Gemini's grounded relationships
- * are the labelled arrows between concepts.
- *
- * Nothing here is an image from Gemini: Gemini only returns the relationships
- * as text (with cited sentences), and this file works out where every box,
- * line and label goes. The layout is deterministic, so the same guide always
- * draws the same map, and boxes never overlap because each section has its
- * own column and concepts are stacked with fixed gaps.
- */
-
 import type {
   ConceptRelation,
   StudyGuide,
@@ -20,10 +7,8 @@ import type {
 export interface ConceptNode {
   readonly id: string;
   readonly label: string;
-  /** Index of the study-guide section, or null when it fits no section. */
   readonly sectionIndex: number | null;
   readonly definition: string | null;
-  /** Number of relationships the concept takes part in. */
   readonly degree: number;
 }
 
@@ -99,11 +84,9 @@ export interface MapBox {
   readonly id: string;
   readonly kind: MapBoxKind;
   readonly label: string;
-  /** The label split into lines that fit the box. */
   readonly lines: readonly string[];
   readonly sectionIndex: number | null;
   readonly definition: string | null;
-  /** Centre x, top y, width and height. */
   readonly x: number;
   readonly y: number;
   readonly width: number;
@@ -115,12 +98,10 @@ export type MapLinkKind = "tree" | "chain" | "loop" | "cross";
 export interface MapLink {
   readonly id: string;
   readonly kind: MapLinkKind;
-  /** Box ids; tree links join the root, sections and first concepts. */
   readonly from: string;
   readonly to: string;
   readonly relation: string | null;
   readonly sources: readonly StudyGuideSource[];
-  /** SVG path data. */
   readonly path: string;
   readonly labelX: number;
   readonly labelY: number;
@@ -132,7 +113,6 @@ export interface ConceptMapLayout {
   readonly height: number;
   readonly boxes: readonly MapBox[];
   readonly links: readonly MapLink[];
-  /** Section lanes behind each column, for the light background bands. */
   readonly lanes: readonly { readonly sectionIndex: number | null; readonly x: number; readonly width: number }[];
 }
 
@@ -144,14 +124,12 @@ export const conceptMapSizes = {
   sectionWidth: 180,
   rootWidth: 240,
   lineHeight: 15,
-  /** Average width of one character at the 12px label size. */
   charWidth: 6.6,
   boxPadding: 9,
   conceptGap: 46,
   maxConceptsPerSection: 8,
 } as const;
 
-/** Word-wraps a label to the box width; at most three lines. */
 export function wrapLabel(text: string, width: number): string[] {
   const maxChars = Math.max(8, Math.floor((width - 16) / conceptMapSizes.charWidth));
   const lines: string[] = [];
@@ -173,12 +151,6 @@ export function wrapLabel(text: string, width: number): string[] {
   return lines.length > 3 ? [...lines.slice(0, 2), `${lines[2].slice(0, maxChars - 1)}…`] : lines;
 }
 
-/**
- * Orders a column so linked concepts sit next to each other: start from a
- * concept nothing in the column points to, then place each concept it points
- * to straight after it (depth first). Neighbours get a short straight arrow;
- * only the remaining links need a curve.
- */
 function orderColumn(ids: readonly string[], edges: readonly ConceptEdge[]): string[] {
   const inColumn = new Set(ids);
   const local = edges.filter((edge) => inColumn.has(edge.from) && inColumn.has(edge.to));
@@ -219,12 +191,6 @@ function bezierPoint(
   ];
 }
 
-/**
- * Lays the map out in columns, one per study-guide section. Concepts are the
- * ones in the relationships plus each section's key terms (up to eight per
- * section). A concept that fits no section joins the section of the concept
- * it is linked to, or an "Other concepts" column.
- */
 export function layoutConceptMap(guide: StudyGuide, rootLabel: string): ConceptMapLayout {
   const size = conceptMapSizes;
   const graph = buildConceptGraph(guide);

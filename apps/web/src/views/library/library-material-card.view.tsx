@@ -18,9 +18,7 @@ import {
 interface LibraryMaterialCardProps {
   readonly material: LibraryMaterial;
   readonly viewer: Viewer;
-  /** Show the moderation status and feedback (My submissions tab). */
   readonly showStatus?: boolean;
-  /** Adds the author's Withdraw / Remove button (My submissions tab). */
   readonly removeAction?: LibraryRemoveAction;
 }
 

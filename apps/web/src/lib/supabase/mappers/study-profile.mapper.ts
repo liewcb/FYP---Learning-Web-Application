@@ -4,7 +4,6 @@ import {
   type StudyProfile,
 } from "@/models/profile/study-profile.model";
 
-/** Shape of the study keys inside the `profiles.preferences` jsonb column. */
 export interface PreferencesJson {
   study_times?: unknown;
   study_mode?: unknown;
@@ -27,7 +26,6 @@ export function fromPreferencesJson(value: unknown): StudyPreferences {
   });
 }
 
-/** Column values for a study profile, shared by sign-up metadata and updates. */
 export function toStudyProfileColumns(profile: StudyProfile) {
   return {
     academic_major: profile.academicMajor,

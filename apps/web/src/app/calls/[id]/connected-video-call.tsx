@@ -29,7 +29,6 @@ const actions = {
   leave: leaveVideoCallAction,
 };
 
-/** Client entry point: assembles the LiveKit call room for the view. */
 export function ConnectedVideoCall({ state }: { readonly state: VideoCallPageState }) {
   return (
     <VideoCallScreen

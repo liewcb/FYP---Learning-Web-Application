@@ -33,7 +33,6 @@ import { videoCallHref } from "@/models/video/video-call.model";
 import { ChatMessageBubble } from "@/views/chat/chat-message.view";
 import { Avatar } from "@/views/shared/avatar.view";
 
-/** A message shown while the server is still saving it. */
 export interface PendingChatMessage {
   readonly key: number;
   readonly body: string;
@@ -49,11 +48,8 @@ interface ChatConversationProps {
   readonly hasMore: boolean;
   readonly loadingOlder: boolean;
   readonly firstUnreadId: number | null;
-  /** Who is typing, or null. */
   readonly typingName: string | null;
-  /** Group members, for the header line; empty for direct chats. */
   readonly members: readonly ChatGroupMember[];
-  /** Display name of a message's sender. */
   readonly nameFor: (userId: string) => string;
   readonly highlightedId: number | null;
   readonly now: number;
@@ -62,7 +58,6 @@ interface ChatConversationProps {
   readonly onDelete: (message: ChatMessage) => void;
   readonly onReport: (message: ChatMessage) => void;
   readonly onJumpTo: (messageId: number) => void;
-  /** Attachments already copied to, or being copied to, My Documents. */
   readonly savedIds: ReadonlySet<number>;
   readonly savingIds: ReadonlySet<number>;
   readonly onSaveToDocuments: (message: ChatMessage) => void;
@@ -71,16 +66,11 @@ interface ChatConversationProps {
   readonly sidePanelOpen: boolean;
   readonly onCloseSidePanel: () => void;
   readonly onUnblock: () => void;
-  /** Removes a group the viewer no longer belongs to from their list. */
   readonly onDeleteChat: () => void;
-  /** Starts a video call, or joins the one in progress when `start` is false. */
   readonly onCall: (start: boolean) => void;
   readonly callBusy: boolean;
-  /** Files dragged from the device and dropped on the conversation. */
   readonly onDropFiles: (files: readonly File[]) => void;
-  /** Shown only while sending is allowed. */
   readonly composer: ReactNode;
-  /** Contact info and search panels that slide in over the conversation. */
   readonly sidePanels: ReactNode;
 }
 
@@ -122,7 +112,6 @@ const groupReadOnlyText = {
   disbanded: "This group was disbanded. Messages can no longer be sent.",
 } as const;
 
-/** Shown instead of the composer when sending is not allowed. */
 function ReadOnlyFooter({
   summary,
   onUnblock,

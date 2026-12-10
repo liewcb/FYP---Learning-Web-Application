@@ -87,14 +87,12 @@ const libraryStatusWords: Record<string, string> = {
   withdrawn: "removed by its author",
 };
 
-/** “Title” for new events; "Library material #12" for events logged before titles were recorded. */
 function libraryTitle(event: AuditEvent): string {
   const title = text(event.metadata, "title");
 
   return title ? `“${title}”` : `Library material #${event.entityId}`;
 }
 
-/** Plain-language summary of one audit event for the log and the report. */
 export function describeAuditEvent(event: AuditEvent): string {
   const meta = event.metadata;
   const person = text(meta, "full_name") ?? text(meta, "username") ?? "a user";
@@ -158,7 +156,6 @@ export function describeAuditEvent(event: AuditEvent): string {
   }
 }
 
-/** The free-text reason or note attached to an event, if any. */
 export function auditEventReason(event: AuditEvent): string | null {
   return text(event.metadata, "reason") ?? text(event.metadata, "note");
 }

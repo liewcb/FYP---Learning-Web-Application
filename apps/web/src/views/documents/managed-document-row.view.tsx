@@ -37,11 +37,9 @@ export interface ManagedDocumentActions {
 
 interface ManagedDocumentRowProps extends ManagedDocumentActions {
   readonly document: ManagedDocumentSummary;
-  /** With folders and onMove, the row has a Folder menu and can be dragged onto a folder. */
   readonly folders?: readonly StudySubject[];
   readonly folderId?: number | null;
   readonly onMove?: (folderId: number | null) => void;
-  /** The drag data type folder buttons accept. */
   readonly dragType?: string;
 }
 

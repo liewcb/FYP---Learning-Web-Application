@@ -14,7 +14,6 @@ interface NewChatPanelProps {
   readonly onNewGroup: () => void;
 }
 
-/** Slides over the chat list, like WhatsApp's New chat drawer. */
 export function NewChatPanel({ open, contacts, onClose, onNewGroup }: NewChatPanelProps) {
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);

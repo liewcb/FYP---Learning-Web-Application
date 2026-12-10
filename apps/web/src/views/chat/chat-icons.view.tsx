@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import type { TickStatus } from "@/models/chat/chat.model";
 
-/** Stroke icons for the chat page; colour comes from currentColor. */
 function Icon({ children, size = 20 }: { readonly children: ReactNode; readonly size?: number }) {
   return (
     <svg
@@ -254,7 +253,6 @@ const tickLabels: Record<TickStatus | "pending", string> = {
   read: "Read",
 };
 
-/** WhatsApp-style ticks: clock, one tick, two ticks, two coloured ticks. */
 export function TickIcon({ status }: { readonly status: TickStatus | "pending" }) {
   return (
     <svg

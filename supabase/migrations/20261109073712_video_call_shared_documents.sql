@@ -1,14 +1,3 @@
--- Presenting documents in video calls
---
--- Anyone in a call may present one of their own documents from My Documents.
--- One document is presented at a time; presenting another replaces it. While
--- it is presented, everyone who may join the call can open it read-only. The
--- page each viewer sees is synced over the call's own data channel, not here.
---
--- The file stays in the presenter's private storage. The web server checks
--- get_call_share() and then signs a short-lived link to the file, so access
--- ends when the presentation or the call does.
-
 create table public.video_call_shares (
   id bigint generated always as identity primary key,
   call_id bigint not null references public.video_calls (id) on delete cascade,
@@ -94,10 +83,6 @@ begin
 end;
 $$;
 
--- Stops the presentation. The presenter may always stop it; anyone else in
--- the call may stop one whose presenter has left (the web server checks the
--- room before passing p_presenter_gone).
--- Returns: stopped | not_found | unauthenticated
 create or replace function public.stop_call_share(p_call bigint, p_presenter_gone boolean default false)
 returns text
 language plpgsql

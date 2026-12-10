@@ -22,7 +22,6 @@ export function formatAdminDate(value: string | null): string {
   return value ? dateFormatter.format(new Date(value)) : "—";
 }
 
-/** "5 min ago", "3 h ago", "2 days ago", or a date for older activity. */
 export function formatRelative(value: string | null, now = Date.now()): string {
   if (!value) return "Never";
 

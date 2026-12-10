@@ -1,13 +1,3 @@
--- Library: authors can remove their own materials.
---
--- A student who submitted a material can withdraw it while it is pending
--- review, remove it after it was published, or clear away a rejected one.
--- The status becomes 'withdrawn' (separate from an administrator's
--- 'archived'), the library's private file copy is deleted by the server, and
--- the row stays as a record so history, download totals, reports and the
--- audit log remain correct. Sharing it again means a new submission, which is
--- reviewed again. The student's own document in My Documents is not touched.
-
 -- 1. New status and the author's optional reason.
 alter table public.library_materials
   drop constraint library_materials_status_check;
@@ -28,9 +18,6 @@ alter table public.library_materials
   add constraint library_materials_withdrawn_check
   check (status <> 'withdrawn' or (withdrawn_at is not null and storage_path is null));
 
--- 2. History and audit log name the new action and record the author's reason
---    instead of the earlier moderator note. Otherwise unchanged from
---    20261112161232_library_audit_details.sql.
 create or replace function private.log_library_material_change()
 returns trigger
 language plpgsql
@@ -99,10 +86,6 @@ $$;
 
 revoke execute on function private.log_library_material_change() from public, anon, authenticated;
 
--- 3. The author's remove action. Students may not update library rows
---    directly (only administrators can), so this function checks ownership
---    and the allowed statuses itself. It returns the path of the private file
---    copy so the server can delete it from the library-materials bucket.
 create or replace function public.withdraw_library_material(
   p_material bigint,
   p_reason text default null

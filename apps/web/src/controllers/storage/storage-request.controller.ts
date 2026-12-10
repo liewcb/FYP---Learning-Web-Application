@@ -11,7 +11,6 @@ import {
   type StorageRequestFormState,
 } from "@/models/storage/storage-request.model";
 
-/** Students ask for more storage; administrators approve or reject it. */
 export class StorageRequestController {
   constructor(private readonly requests: StorageRequestRepository) {}
 

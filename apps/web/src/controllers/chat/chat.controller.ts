@@ -46,7 +46,6 @@ const maxAttachmentNameLength = 255;
 const maxSyncMessages = 100;
 const maxJumpMessages = 500;
 const maxSharedFiles = 60;
-/** A call still "ongoing" after this long is checked with the media server. */
 const staleCallAfterMs = 60_000;
 const maxCallChecks = 3;
 
@@ -68,7 +67,6 @@ function isUnread(message: ChatMessageRecord, summary: ChatSummary, viewerId: st
   );
 }
 
-/** Why a chat refuses new messages, for the send error. */
 function readOnlyOutcome(summary: ChatSummary): ChatSendOutcome {
   if (!summary.group) {
     return "not_buddies";
@@ -77,7 +75,6 @@ function readOnlyOutcome(summary: ChatSummary): ChatSendOutcome {
   return summary.group.leftReason === null && summary.group.disbanded ? "closed" : "not_member";
 }
 
-/** An invitation list that failed to load should not break the chat page. */
 async function invitesOrEmpty(load: Promise<ChatGroupInvite[]>): Promise<ChatGroupInvite[]> {
   return load.catch((error: unknown) => {
     console.error("Loading group invitations failed.", error);
@@ -97,11 +94,9 @@ export class ChatController {
     private readonly buddies: StudyBuddyRepository,
     private readonly documents: DocumentRepository,
     private readonly groups: ChatGroupRepository,
-    /** Turns call messages whose call everyone has left into ended calls. */
     private readonly calls: CallSettler,
   ) {}
 
-  /** Conversation id for chatting with a study buddy, or null. */
   async openWith(studentId: string): Promise<number | null> {
     if (!uuidPattern.test(studentId)) {
       return null;
@@ -169,7 +164,6 @@ export class ChatController {
     };
   }
 
-  /** The chat list and open group invitations, for the periodic refresh. */
   async refreshList(): Promise<ChatListRefresh> {
     const [conversations, invites] = await Promise.all([
       this.chats.listConversations(),
@@ -179,7 +173,6 @@ export class ChatController {
     return { conversations: conversations.filter(isListedChat), invites };
   }
 
-  /** New messages after `afterId` and the latest receipts for an open chat. */
   async sync(
     conversationId: number,
     afterId: number,
@@ -223,7 +216,6 @@ export class ChatController {
     };
   }
 
-  /** A search result and everything after it, so the chat can scroll to it. */
   async loadFrom(conversationId: number, messageId: number): Promise<ChatOlderMessages | null> {
     const summary = await this.chats.findConversation(conversationId);
 
@@ -266,7 +258,6 @@ export class ChatController {
     });
   }
 
-  /** Bio, interests and shared files for the contact-info panel. */
   async details(conversationId: number): Promise<ChatProfileDetails | null> {
     const summary = await this.chats.findConversation(conversationId);
 
@@ -438,15 +429,10 @@ export class ChatController {
     }
   }
 
-  /** Unread chats for the navigation badge; also records presence. */
   async syncInbox(): Promise<number> {
     return this.chats.syncInbox();
   }
 
-  /**
-   * The attachment as a File, ready for DocumentController.upload so a saved
-   * document gets the same checks and text extraction as a normal upload.
-   */
   async attachmentFile(
     messageId: number,
   ): Promise<{ readonly file: File } | { readonly error: string }> {
@@ -505,10 +491,6 @@ export class ChatController {
     };
   }
 
-  /**
-   * Uploads or copies the attachment. Returns null when there is none and
-   * undefined when the chosen document does not exist.
-   */
   private async storeAttachment(
     input: SendChatInput,
   ): Promise<SendChatMessageInput["attachment"] | undefined> {
@@ -582,7 +564,6 @@ export class ChatController {
     }
   }
 
-  /** Strips storage paths and signs image previews. */
   private async present(records: readonly ChatMessageRecord[]): Promise<ChatMessage[]> {
     const settled = await this.settleCalls(records);
 
@@ -611,11 +592,6 @@ export class ChatController {
     );
   }
 
-  /**
-   * A call is marked ended when someone leaves it last, but not when the
-   * last person simply closes the tab. So "ongoing" calls older than a
-   * minute are checked against the media server, a few at a time.
-   */
   private async settleCalls(records: readonly ChatMessageRecord[]): Promise<ReadonlyMap<number, string>> {
     const cutoff = Date.now() - staleCallAfterMs;
     const ongoing = records

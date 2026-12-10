@@ -20,13 +20,11 @@ export const studyBuddyTabs = ["discover", "requests", "buddies"] as const;
 
 export type StudyBuddyTab = (typeof studyBuddyTabs)[number];
 
-/** Another student as shown on a study-buddy card and profile card. */
 export interface StudyBuddy {
   readonly id: string;
   readonly fullName: string;
   readonly username: string | null;
   readonly initials: string;
-  /** Link to their profile picture, or null to show initials. */
   readonly avatarUrl: string | null;
   readonly academicMajor: string | null;
   readonly yearOfStudy: number | null;
@@ -35,7 +33,6 @@ export interface StudyBuddy {
   readonly studyTimes: readonly StudyTime[];
   readonly studyMode: StudyMode | null;
   readonly memberSince: string;
-  /** 0-100; see the scoring rules in the study_buddy_connections migration. */
   readonly matchScore: number;
   readonly sameMajor: boolean;
   readonly yearGap: number | null;
@@ -76,7 +73,6 @@ export const studyBuddyActionIntents = [
 
 export type StudyBuddyActionIntent = (typeof studyBuddyActionIntents)[number];
 
-/** Outcomes returned by the study-buddy database functions. */
 export type StudyBuddyRequestOutcome =
   | "pending"
   | "accepted"
@@ -107,9 +103,7 @@ export interface StudyBuddyPageModel {
   readonly incoming: readonly StudyBuddy[];
   readonly outgoing: readonly StudyBuddy[];
   readonly buddies: readonly StudyBuddy[];
-  /** Missing parts of the viewer's own profile that would improve matches. */
   readonly missingProfileFields: readonly string[];
-  /** Whether the viewer is shown in other students' recommendations. */
   readonly isDiscoverable: boolean;
 }
 
@@ -192,7 +186,6 @@ export function studyModeLabel(mode: StudyMode): string {
   return studyModeLabels.get(mode) ?? mode;
 }
 
-/** Short, human explanations of why a student was recommended. */
 export function matchReasons(buddy: StudyBuddy): string[] {
   const reasons: string[] = [];
 

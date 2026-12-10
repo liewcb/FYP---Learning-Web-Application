@@ -1,11 +1,3 @@
--- Shared learning library foundation
---
--- Personal documents remain private in `learning-materials`. A student can
--- submit one ready personal document for review, but it is not visible in the
--- shared Library until an administrator publishes it. Published copies will
--- later live in the private `library-materials` bucket and be served through
--- short-lived signed URLs by trusted server code.
-
 create table public.library_materials (
   id bigint generated always as identity primary key,
   source_document_id bigint not null
@@ -93,9 +85,6 @@ create trigger library_materials_set_updated_at
 before update on public.library_materials
 for each row execute function private.set_updated_at();
 
--- A student must only submit a document that they own and whose text
--- extraction has completed. This trigger still protects the data if a caller
--- bypasses the normal Next.js form and uses the Data API directly.
 create or replace function private.check_library_material_source()
 returns trigger
 language plpgsql
@@ -168,10 +157,6 @@ on public.admin_audit_events (created_at desc, id desc);
 create index admin_audit_events_entity_idx
 on public.admin_audit_events (entity_type, entity_id, created_at desc);
 
--- Triggers write the immutable history so students never need permission to
--- insert audit rows directly. auth.uid() remains available inside the
--- function and is recorded when a request is made through an authenticated
--- session; trusted server jobs fall back to the reviewer or submitter.
 create or replace function private.log_library_material_change()
 returns trigger
 language plpgsql
@@ -229,9 +214,6 @@ alter table public.library_materials enable row level security;
 alter table public.library_material_events enable row level security;
 alter table public.admin_audit_events enable row level security;
 
--- Students can browse published materials and see their own submissions.
--- Administrators can see every row; the role is stored in profiles rather
--- than in mutable user metadata.
 create policy library_materials_read
 on public.library_materials
 for select
@@ -359,9 +341,6 @@ grant usage, select on sequence
   public.admin_audit_events_id_seq
 to service_role;
 
--- This remains private even after a material is published. The next phase
--- will use a trusted server route to issue expiring signed URLs after it has
--- checked the material's published status.
 insert into storage.buckets (
   id,
   name,

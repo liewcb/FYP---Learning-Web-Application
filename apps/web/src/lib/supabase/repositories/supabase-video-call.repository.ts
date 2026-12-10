@@ -33,16 +33,11 @@ interface CallShareRow {
   storage_path: string;
 }
 
-/** Table-returning functions come back as an array with one row. */
 function firstRow<T>(data: unknown): T | null {
   return Array.isArray(data) ? ((data[0] as T | undefined) ?? null) : null;
 }
 
 export class SupabaseVideoCallRepository implements VideoCallRepository {
-  /**
-   * `createServerClient` builds the service-role client, used only to mark
-   * calls ended; it is created on demand so other calls never need it.
-   */
   constructor(
     private readonly supabase: SupabaseClient,
     private readonly createServerClient: () => SupabaseClient,

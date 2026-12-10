@@ -11,19 +11,11 @@ import {
 export type BuddyVisibilityAction = (visible: boolean) => Promise<BuddyVisibilityState>;
 
 interface BuddyVisibilitySwitchProps {
-  /** As saved on the server when the page loaded. */
   readonly visible: boolean;
   readonly action: BuddyVisibilityAction;
-  /** Without the explanation line, e.g. in a page header. */
   readonly compact?: boolean;
 }
 
-/**
- * An on/off switch for appearing in study-buddy recommendations. It flips at
- * once and saves in the background, one save at a time, so however quickly it
- * is flipped the last position is the one kept. If saving fails it goes back
- * to what was last saved.
- */
 export function BuddyVisibilitySwitch({ visible: initial, action, compact = false }: BuddyVisibilitySwitchProps) {
   const switchId = useId();
   const hintId = useId();

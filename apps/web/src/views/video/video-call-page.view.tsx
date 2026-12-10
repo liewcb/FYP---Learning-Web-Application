@@ -7,7 +7,6 @@ import { StudentTopbar } from "@/views/student/student-topbar.view";
 interface VideoCallPageViewProps {
   readonly viewer: Viewer;
   readonly signOutAction: () => Promise<void>;
-  /** The call screen, assembled by the route. */
   readonly children: ReactNode;
 }
 

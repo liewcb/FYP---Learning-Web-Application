@@ -1,9 +1,3 @@
-/**
- * Reports: students report a profile, a chat message, a forum post or
- * comment, or a library material; administrators decide each report and the
- * reporter is notified of the outcome.
- */
-
 export const reportTargetTypes = [
   "user",
   "chat_message",
@@ -22,7 +16,6 @@ export const reportTargetLabels: Record<ReportTargetType, string> = {
   library_material: "Library material",
 };
 
-/** Up to five letters, for the small type badge on a report card. */
 export const reportTargetCodes: Record<ReportTargetType, string> = {
   user: "USER",
   chat_message: "MSG",
@@ -62,7 +55,6 @@ export function reportReasonLabel(value: string): string {
   return reportReasons.find((reason) => reason.value === value)?.label ?? value;
 }
 
-/** What to report: content by its id, or a profile by the student's id. */
 export type ReportTarget =
   | { readonly type: "user"; readonly userId: string }
   | { readonly type: Exclude<ReportTargetType, "user">; readonly id: number };
@@ -116,7 +108,6 @@ export function reportOutcomeState(outcome: ReportOutcome): ReportFormState {
   }
 }
 
-/** "overturned": upheld, then reversed when the reported student appealed. */
 export type ReportStatus = "pending" | "actioned" | "dismissed" | "overturned";
 
 export type ReportResolution =
@@ -132,7 +123,6 @@ export const reportStatusLabels: Record<ReportStatus, string> = {
   overturned: "Reversed on appeal",
 };
 
-/** What the reporter is told; a moderator's own message is shown as well. */
 export const resolutionSummaries: Record<ReportResolution, string> = {
   no_violation: "A moderator reviewed it and found that no rule was broken.",
   content_removed: "A moderator removed the content you reported.",
@@ -153,7 +143,6 @@ export function toReportResolution(value: string | null): ReportResolution | nul
     : null;
 }
 
-/** One of the student's own reports, for the My reports page. */
 export interface MyReport {
   readonly id: number;
   readonly targetType: ReportTargetType;
@@ -182,7 +171,6 @@ export function myReportsHref(tab: MyReportsTab): string {
   return tab === "sent" ? myReportsPath : `${myReportsPath}?tab=${tab}`;
 }
 
-/** What the reported student calls the thing that was reported. */
 export const reportedThingNouns: Record<ReportTargetType, string> = {
   user: "profile",
   chat_message: "chat message",
@@ -193,14 +181,12 @@ export const reportedThingNouns: Record<ReportTargetType, string> = {
 
 export type UpheldResolution = Exclude<ReportResolution, "no_violation">;
 
-/** What the reported student is told happened. */
 export const upheldSummaries: Record<UpheldResolution, string> = {
   content_removed: "A moderator found that it broke the rules and removed it.",
   user_suspended: "A moderator found that it broke the rules and suspended your account.",
   removed_and_suspended: "A moderator found that it broke the rules, removed it and suspended your account.",
 };
 
-/** Short names for moderators. */
 export const upheldResolutionLabels: Record<UpheldResolution, string> = {
   content_removed: "Content removed",
   user_suspended: "Account suspended",
@@ -235,22 +221,14 @@ export interface ReportAppeal {
   readonly id: number;
   readonly status: AppealStatus;
   readonly statement: string;
-  /** The administrator's explanation, if any. */
   readonly response: string | null;
   readonly createdAt: string;
   readonly decidedAt: string | null;
 }
 
-/**
- * A decision that upheld reports about the student's profile or content.
- * Several reports about one thing are decided together and appealed once;
- * who reported it is never shown.
- */
 export interface ReportedDecision {
-  /** The earliest report of the decision: what an appeal is sent for. */
   readonly reportId: number;
   readonly targetType: ReportTargetType;
-  /** The student's own words that were reported; null for a profile. */
   readonly excerpt: string | null;
   readonly reasons: readonly string[];
   readonly resolution: UpheldResolution;
@@ -324,7 +302,6 @@ export function isReportDecision(value: unknown): value is ReportDecision {
   return typeof value === "string" && (reportDecisions as readonly string[]).includes(value);
 }
 
-/** Decisions that make sense for a report: profiles have no content to remove. */
 export function decisionsFor(
   targetType: ReportTargetType,
   reportedUser: { readonly role: string } | null,
@@ -347,7 +324,6 @@ export function decisionSuspends(decision: ReportDecision): boolean {
 export const reportReviewStatuses = ["pending", "actioned", "dismissed", "all"] as const;
 export type ReportReviewStatus = (typeof reportReviewStatuses)[number];
 
-/** The queue's tabs: reports by status, then appeals against decisions. */
 export const reportReviewTabs = [...reportReviewStatuses, "appeals"] as const;
 export type ReportReviewTab = (typeof reportReviewTabs)[number];
 
@@ -363,9 +339,7 @@ export interface ReportReviewFilters {
   readonly status: ReportReviewTab;
   readonly targetType: ReportTargetType | "all";
   readonly page: number;
-  /** The report open in the detail panel. */
   readonly reportId: number | null;
-  /** The appeal open in the detail panel (Appeals tab). */
   readonly appealId: number | null;
 }
 
@@ -380,7 +354,6 @@ export interface AdminReportSummary {
   readonly reporterName: string;
   readonly reportedName: string | null;
   readonly reportedAccountStatus: string | null;
-  /** Open reports about the same profile or content, this one included. */
   readonly openReportsOnTarget: number;
   readonly reviewerName: string | null;
   readonly createdAt: string;
@@ -395,7 +368,6 @@ export interface ReportContextMessage {
   readonly deleted: boolean;
 }
 
-/** What was reported, as it was when the report was sent. */
 export type ReportEvidence =
   | {
       readonly kind: "user";
@@ -405,7 +377,6 @@ export type ReportEvidence =
       readonly academicMajor: string | null;
       readonly yearOfStudy: number | null;
       readonly interests: readonly string[];
-      /** Recent messages when the profile was reported from a chat. */
       readonly context: readonly ReportContextMessage[];
     }
   | {
@@ -426,15 +397,12 @@ export type ReportEvidence =
       readonly subject: string;
     };
 
-/** A reporter or author as moderators see them. */
 export interface ReportPerson {
   readonly name: string;
   readonly username: string | null;
-  /** Shown when there is no username, so two people with one name can be told apart. */
   readonly email: string | null;
 }
 
-/** "Aina binti Rahman (@aina)", or with the email when there is no username. */
 export function reportPersonLabel(person: ReportPerson): string {
   const handle = person.username ? `@${person.username}` : person.email;
 
@@ -461,7 +429,6 @@ export interface AdminReportDetail {
     readonly accountStatus: string;
     readonly role: string;
   }) | null;
-  /** Whether the content still exists and its state now (visible, deleted, published...). */
   readonly current: { readonly exists: boolean; readonly state: string | null };
   readonly otherReports: readonly {
     readonly id: number;
@@ -473,10 +440,8 @@ export interface AdminReportDetail {
   }[];
 }
 
-/** An appeal against a decision, as administrators see it. */
 export interface AdminReportAppeal {
   readonly id: number;
-  /** The earliest report of the appealed decision. */
   readonly reportId: number;
   readonly status: AppealStatus;
   readonly statement: string;
@@ -488,12 +453,9 @@ export interface AdminReportAppeal {
   readonly targetLabel: string;
   readonly excerpt: string | null;
   readonly reasons: readonly string[];
-  /** Reports closed by the decision. */
   readonly reportCount: number;
-  /** "overturned" once an appeal was accepted. */
   readonly reportStatus: ReportStatus;
   readonly resolution: UpheldResolution;
-  /** The moderator's reason for the decision (internal). */
   readonly decisionNote: string | null;
   readonly decidedAtOriginal: string;
   readonly decidedByName: string | null;
@@ -507,7 +469,6 @@ export interface ReportReviewModel {
   readonly total: number;
   readonly pageCount: number;
   readonly openCount: number;
-  /** Appeals waiting for a decision, for the tab's badge. */
   readonly pendingAppeals: number;
   readonly selected: AdminReportDetail | null;
   readonly selectedAppeal: AdminReportAppeal | null;
@@ -532,7 +493,6 @@ export const appealDecisionMessages: Record<
   invalid: "This decision could not be understood.",
 };
 
-/** What accepting an appeal does to the content, before the administrator confirms. */
 export function appealRestoreNote(appeal: Pick<AdminReportAppeal, "targetType" | "resolution">): string | null {
   if (appeal.resolution === "user_suspended") {
     return null;

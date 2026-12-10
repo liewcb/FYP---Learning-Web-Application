@@ -17,7 +17,6 @@ function typeLabel(file: File): string {
   return "DOC";
 }
 
-/** Shown under a file before posting; the server checks the same rules again. */
 function fileProblem(file: File): string | null {
   if (!allowedTypes.has(file.type)) return "Not a JPEG, PNG, WebP, PDF or DOCX file";
   if (file.size > forumRules.maxAttachmentBytes) return "Larger than 10 MB";
@@ -34,11 +33,6 @@ function writeInput(element: HTMLInputElement | null, files: readonly File[]) {
   element.files = transfer.files;
 }
 
-/**
- * Supporting files for a new post, listed like the My Documents upload: each
- * chosen file shows its type, name and size and can be removed. Picking more
- * files adds to the list (up to the limit) instead of replacing it.
- */
 export function ForumAttachmentPicker() {
   const [files, setFiles] = useState<File[]>([]);
   const input = useRef<HTMLInputElement>(null);
@@ -54,9 +48,6 @@ export function ForumAttachmentPicker() {
     setFiles(next);
   }
 
-  // React resets the form after every submission. When the post was refused
-  // (for example a short title), put the chosen files back so the student
-  // does not have to pick them again. A successful post remounts this picker.
   useEffect(() => {
     const element = input.current;
     const form = element?.form;

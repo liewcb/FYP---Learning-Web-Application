@@ -11,7 +11,6 @@ import {
   type AdminUsersModel,
 } from "@/models/admin/admin-users.model";
 
-/** View, suspend, reactivate and resize storage for user accounts. */
 export class AdminUsersController {
   constructor(
     private readonly users: AdminUsersRepository,

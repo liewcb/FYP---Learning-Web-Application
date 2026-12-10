@@ -75,7 +75,6 @@ function toDecision(row: DecisionRow): ReportedDecision | null {
   };
 }
 
-/** Table-returning functions come back as an array with one row. */
 function firstRow<T>(data: unknown): T | null {
   return Array.isArray(data) ? ((data[0] as T | undefined) ?? null) : null;
 }

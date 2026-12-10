@@ -1,13 +1,11 @@
 export const adminStorageRequestsPath = "/admin/storage-requests";
 
-/** Extra space a student can ask for in one request (bytes). */
 export const storageRequestAmounts = [
   { label: "+500 MB", bytes: 524_288_000 },
   { label: "+1 GB", bytes: 1_073_741_824 },
   { label: "+2 GB", bytes: 2_147_483_648 },
 ] as const;
 
-/** Highest quota reachable through requests (matches the database). */
 export const maxStorageQuotaBytes = 10_737_418_240;
 
 export const storageRequestRules = { reasonMin: 10, reasonMax: 500, noteMax: 500 } as const;
@@ -32,7 +30,6 @@ export const adminStorageRequestFilterLabels: Record<AdminStorageRequestFilter, 
   all: "All requests",
 };
 
-/** A request as its owner sees it. */
 export interface StorageRequest {
   readonly id: number;
   readonly requestedBytes: number;
@@ -46,7 +43,6 @@ export interface StorageRequest {
   readonly createdAt: string;
 }
 
-/** A request as an administrator reviews it, with live usage. */
 export interface AdminStorageRequest extends StorageRequest {
   readonly userId: string;
   readonly userName: string;
@@ -67,13 +63,10 @@ export interface StoragePageModel {
   readonly usage: StorageUsage;
   readonly requests: readonly StorageRequest[];
   readonly pending: StorageRequest | null;
-  /** Amounts that still fit under the maximum quota. */
   readonly availableAmounts: readonly (typeof storageRequestAmounts)[number][];
-  /** A request decided in the last 14 days, announced at the top of the page. */
   readonly recentDecision: StorageRequest | null;
 }
 
-/** Grant Usage use case messages shown to the student. */
 export const storageDecisionMessages = {
   approved: "Your additional storage request has been approved.", // M2
   rejected: "Your additional storage request has been rejected.", // M3
@@ -81,7 +74,6 @@ export const storageDecisionMessages = {
 
 const recentDecisionMs = 14 * 24 * 60 * 60 * 1000;
 
-/** Newest approved or rejected request reviewed within the last 14 days. */
 export function findRecentDecision(
   requests: readonly StorageRequest[],
   now: Date,
@@ -110,7 +102,6 @@ export interface StorageRequestFormState {
   readonly reason?: string;
 }
 
-/** Outcome codes returned by the storage request database functions. */
 export type StorageRequestOutcome =
   | "created"
   | "cancelled"

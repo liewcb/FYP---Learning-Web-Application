@@ -10,7 +10,6 @@ import {
   type BuddySharedMaterials,
 } from "@/models/peers/buddy-materials.model";
 
-/** Null until the profile is first opened. */
 export type BuddyMaterialsLoad = BuddySharedMaterials | { readonly status: "loading" } | null;
 
 function materialLine(material: BuddySharedMaterial): string {
@@ -19,7 +18,6 @@ function materialLine(material: BuddySharedMaterial): string {
   return [material.subjectName, material.moduleCode, downloads].filter(Boolean).join(" · ");
 }
 
-/** "Shared in the library" on a study-buddy profile. */
 export function BuddySharedMaterialsSection({
   state,
   onRetry,

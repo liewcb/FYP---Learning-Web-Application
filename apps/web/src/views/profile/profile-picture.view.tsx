@@ -22,7 +22,6 @@ interface ProfilePictureProps {
 
 type Busy = "preparing" | "saving" | "removing" | null;
 
-/** A picture picked but not saved yet: an uploaded photo or a preset avatar. */
 type Chosen =
   | { readonly kind: "upload"; readonly blob: Blob; readonly url: string }
   | { readonly kind: "preset"; readonly preset: AvatarPreset; readonly url: string };
@@ -42,7 +41,6 @@ function CameraIcon() {
   );
 }
 
-/** The profile picture on the profile page, with a window to upload one, pick an avatar, or remove it. */
 export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction, presetAction }: ProfilePictureProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -280,7 +278,6 @@ export function ProfilePicture({ initials, avatarUrl, uploadAction, removeAction
                       onClick={() => pickPreset(preset)}
                       disabled={busy === "saving" || busy === "removing"}
                     >
-                      {/* Static vector avatars from public/avatar-presets. */}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} />
                     </button>

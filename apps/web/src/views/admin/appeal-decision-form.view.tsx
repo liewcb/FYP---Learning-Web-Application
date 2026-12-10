@@ -7,14 +7,11 @@ import type { ReportDecisionAction } from "@/views/admin/report-decision-form.vi
 
 interface AppealDecisionFormProps {
   readonly appealId: number;
-  /** What accepting does to the content, if anything. */
   readonly restoreNote: string | null;
-  /** The student is suspended; accepting does not reactivate the account. */
   readonly suspendedName: string | null;
   readonly action: ReportDecisionAction;
 }
 
-/** Accept (reverse the decision) or reject an appeal; the student sees the reply. */
 export function AppealDecisionForm({ appealId, restoreNote, suspendedName, action }: AppealDecisionFormProps) {
   const [state, formAction, pending] = useActionState<ReportDecisionState, FormData>(action, {});
   const [decision, setDecision] = useState<"accept" | "reject" | null>(null);

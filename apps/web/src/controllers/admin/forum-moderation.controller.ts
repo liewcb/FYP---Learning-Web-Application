@@ -12,7 +12,6 @@ import {
 
 const listLimit = 100;
 
-/** Review reported posts and hide, remove or restore forum content. */
 export class ForumModerationController {
   constructor(private readonly forum: ForumModerationRepository) {}
 

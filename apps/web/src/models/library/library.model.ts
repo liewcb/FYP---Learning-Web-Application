@@ -30,7 +30,6 @@ export function isLibraryStatus(value: unknown): value is LibraryStatus {
   return typeof value === "string" && (libraryStatuses as readonly string[]).includes(value);
 }
 
-/** Moderation queues an administrator can open. */
 export const libraryReviewFilters = [
   "pending_review",
   "published",
@@ -72,7 +71,6 @@ export interface LibraryMaterial {
   readonly reviewedAt: string | null;
   readonly publishedAt: string | null;
   readonly archivedAt: string | null;
-  /** Set when the author removed the material. */
   readonly withdrawnAt: string | null;
   readonly withdrawalReason: string | null;
   readonly fileName: string | null;
@@ -121,7 +119,6 @@ export function describeLibraryEvent(event: LibraryEvent): string {
   }
 }
 
-/** Authors are shown by name only when they chose to be discoverable. */
 export function contributorLabel(
   material: Pick<LibraryMaterial, "submittedBy" | "submitterName" | "submitterDiscoverable">,
   viewer: Pick<Viewer, "id" | "role">,
@@ -133,7 +130,6 @@ export function contributorLabel(
   return material.submitterDiscoverable ? material.submitterName : "A student";
 }
 
-/** Opens a library file in the in-page preview (not counted as a download). */
 export function libraryFileHref(materialId: number): string {
   return `/library/${materialId}/file`;
 }
@@ -142,7 +138,6 @@ export function libraryDownloadHref(materialId: number): string {
   return `/library/${materialId}/download`;
 }
 
-/** A material whose file can be previewed: it has a file and was not removed. */
 export function canPreviewLibraryFile(material: {
   readonly fileName: string | null;
   readonly mimeType: string | null;
@@ -192,7 +187,6 @@ export function hasLibraryFilters(filters: LibraryBrowseFilters): boolean {
   return Boolean(filters.query || filters.subject || filters.sort !== "latest");
 }
 
-/** Keeps letters, numbers, spaces, "_" and "-" so the value is safe in a filter. */
 export function librarySearchTerm(raw: string): string {
   return raw
     .replace(/[^\p{L}\p{N}\s_-]/gu, " ")
@@ -211,16 +205,13 @@ export function parseLibraryReviewFilter(value: SearchParamValue): LibraryReview
 export interface LibraryPageModel {
   readonly tab: LibraryTab;
   readonly filters: LibraryBrowseFilters;
-  /** Published materials (browse tab only). */
   readonly materials: readonly LibraryMaterial[];
   readonly subjects: readonly string[];
-  /** The student's own submissions, any status. */
   readonly mine: readonly LibraryMaterial[];
 }
 
 export interface LibraryDetailModel {
   readonly material: LibraryMaterial;
-  /** Only filled in for the student who submitted the material. */
   readonly events: readonly LibraryEvent[];
   readonly isOwner: boolean;
 }
@@ -233,11 +224,9 @@ export interface LibrarySubmittableDocument {
   readonly fileName: string;
   readonly sizeBytes: number;
   readonly mimeType: string;
-  /** Any status can be shared; it is shown so the student knows which copy it is. */
   readonly status: DocumentStatus;
 }
 
-/** Where a submission's file comes from. */
 export type LibrarySubmissionSource = "document" | "upload";
 
 export function parseLibrarySubmissionSource(value: string): LibrarySubmissionSource {
@@ -251,7 +240,6 @@ export interface LibrarySubmitPageModel {
 }
 
 export interface LibrarySubmitFormValues {
-  /** "document" (from My Documents) or "upload" (a new file). */
   readonly source: string;
   readonly documentId: string;
   readonly title: string;
@@ -272,7 +260,6 @@ export interface LibrarySubmitFormState {
 }
 
 export interface LibrarySubmission {
-  /** Null for a file uploaded directly to the library. */
   readonly documentId: number | null;
   readonly title: string;
   readonly description: string;
@@ -285,7 +272,6 @@ export type LibrarySubmissionValidation =
   | { readonly ok: true; readonly value: LibrarySubmission }
   | { readonly ok: false; readonly fieldErrors: LibrarySubmitFieldErrors };
 
-/** "Databases, SQL" -> ["databases", "sql"]; lowercase, unique, trimmed. */
 export function parseLibraryTags(raw: string): string[] {
   const seen = new Set<string>();
   const tags: string[] = [];
@@ -422,7 +408,6 @@ export function validateReviewNote(decision: LibraryDecision, raw: string): Libr
 export interface LibraryReviewFormState {
   readonly error?: string;
   readonly notice?: string;
-  /** Echoed back so a failed decision does not lose the typed reason. */
   readonly note?: string;
 }
 
@@ -440,11 +425,6 @@ export interface LibraryRemovalCopy {
   readonly confirmLabel: string;
 }
 
-/**
- * What the author's remove button says for each status, or null when the
- * material cannot be removed (already archived or removed). The database
- * function withdraw_library_material enforces the same statuses.
- */
 export function libraryRemovalCopy(status: LibraryStatus): LibraryRemovalCopy | null {
   switch (status) {
     case "pending_review":
@@ -475,7 +455,6 @@ export function libraryRemovalCopy(status: LibraryStatus): LibraryRemovalCopy | 
 
 export interface LibraryRemoveFormState {
   readonly error?: string;
-  /** Echoed back so a failed removal does not lose the typed reason. */
   readonly reason?: string;
 }
 
@@ -483,7 +462,6 @@ export type LibraryRemovalReasonValidation =
   | { readonly ok: true; readonly reason: string | null }
   | { readonly ok: false; readonly error: string };
 
-/** The reason is optional; it is kept in the material's history. */
 export function validateRemovalReason(raw: string): LibraryRemovalReasonValidation {
   const reason = raw.trim().replace(/\s+/g, " ");
 
@@ -508,10 +486,6 @@ export type LibraryFileValidation =
   | { readonly ok: true; readonly mimeType: string }
   | { readonly ok: false; readonly error: string };
 
-/**
- * Same file rules as My Documents: one PDF or DOCX up to 25 MB. Some browsers
- * send no type for DOCX files, so the extension is used as a fallback.
- */
 export function validateLibraryFile(file: File | null): LibraryFileValidation {
   if (!file || file.size === 0) {
     return { ok: false, error: "Choose a PDF or DOCX file to upload." };

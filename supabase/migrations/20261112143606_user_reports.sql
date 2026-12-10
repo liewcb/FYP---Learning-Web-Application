@@ -1,25 +1,3 @@
--- Reports
---
--- One model for everything a student can report: another student's profile,
--- a chat message (direct or group), a forum post, a forum comment and a
--- library material. It replaces forum_reports and chat_reports, whose rows
--- are moved here.
---
--- Each report keeps a snapshot of what was reported, taken when it was sent,
--- so moderators see the evidence even after it is edited or deleted. For a
--- chat message the snapshot includes the few messages before it that the
--- reporter could see, as context.
---
--- Administrators decide a report from the Report review page: no violation,
--- remove the content, suspend the account, or both. A decision closes every
--- open report about the same thing, notifies each reporter and writes an
--- admin_audit_events row. Suspension itself goes through the web server
--- (it also blocks sign-in), which suspends first and then records the
--- decision here.
---
--- Students may read their own reports (not the moderator's identity or
--- internal note) and create them only through submit_report().
-
 create table public.reports (
   id bigint generated always as identity primary key,
   reporter_id uuid not null references public.profiles (id) on delete cascade,
@@ -255,11 +233,6 @@ revoke execute on function private.close_reports(text, bigint, uuid, bigint, tex
 
 -- Reporting ------------------------------------------------------------------
 
--- p_target_type: user (p_target_user) | chat_message | forum_thread |
--- forum_comment | library_material (p_target_id). p_conversation adds the
--- recent messages of that chat to a profile report made from a chat.
--- Returns: reported | duplicate | not_found | own_content | invalid |
---          rate_limited | unauthenticated
 create or replace function public.submit_report(
   p_target_type text,
   p_target_id bigint,
@@ -452,9 +425,6 @@ begin
 end;
 $$;
 
--- The chat's contact-info "Report" now files a profile report with the
--- chat's recent messages as context. It still blocks when asked.
--- Returns: reported | duplicate | invalid | not_found | unauthenticated
 create or replace function public.report_chat(
   p_conversation bigint,
   p_reason text,
@@ -665,12 +635,6 @@ begin
 end;
 $$;
 
--- p_decision: no_violation | remove_content | suspend_user | remove_and_suspend.
--- The web server suspends the account first (it also blocks sign-in), so a
--- decision that suspends requires the account to be suspended already.
--- Returns: resolved | not_found | already_resolved | invalid |
---          not_applicable | not_suspended | reason_required
--- removed_path: a removed chat attachment, for the server to delete.
 create or replace function public.admin_resolve_report(
   p_report bigint,
   p_decision text,
@@ -909,11 +873,6 @@ where cr.status <> 'pending' or cr.id = (
 
 drop table public.forum_reports;
 drop table public.chat_reports;
-
--- Forum moderation reads the new table ---------------------------------------------
--- The bodies below are those of the admin_operations migration with
--- forum_reports replaced by reports; acting on a post also notifies its
--- reporters.
 
 create or replace function public.admin_list_forum_threads(
   p_status text default null,

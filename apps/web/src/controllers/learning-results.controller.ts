@@ -2,7 +2,6 @@ import type { LearningResultsRepository } from "@/interfaces/repositories/learni
 import type { SavedContentAnalysis } from "@/models/analysis/content-analysis.model";
 import type { SavedQuiz, SavedQuizSummary } from "@/models/quiz/quiz.model";
 
-/** Coordinates the saved, student-visible output of the AI modules. */
 export class LearningResultsController {
   constructor(private readonly results: LearningResultsRepository) {}
 

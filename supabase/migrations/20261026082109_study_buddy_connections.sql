@@ -1,12 +1,3 @@
--- Study buddy (peer connection) module
---
--- Students discover each other through ranked recommendations and username
--- search, then connect with a request that the other student accepts.
--- Admin accounts, suspended accounts and students who turned off "Show me in
--- peer search" are never offered. The browser may only read its own
--- connections; every write goes through the functions below so the rules
--- cannot be bypassed through the Data API.
-
 create table public.peer_connections (
   id bigint generated always as identity primary key,
   requester_id uuid not null references public.profiles (id) on delete cascade,
@@ -67,10 +58,6 @@ as $$
   end;
 $$;
 
--- Every active student the viewer could see, with a 0-100 match score:
---   same major +40, same year +20 (one year apart +10),
---   +10 per shared interest (max 30), compatible study mode +5,
---   at least one shared study time +5.
 create or replace function private.study_buddy_candidates(p_viewer uuid)
 returns table (
   id uuid,

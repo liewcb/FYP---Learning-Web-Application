@@ -1,12 +1,5 @@
-/**
- * Loose text search for the original-file viewers. A file's own text rarely
- * matches the extracted text exactly (line breaks, hyphenation, spacing,
- * curly quotes), so only letters and digits are compared, lower-cased.
- */
-
 const wordChar = /[\p{L}\p{N}]/u;
 
-/** The letters and digits of `text`, lower-cased. */
 export function looseText(text: string): string {
   let loose = "";
 
@@ -19,10 +12,6 @@ export function looseText(text: string): string {
   return loose;
 }
 
-/**
- * What to look for, best first: all the words, then (for a long sentence,
- * which may run over a page break or differ further on) its first words.
- */
 export function searchCandidates(query: string): string[] {
   const words = query.trim().split(/\s+/).filter(Boolean);
   const candidates = [looseText(query)];
@@ -38,18 +27,12 @@ export function searchCandidates(query: string): string[] {
   return [...new Set(candidates.filter((candidate) => candidate.length > 0))];
 }
 
-/** Part of one piece of text (a PDF text run, a DOM text node), by UTF-16 offsets. */
 export interface PieceRange {
   readonly piece: number;
   readonly from: number;
   readonly to: number;
 }
 
-/**
- * Every match of `needle` (from looseText) in the pieces read as one text.
- * Each match is the part of each piece it covers, spaces and punctuation
- * between its letters included.
- */
 export function findInPieces(pieces: readonly string[], needle: string): PieceRange[][] {
   if (!needle) {
     return [];

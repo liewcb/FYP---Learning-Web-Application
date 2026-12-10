@@ -32,18 +32,15 @@ export interface Profile {
   readonly updatedAt: string;
 }
 
-/** The signed-in person, as shown in navigation and headers. */
 export interface Viewer {
   readonly id: string;
   readonly email: string;
   readonly displayName: string;
   readonly initials: string;
-  /** Link to their profile picture, or null to show initials. */
   readonly avatarUrl: string | null;
   readonly role: UserRole;
 }
 
-/** Owner-only account fields, read through get_my_account(). */
 export interface AccountSummary {
   readonly status: AccountStatus;
   readonly suspendedAt: string | null;
@@ -70,7 +67,6 @@ export type ProfileUpdateOutcome =
   | { readonly status: "saved" }
   | { readonly status: "failed"; readonly reason: "username_taken" | "unavailable" };
 
-/** Raw values submitted by the profile form. */
 export interface ProfileFormValues extends StudyProfileFormValues {
   readonly fullName: string;
   readonly username: string;

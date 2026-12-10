@@ -13,17 +13,14 @@ export interface AuthUser {
   readonly id: string;
   readonly email: string;
   readonly fullName: string;
-  /** From the verified session token: "aal2" once the 6-digit code was entered. */
   readonly assuranceLevel: AssuranceLevel | null;
 }
 
-/** What Supabase Auth needs to sign someone in. */
 export interface EmailCredentials {
   readonly email: string;
   readonly password: string;
 }
 
-/** What the login form collects: a username or an email address. */
 export interface SignInFormValues {
   readonly identifier: string;
   readonly password: string;
@@ -33,7 +30,6 @@ export interface SignInFormValues {
 export interface SignInFormState {
   readonly error?: string;
   readonly notice?: string;
-  /** True when the account is locked, so the form can offer a reset link. */
   readonly locked?: boolean;
   readonly fieldErrors?: Partial<Record<"identifier" | "password", string>>;
   readonly values?: { readonly identifier: string; readonly remember?: boolean };
@@ -53,7 +49,6 @@ export interface SignUpFormValues extends StudyProfileFormValues {
   readonly confirmPassword: string;
 }
 
-/** Fields on the first ("Account") step of the sign-up form. */
 export const signUpAccountFields = [
   "fullName",
   "username",
@@ -67,7 +62,6 @@ export type SignUpAccountField = (typeof signUpAccountFields)[number];
 export type SignUpFieldErrors = StudyProfileErrors &
   Partial<Record<SignUpAccountField, string>>;
 
-/** Passwords are never echoed back to the browser. */
 export type SignUpEchoValues = Omit<SignUpFormValues, "password" | "confirmPassword">;
 
 export interface SignUpFormState {
@@ -77,9 +71,7 @@ export interface SignUpFormState {
   readonly values?: SignUpEchoValues;
 }
 
-/** Whether a username or email can be used for a new account. */
 export interface AvailabilityCheck {
-  /** null when the check itself failed; sign-up checks again on submit. */
   readonly available: boolean | null;
   readonly message: string;
 }
@@ -100,7 +92,6 @@ export type AuthFailureReason =
   | "unavailable";
 
 export type SignInOutcome =
-  /** secondStep: the account has an authenticator app, so a code is needed next. */
   | { readonly status: "signed_in"; readonly secondStep: boolean }
   | { readonly status: "failed"; readonly reason: AuthFailureReason };
 
@@ -168,7 +159,6 @@ export function normaliseEmail(value: string): string {
   return value.trim().toLowerCase();
 }
 
-/** Anything containing "@" is treated as an email, otherwise a username. */
 export function isEmailIdentifier(identifier: string): boolean {
   return identifier.includes("@");
 }
@@ -223,10 +213,6 @@ export type SignUpValidation =
 
 export type SignUpAccountValues = Pick<SignUpFormValues, SignUpAccountField>;
 
-/**
- * Checks only the first ("Account") step. Pure, so the browser can run it
- * before moving to the next step and the server runs the same rules again.
- */
 export function validateSignUpAccount(
   values: SignUpAccountValues,
 ): Partial<Record<SignUpAccountField, string>> {

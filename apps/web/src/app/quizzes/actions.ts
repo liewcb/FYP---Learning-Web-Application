@@ -60,11 +60,6 @@ export async function generateQuizAction(
   return result;
 }
 
-/**
- * Grades and stores an attempt for a saved quiz. Grading happens in the
- * database against private answer keys, so the browser never sees the key
- * before the student submits.
- */
 export async function submitQuizAttemptAction(
   quizId: number,
   answers: Record<string, string>,
@@ -90,7 +85,6 @@ export async function submitQuizAttemptAction(
   return outcome;
 }
 
-/** "Quiz me on this section" from a study guide; opens the new quiz. */
 export async function generateSectionQuizAction(
   _previous: SectionQuizFormState,
   formData: FormData,

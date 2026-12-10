@@ -5,11 +5,6 @@ import {
   validateUsername,
 } from "@/models/profile/study-profile.model";
 
-/**
- * Turns what the user typed (username or email) into the account email.
- * Returns null for a username that does not exist; callers must treat that
- * exactly like a wrong password so usernames cannot be discovered.
- */
 export async function resolveLoginEmail(
   usernames: UsernameDirectory,
   identifier: string,

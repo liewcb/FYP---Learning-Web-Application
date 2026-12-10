@@ -34,11 +34,6 @@ function redirectWithCookies(
   return redirect;
 }
 
-/**
- * Refreshes the Supabase session cookie on every request and redirects based
- * on whether the visitor is signed in. Server Components cannot write cookies,
- * so this is where expired access tokens get refreshed.
- */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const persistent = isPersistentSession(

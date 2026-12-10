@@ -11,14 +11,9 @@ import type { ForumFollowTopicAction } from "@/views/forum/forum-topics.view";
 
 interface ForumTopicPickerProps {
   readonly popularTopics: readonly ForumTopicCount[];
-  /** Follows every selected topic at once. */
   readonly action: ForumFollowTopicAction;
 }
 
-/**
- * First visit to For you: the student picks the topics their feed is built
- * from, like choosing interests when joining YouTube or Instagram.
- */
 export function ForumTopicPicker({ popularTopics, action }: ForumTopicPickerProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [selected, setSelected] = useState<string[]>([]);

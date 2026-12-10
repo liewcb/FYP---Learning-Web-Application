@@ -148,9 +148,6 @@ export async function createAdminController(): Promise<AdminController> {
   );
 }
 
-// Admin modules run with the admin's own session: every admin_* database
-// function re-checks the caller's role, so a stolen form post cannot act as
-// an administrator. Only the Auth ban uses the secret key.
 export async function createAdminUsersController(): Promise<AdminUsersController> {
   const supabase = await createClient();
 

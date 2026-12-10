@@ -2,10 +2,6 @@
 
 import { useState } from "react";
 
-/**
- * A profile picture laid over the initials around it. The initials stay
- * when there is no picture, or when it cannot be loaded.
- */
 export function AvatarImage({ url }: { readonly url: string | null | undefined }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
 
@@ -29,13 +25,11 @@ export function AvatarImage({ url }: { readonly url: string | null | undefined }
 }
 
 interface AvatarProps {
-  /** The avatar's size and colours, e.g. "chat-avatar large". */
   readonly className: string;
   readonly initials: string;
   readonly url?: string | null;
 }
 
-/** A person's picture, or their initials. Decorative: the name is always shown beside it. */
 export function Avatar({ className, initials, url }: AvatarProps) {
   return (
     <span className={url ? `${className} has-avatar` : className} aria-hidden="true">

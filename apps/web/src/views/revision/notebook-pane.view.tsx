@@ -25,7 +25,6 @@ import {
 
 export type NotebookTab = "notes" | "tools";
 
-/** Limits the notes list to one passage, after its note count is clicked. */
 export interface PassageFilter {
   readonly documentId: number;
   readonly start: number;
@@ -44,14 +43,12 @@ interface NotebookPaneProps {
   readonly onOpenNote: (note: StudyNote) => void;
   readonly onCloseNote: () => void;
   readonly onNewNote: () => void;
-  /** Resolves to an error message, or null once saved. */
   readonly onSaveNote: (noteId: number, title: string, body: string) => Promise<string | null>;
   readonly onDeleteNote: (note: StudyNote) => void;
   readonly onOpenPassage: (documentId: number, sentence: number) => void;
   readonly onClearPassageFilter: () => void;
   readonly onAnalyse: () => void;
   readonly onFindTerm: (term: string) => void;
-  /** Opens the document's full saved analysis. */
   readonly onReadAnalysis: () => void;
   readonly onTakeQuiz: (quiz: RevisionQuiz) => void;
 }

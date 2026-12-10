@@ -17,20 +17,10 @@ export const documentUploadRules = {
 } as const;
 
 export const documentProcessingRules = {
-  /**
-   * A document left in "processing" this long belongs to a crashed worker and
-   * may be retried. Keep in sync with STALE_PROCESSING_AFTER in the AI service.
-   */
   staleAfterMs: 10 * 60 * 1000,
-  /**
-   * The upload itself starts extraction. A document still "uploaded" after this
-   * long was missed (for example, the AI service was offline) and is restarted
-   * automatically the next time the student opens their documents.
-   */
   resumeUploadAfterMs: 30 * 1000,
 } as const;
 
-/** Input limits shared by the content-analysis and quiz-generation contracts. */
 export const aiSentenceLimits = {
   maxSentences: 500,
   maxCharacters: 100_000,
@@ -65,7 +55,6 @@ export interface DocumentProcessFormState {
   readonly notice?: string;
 }
 
-/** Response of the AI service's POST /documents/process contract. */
 export interface DocumentProcessingResult {
   readonly document_id: number;
   readonly status: "ready";
@@ -147,7 +136,6 @@ export interface CreateDocumentInput {
   readonly sizeBytes: number;
 }
 
-/** Lightweight statistics about the stored extraction result. */
 export interface DocumentContentSummary {
   readonly sentenceCount: number;
   readonly wordCount: number;
@@ -156,7 +144,6 @@ export interface DocumentContentSummary {
   readonly warnings: readonly string[];
 }
 
-/** Cleaned text and sentences used by content analysis and quiz generation. */
 export interface DocumentContent extends DocumentContentSummary {
   readonly documentId: number;
   readonly text: string;
@@ -165,7 +152,6 @@ export interface DocumentContent extends DocumentContentSummary {
   readonly extractedAt: string;
 }
 
-/** Extracted text prepared to be reused by the analysis and quiz modules. */
 export interface DocumentStudySource {
   readonly id: number;
   readonly title: string;
@@ -174,7 +160,6 @@ export interface DocumentStudySource {
   readonly sentenceCount: number;
 }
 
-/** A ready document that a student can select as an AI input source. */
 export interface DocumentStudySourceOption {
   readonly id: number;
   readonly title: string;
@@ -191,7 +176,6 @@ export interface DocumentRecord extends CreateDocumentInput {
   readonly content: DocumentContentSummary | null;
 }
 
-/** What the Manage documents tab needs; storage paths stay on the server. */
 export interface ManagedDocumentSummary {
   readonly id: number;
   readonly title: string;
@@ -207,10 +191,6 @@ export interface ManagedDocumentSummary {
   readonly awaitingExtraction: boolean;
 }
 
-/**
- * Keep the first sentences that fit the AI service input limits. Sentences are
- * stored in reading order, so this preserves the start of the material.
- */
 export function limitSentencesForAi(
   sentences: readonly string[],
 ): readonly string[] {
@@ -271,12 +251,10 @@ export class LearningDocument {
     );
   }
 
-  /** True while extraction is queued or running, so pages keep checking. */
   isAwaitingExtraction(): boolean {
     return this.status === "uploaded" || this.status === "processing";
   }
 
-  /** Extraction never started, or its worker crashed; restart it without asking. */
   needsAutomaticProcessing(now: Date = new Date()): boolean {
     if (this.status === "uploaded") {
       return (
@@ -296,7 +274,6 @@ export class LearningDocument {
     );
   }
 
-  /** The AI service may still be writing results, so the record must stay. */
   canBeDeleted(now: Date = new Date()): boolean {
     return this.status !== "processing" || this.isProcessingStale(now);
   }
@@ -320,14 +297,12 @@ export class LearningDocument {
   }
 }
 
-/** How the original file is shown in the browser. */
 export type OriginalFileKind = "pdf" | "docx";
 
 export function originalFileKind(mimeType: string): OriginalFileKind {
   return mimeType === "application/pdf" ? "pdf" : "docx";
 }
 
-/** Opens the student's own file for viewing (not downloading). */
 export function documentFileHref(documentId: number): string {
   return `/documents/${documentId}/file`;
 }

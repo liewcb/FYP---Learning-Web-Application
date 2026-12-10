@@ -1,10 +1,3 @@
-/**
- * Whether other students are shown the viewer in study-buddy recommendations
- * and search (profiles.is_discoverable). A hidden student can still look for
- * others and keeps their buddies, chats and groups; nobody new can send them
- * a request. Students switch it on and off themselves, as often as they like.
- */
-
 export interface BuddyVisibilityState {
   readonly error?: string;
 }

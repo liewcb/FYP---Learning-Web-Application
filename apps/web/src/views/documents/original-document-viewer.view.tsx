@@ -6,19 +6,15 @@ import type { OriginalFileKind } from "@/models/document/document.model";
 import { useDocumentViewers } from "@/views/documents/document-viewers-context.view";
 
 interface OriginalDocumentViewerProps {
-  /** Same-site link that checks access and opens the file (see /documents/[id]/file). */
   readonly fileHref: string;
   readonly downloadHref: string;
   readonly kind: OriginalFileKind;
   readonly title: string;
-  /** Words to find in the file; a new object finds the next match. */
   readonly find?: { readonly query: string } | null;
 }
 
-/** Where the last search found its words: a PDF page, true for Word, or nowhere. */
 type FindResult = { readonly query: string; readonly page: number | true | null };
 
-/** Key points are whole sentences; the toolbar shows their start. */
 function shortQuery(query: string): string {
   const trimmed = query.trim();
 
@@ -32,7 +28,6 @@ type FileState =
 
 const zoomSteps = [0.75, 1, 1.25, 1.5, 2] as const;
 
-/** The original PDF or Word file, as it looks, with page and zoom controls for PDFs. */
 export function OriginalDocumentViewer({ fileHref, downloadHref, kind, title, find = null }: OriginalDocumentViewerProps) {
   const viewers = useDocumentViewers();
   const [file, setFile] = useState<FileState>({ status: "loading" });

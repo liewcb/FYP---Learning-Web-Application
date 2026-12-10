@@ -1,42 +1,22 @@
 import { studySectionHref } from "@/models/analysis/content-analysis.model";
 
-/**
- * Study recommendations (Take Quiz use case, steps 8-10).
- *
- * After an attempt, every question is linked to the topic it was generated
- * from: its grounding sentences are matched against the sentences that
- * content analysis grouped into each topic. Topic accuracy then shows the
- * student's strengths and weaknesses, and simple rules turn the score into
- * next steps. No extra AI call is needed, so the recommendation is instant
- * and explainable.
- */
-
 export type MasteryLevel = "mastered" | "on_track" | "needs_review";
 
-/** Score bands for the advice. */
 export const masteryThresholds = { mastered: 85, onTrack: 60 } as const;
-/** A topic below this accuracy is listed as one to revise. */
 export const weakTopicThreshold = 70;
 
 export interface RecommendationQuestion {
   readonly position: number;
   readonly isCorrect: boolean;
-  /** Text of the sentences the question was generated from. */
   readonly sourceSentences: readonly string[];
-  /** Positions in the sentence list sent to the generator (older quizzes only have these). */
   readonly sourceSentenceIndexes: readonly number[];
 }
 
 export interface RecommendationTopic {
   readonly label: string;
-  /** The study-guide section that explains this topic, when there is one. */
   readonly section?: {
     readonly index: number;
     readonly title: string;
-    /**
-     * False when the document was analysed again after this quiz: the section
-     * numbers no longer match the study guide shown, so no link is offered.
-     */
     readonly current: boolean;
   };
   readonly keywords: readonly string[];
@@ -44,31 +24,24 @@ export interface RecommendationTopic {
   readonly sentences: readonly string[];
 }
 
-/** What the recommendation needs to know about the quiz's source material. */
 export interface RecommendationContext {
   readonly quizId: number;
   readonly documentId: number;
   readonly topics: readonly RecommendationTopic[];
-  /** Important sentences from content analysis, most important first. */
   readonly importantSentences: readonly string[];
-  /** Sentence count of the analysis, used to trust index matching on older quizzes. */
   readonly analysisSentenceCount: number | null;
-  /** Score of the previous attempt at the same quiz, if any. */
   readonly previousPercentage: number | null;
 }
 
 export interface TopicPerformance {
-  /** The study-guide section title when known, otherwise the NLP topic label. */
   readonly label: string;
   readonly topicIndex: number;
   readonly sectionIndex: number | null;
-  /** Opens the matching study-guide section. */
   readonly reviseHref: string | null;
   readonly keywords: readonly string[];
   readonly correct: number;
   readonly total: number;
   readonly percentage: number;
-  /** Sentences worth re-reading for this topic. */
   readonly keySentences: readonly string[];
 }
 
@@ -79,7 +52,6 @@ export interface StudyRecommendation {
   readonly steps: readonly string[];
   readonly weakTopics: readonly TopicPerformance[];
   readonly strongTopics: readonly TopicPerformance[];
-  /** Every topic the attempt touched, used for study-guide section progress. */
   readonly topicResults: readonly TopicPerformance[];
   readonly missedPositions: readonly number[];
   readonly links: {
@@ -89,7 +61,6 @@ export interface StudyRecommendation {
   };
 }
 
-/** Take Quiz use case messages. */
 export const quizSavedNotice = "Quiz result and performance history saved successfully."; // M1
 export const recommendationNotice =
   "Quiz completed. Your result and study recommendation are displayed below."; // M2
@@ -112,7 +83,6 @@ export function masteryLevel(percentage: number): MasteryLevel {
   return "needs_review";
 }
 
-/** Index of the topic a question came from, or null when it cannot be told. */
 export function topicForQuestion(
   question: RecommendationQuestion,
   topics: readonly RecommendationTopic[],
@@ -220,7 +190,6 @@ function topicPerformance(
   });
 }
 
-/** Rule-based recommendation from one graded attempt. */
 export function buildStudyRecommendation(
   questions: readonly RecommendationQuestion[],
   percentage: number,

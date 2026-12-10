@@ -17,21 +17,16 @@ export function isHighlightColour(value: unknown): value is HighlightColour {
 }
 
 export const highlightRules = {
-  /** Also enforced by the database. */
   maxPerDocument: 1000,
-  /** Highlights removed in one request (a passage's worth). */
   maxRemovedAtOnce: 200,
-  /** Largest sentence index or character offset accepted. */
   maxIndex: 1_000_000,
 } as const;
 
-/** A place in a document's text: a sentence, and a character in it as the reader shows it. */
 export interface TextPoint {
   readonly sentence: number;
   readonly offset: number;
 }
 
-/** Text from `start` up to, but not including, `end`; it may cross sentences and passages. */
 export interface TextRange {
   readonly start: TextPoint;
   readonly end: TextPoint;
@@ -65,7 +60,6 @@ function parsePoint(value: unknown): TextPoint | null {
   return valid(sentence) && valid(offset) ? { sentence, offset } : null;
 }
 
-/** A range sent by the browser, or null when it is not a non-empty range. */
 export function parseTextRange(value: unknown): TextRange | null {
   if (typeof value !== "object" || value === null) {
     return null;
@@ -78,7 +72,6 @@ export function parseTextRange(value: unknown): TextRange | null {
   return from && to && comparePoints(from, to) < 0 ? { start: from, end: to } : null;
 }
 
-/** The highlights touching each sentence, in the order given (later ones are drawn on top). */
 export function highlightsBySentence(highlights: readonly StudyHighlight[]): Map<number, StudyHighlight[]> {
   const bySentence = new Map<number, StudyHighlight[]>();
 
@@ -103,10 +96,6 @@ export interface HighlightSegment {
   readonly highlight: StudyHighlight | null;
 }
 
-/**
- * Splits a sentence of `length` characters into plain and highlighted pieces.
- * Where highlights overlap, the one later in the list wins.
- */
 export function sentenceSegments(
   sentence: number,
   length: number,
@@ -155,10 +144,6 @@ export function sentenceSegments(
   return segments;
 }
 
-/**
- * The highlight drawn over the space between a sentence (of `length`
- * characters) and the next one: the newest that covers both sides, if any.
- */
 export function joinHighlight(
   sentence: number,
   length: number,
@@ -179,7 +164,6 @@ export function joinHighlight(
   return top;
 }
 
-/** Each sentence's text as the reader shows it (headings are trimmed). */
 export function readerSentenceTexts(blocks: readonly ReaderBlock[]): Map<number, string> {
   const texts = new Map<number, string>();
 
@@ -196,7 +180,6 @@ export function readerSentenceTexts(blocks: readonly ReaderBlock[]): Map<number,
   return texts;
 }
 
-/** The words inside a range, on one line. */
 export function rangeText(texts: ReadonlyMap<number, string>, range: TextRange): string {
   const parts: string[] = [];
 
@@ -214,10 +197,6 @@ export function rangeText(texts: ReadonlyMap<number, string>, range: TextRange):
   return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
-/**
- * The range without spaces at either end (a double-click also selects the
- * space after a word), or null when it holds no words at all.
- */
 export function trimRange(texts: ReadonlyMap<number, string>, range: TextRange): TextRange | null {
   const textOf = (sentence: number) => texts.get(sentence) ?? "";
   let start = range.start;
@@ -248,7 +227,6 @@ export function trimRange(texts: ReadonlyMap<number, string>, range: TextRange):
   return comparePoints(start, end) < 0 ? { start, end } : null;
 }
 
-/** The first sentence of the passage that holds `sentence`, or null for a heading. */
 export function passageStartFor(blocks: readonly ReaderBlock[], sentence: number): number | null {
   for (const block of blocks) {
     if (

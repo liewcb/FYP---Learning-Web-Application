@@ -1,8 +1,3 @@
-/**
- * Profile pictures: small square images in the private `avatars` bucket, or
- * one of the preset avatars (stored as "preset:<id>", see avatar-presets.ts).
- */
-
 import { avatarPresetSrc, parsePresetAvatarPath } from "@/models/profile/avatar-presets";
 
 export const avatarTypes = ["image/webp", "image/jpeg", "image/png"] as const;
@@ -10,11 +5,8 @@ export const avatarTypes = ["image/webp", "image/jpeg", "image/png"] as const;
 export type AvatarType = (typeof avatarTypes)[number];
 
 export const avatarRules = {
-  /** The picture as stored: the browser shrinks it to this square first. */
   pixels: 256,
-  /** Largest stored picture; also the bucket's limit. */
   maxBytes: 1_048_576,
-  /** Largest photo a student may pick before it is shrunk. */
   maxSourceBytes: 15 * 1_048_576,
 } as const;
 
@@ -27,7 +19,6 @@ export const avatarExtensions: Readonly<Record<AvatarType, string>> = {
 const uuid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const avatarPathPattern = new RegExp(`^(${uuid})/(${uuid})\\.(webp|jpg|png)$`);
 
-/** A stored picture's path, <owner id>/<random id>.<extension>, or null. */
 export function parseAvatarPath(value: unknown): { readonly ownerId: string; readonly path: string } | null {
   if (typeof value !== "string") {
     return null;
@@ -38,11 +29,6 @@ export function parseAvatarPath(value: unknown): { readonly ownerId: string; rea
   return match ? { ownerId: match[1], path: value } : null;
 }
 
-/**
- * Where a profile picture is shown from. Uploads use a same-site link (see
- * app/avatars/[owner]/[file]); each upload has a new name, so the link never
- * changes what it shows and the browser may keep it. Presets are static files.
- */
 export function avatarHref(path: string | null | undefined): string | null {
   const preset = parsePresetAvatarPath(path);
 
@@ -53,7 +39,6 @@ export function avatarHref(path: string | null | undefined): string | null {
   return parseAvatarPath(path) ? `/avatars/${path}` : null;
 }
 
-/** The picture's real format, from its first bytes, whatever its name says. */
 export function detectAvatarType(bytes: Uint8Array): AvatarType | null {
   const startsWith = (...values: number[]) => values.every((value, index) => bytes[index] === value);
 

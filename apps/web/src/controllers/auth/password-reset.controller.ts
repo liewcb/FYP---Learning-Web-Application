@@ -19,10 +19,6 @@ export type NewPasswordPage =
   | { readonly status: "ready"; readonly email: string }
   | { readonly status: "expired" };
 
-/**
- * Link-based reset: the email link lands on /auth/confirm, which starts a
- * short recovery session and sends the user to /reset-password.
- */
 export class PasswordResetController {
   constructor(
     private readonly auth: AuthService,
@@ -30,10 +26,6 @@ export class PasswordResetController {
     private readonly attempts: LoginAttemptStore,
   ) {}
 
-  /**
-   * Emails a reset link. The reply is the same whether or not the account
-   * exists, and the resolved email never leaves the server.
-   */
   async requestLink(
     rawIdentifier: string,
     origin: string,
@@ -89,10 +81,6 @@ export class PasswordResetController {
       : { status: "expired" };
   }
 
-  /**
-   * Sets the new password, clears any login lock, then signs out everywhere
-   * so the user logs in again with the new password.
-   */
   async setNewPassword(
     values: NewPasswordFormValues,
   ): Promise<AuthActionResult<NewPasswordFormState>> {

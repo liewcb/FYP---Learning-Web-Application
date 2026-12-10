@@ -1,14 +1,3 @@
--- Quiz attempts: trusted grading, score history and post-attempt review.
---
--- Answer keys live in private.quiz_answer_keys and are never exposed through
--- the Data API. Students therefore cannot grade themselves. These SECURITY
--- DEFINER functions grade a submitted attempt on the database side and only
--- reveal the correct answers for attempts that the caller has already
--- submitted.
-
--- Mirrors normaliseAnswer() in apps/web/src/models/quiz/quiz.model.ts so the
--- web preview and the stored grade always agree. Punctuation becomes a
--- space, so "fault-tree" matches "fault tree".
 create or replace function private.normalise_quiz_answer(p_value text)
 returns text
 language sql

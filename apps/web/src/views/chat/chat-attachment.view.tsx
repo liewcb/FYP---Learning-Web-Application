@@ -21,10 +21,6 @@ interface ChatAttachmentViewProps {
   readonly onSaveToDocuments: () => void;
 }
 
-/**
- * A shared file. Clicking it asks where to keep it: a private copy in
- * My Documents, or a download to this device.
- */
 export function ChatAttachmentView({
   messageId,
   attachment,

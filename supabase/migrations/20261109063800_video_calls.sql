@@ -1,16 +1,3 @@
--- Video calls
---
--- A call belongs to a direct or group chat. Anyone who may send in that chat
--- can start one or join the one in progress; starting posts a "call_started"
--- event message, so open chats show it through Realtime, and notifies the
--- other members. Members can also invite individual study buddies who are
--- not in the chat. Chat members plus invited students never exceed five, and
--- the media server refuses a sixth participant as well.
---
--- Audio and video go through LiveKit, never through this database. The web
--- server checks access here before it signs a short-lived LiveKit token, and
--- marks a call ended (with the service role) once its room is empty.
-
 create table public.video_calls (
   id bigint generated always as identity primary key,
   conversation_id bigint not null references public.chat_conversations (id) on delete cascade,
@@ -109,9 +96,6 @@ where video_call_id is not null;
 
 -- Helpers ---------------------------------------------------------------------
 
--- Whether a student may send in a chat right now: the same rules as
--- list_my_chats.can_send (buddies and not blocked, or a current member of a
--- group that still exists).
 create or replace function private.can_use_chat(p_conversation bigint, p_user uuid)
 returns boolean
 language sql
@@ -165,9 +149,6 @@ revoke execute on function private.can_join_call(bigint, uuid) from public, anon
 
 -- Calls -----------------------------------------------------------------------
 
--- Returns the chat's call in progress, or starts one when p_start is true.
--- Returns: started | joined | none | not_allowed | rate_limited |
---          unauthenticated
 create or replace function public.open_video_call(p_conversation bigint, p_start boolean)
 returns table (outcome text, opened_call_id bigint)
 language plpgsql
@@ -239,9 +220,6 @@ begin
 end;
 $$;
 
--- A chat member invites one of their study buddies who is not in the chat.
--- Returns: invited | not_found | ended | not_allowed | not_buddies |
---          already_in | full | unauthenticated
 create or replace function public.invite_to_video_call(p_call bigint, p_invitee uuid)
 returns text
 language plpgsql

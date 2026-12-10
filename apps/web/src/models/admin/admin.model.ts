@@ -11,7 +11,6 @@ export interface AdminSection {
   readonly label: string;
   readonly description: string;
   readonly icon: string;
-  /** False while the module is still a placeholder. */
   readonly ready: boolean;
 }
 
@@ -32,7 +31,6 @@ export interface AdminDashboardModel {
   readonly stats: readonly AdminStat[];
   readonly sections: readonly AdminSection[];
   readonly alerts: readonly MonitoringAlert[];
-  /** Set when live figures could not be loaded. */
   readonly loadError?: string;
 }
 

@@ -6,7 +6,6 @@ import type { SubmitReport } from "@/views/reports/report-button.view";
 
 const ReportActionContext = createContext<SubmitReport | null>(null);
 
-/** Lets a route supply the report action once for every Report button inside it. */
 export function ReportActionProvider({
   action,
   children,

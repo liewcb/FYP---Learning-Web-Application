@@ -87,7 +87,6 @@ function reviewItem(row: ReviewRow): QuizReviewItem {
   };
 }
 
-/** Supabase adapter for graded quiz attempts. Runs with the student's session. */
 export class SupabaseQuizAttemptRepository implements QuizAttemptRepository {
   constructor(private readonly supabase: SupabaseClient) {}
 

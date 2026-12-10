@@ -42,7 +42,6 @@ import {
   NotePlusIcon,
 } from "@/views/revision/revision-icons.view";
 
-/** Where the reader should scroll next; `key` changes to repeat a jump. */
 export interface ReaderFocus {
   readonly sentence: number;
   readonly flash: boolean;
@@ -53,13 +52,10 @@ interface ReaderPaneProps {
   readonly reader: ReaderDocument | null;
   readonly loading: boolean;
   readonly hasSources: boolean;
-  /** Notes linked to each passage, by its first sentence. */
   readonly noteCounts: ReadonlyMap<number, number>;
   readonly progressPercent: number;
   readonly focus: ReaderFocus | null;
-  /** The original file is shown instead of the text. */
   readonly showOriginal: boolean;
-  /** Words to find in the original file (a study tool's key term). */
   readonly originalFind: { readonly query: string } | null;
   readonly onToggleOriginal: () => void;
   readonly onHighlight: (range: TextRange, colour: HighlightColour) => void;
@@ -68,20 +64,16 @@ interface ReaderPaneProps {
   readonly onAddNote: (start: number, text: string) => void;
   readonly onNewNote: () => void;
   readonly onShowNotes: (start: number) => void;
-  /** Reports the first passage in view, or the last sentence at the very end. */
   readonly onProgress: (sentence: number) => void;
 }
 
 const flashMs = 1800;
 const bottomTolerancePx = 12;
-/** Room the toolbar needs above the text before it is shown below instead. */
 const toolbarRoomPx = 64;
-/** Half the toolbar's width, so it stays inside the column. */
 const toolbarHalfWidthPx = 150;
 
 type SentenceHighlights = ReadonlyMap<number, readonly StudyHighlight[]>;
 
-/** A sentence's text, with its highlights drawn in. */
 function SentenceText({
   index,
   text,
@@ -119,7 +111,6 @@ function SentenceText({
   );
 }
 
-/** Where the toolbar goes for text at `box`: above it, or below when it is near the top. */
 function toolbarPlace(column: HTMLElement, body: HTMLElement, box: DOMRect): ToolbarPlace {
   const columnBox = column.getBoundingClientRect();
   const below = box.top - body.getBoundingClientRect().top < toolbarRoomPx;
@@ -227,7 +218,6 @@ export function ReaderPane({
   const blocks = reader?.blocks;
   const highlights = useMemo(() => highlightsBySentence(highlightList ?? []), [highlightList]);
   const sentenceTexts = useMemo(() => readerSentenceTexts(blocks ?? []), [blocks]);
-  /** The highlight toolbar, for the document it was opened on. */
   const [toolbarState, setToolbarState] = useState<{
     readonly readerId: number;
     readonly target: HighlightToolbarTarget;
@@ -503,7 +493,6 @@ export function ReaderPane({
         />
       ) : null}
 
-      {/* Kept mounted while the original is shown, so the reading place is kept. */}
       <div className="rev-reader-progress" hidden={showOriginal}>
         <span>Reading progress</span>
         <span className="rev-progress" aria-hidden="true">

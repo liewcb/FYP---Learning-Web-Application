@@ -23,7 +23,6 @@ interface FormFieldProps {
   readonly autoCapitalize?: "none" | "words";
   readonly inputMode?: "text" | "numeric" | "email";
   readonly placeholder?: string;
-  /** Shown at the right end of the label row, e.g. "Forgot password?". */
   readonly labelAction?: ReactNode;
   readonly onBlur?: FocusEventHandler<HTMLInputElement>;
   readonly onChange?: ChangeEventHandler<HTMLInputElement>;

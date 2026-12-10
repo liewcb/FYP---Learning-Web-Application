@@ -7,7 +7,6 @@ import type { PdfViewerProps } from "@/interfaces/services/document-viewer.inter
 import { revealWithin } from "@/lib/documents/reveal";
 import { findInPieces, looseText, searchCandidates } from "@/lib/documents/text-match";
 
-/** Wraps each match of `needle` (from looseText) in the text layer's spans in <mark>. */
 function markMatches(spans: readonly HTMLElement[], needle: string) {
   const ranges = new Map<number, { from: number; to: number }[]>();
 
@@ -39,7 +38,6 @@ function markMatches(spans: readonly HTMLElement[], needle: string) {
   }
 }
 
-/** Renders one page of a PDF with pdf.js, scaled to the viewer's width. */
 export function PdfCanvasViewer({ data, page, zoom, find, onFind, onLoaded, onError }: PdfViewerProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -47,13 +45,11 @@ export function PdfCanvasViewer({ data, page, zoom, find, onFind, onLoaded, onEr
   const pdfjsRef = useRef<typeof import("pdfjs-dist") | null>(null);
   // Each page's text, as looseText.
   const pageTextsRef = useRef(new Map<number, string>());
-  /** The last search: what was asked, the words that were found, and where. */
   const lastFindRef = useRef<{ readonly query: string; readonly needle: string; readonly page: number } | null>(null);
   // The page on screen and the words marked on it.
   const shownRef = useRef<{ readonly page: number; readonly needle: string } | null>(null);
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [width, setWidth] = useState(0);
-  /** The words to mark, as looseText; empty for none. */
   const [marked, setMarked] = useState("");
   const callbacks = useRef({ onLoaded, onError, onFind });
 

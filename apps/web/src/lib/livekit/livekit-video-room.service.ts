@@ -5,10 +5,6 @@ import { AccessToken, RoomServiceClient, TwirpError } from "livekit-server-sdk";
 import type { VideoRoomService } from "@/interfaces/services/video-room.interface";
 import { videoCallRules } from "@/models/video/video-call.model";
 
-/**
- * LiveKit rooms for video calls. LIVEKIT_URL is the wss:// address students'
- * browsers connect to; the API key and secret stay on the server.
- */
 export class LiveKitVideoRoomService implements VideoRoomService {
   readonly serverUrl: string | null;
   private readonly apiKey: string;

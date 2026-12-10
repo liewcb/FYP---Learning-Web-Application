@@ -7,7 +7,6 @@ import {
 
 export const adminReportsPath = "/admin/reports";
 
-/** Report sections an administrator can include (use case step 5). */
 export const reportSections = ["storage", "activity", "sessions", "status", "administration"] as const;
 export type ReportSection = (typeof reportSections)[number];
 
@@ -30,7 +29,6 @@ export const reportSectionDescriptions: Record<ReportSection, string> = {
 export const reportPeriods = [7, 30, 90] as const;
 export type ReportPeriod = (typeof reportPeriods)[number];
 
-/** The use case's confirmation message (M1). */
 export const reportGeneratedNotice = "System report generated successfully";
 
 export interface ReportRequest {
@@ -56,7 +54,6 @@ export interface ReportStudent {
   readonly total: number;
 }
 
-/** Figures for the chosen period, from admin_report_activity(). */
 export interface ReportActivity {
   readonly days: number;
   readonly from: string;
@@ -114,7 +111,6 @@ function values(value: SearchParamValue): string[] {
   return Array.isArray(value) ? value : value ? [value] : [];
 }
 
-/** Reads ?sections=...&days=...; an empty selection means every section. */
 export function parseReportRequest(params: {
   readonly sections?: SearchParamValue;
   readonly days?: SearchParamValue;
@@ -138,7 +134,6 @@ export function reportQuery(request: ReportRequest): string {
   return params.toString();
 }
 
-/** Readable names for audit actions in the administration section. */
 export const reportActionLabels: Record<string, string> = {
   user_suspended: "Accounts suspended",
   user_reactivated: "Accounts reactivated",
@@ -164,7 +159,6 @@ function csvCell(value: string | number | null): string {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/** Flat CSV (section, item, value) so it opens cleanly in Excel. */
 export function reportToCsv(report: SystemReport): string {
   const rows: (string | number | null)[][] = [["Section", "Item", "Value"]];
   const { monitoring, activity, request } = report;

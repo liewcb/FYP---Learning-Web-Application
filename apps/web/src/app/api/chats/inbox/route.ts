@@ -7,10 +7,6 @@ import {
 
 const noStore = { "Cache-Control": "no-store" };
 
-/**
- * Polled by the Chats badge on every student page: records that the student
- * is online, marks waiting messages as delivered and returns unread chats.
- */
 export async function POST(request: NextRequest) {
   // Only the app's own pages may change chat state.
   const origin = request.headers.get("origin");

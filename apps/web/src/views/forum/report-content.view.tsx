@@ -16,7 +16,6 @@ interface ReportContentViewProps {
   readonly commentId?: number;
 }
 
-/** A small "Report" disclosure that sends a reason to the moderators. */
 export function ReportContentView({ action, threadId, commentId }: ReportContentViewProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const id = `report-${threadId ? `thread-${threadId}` : `comment-${commentId}`}`;

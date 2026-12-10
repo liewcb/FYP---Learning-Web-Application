@@ -27,7 +27,6 @@ export function QuizScoreSummary({ score }: { readonly score: QuizScore }) {
   );
 }
 
-/** Read-only, graded view of every question in an attempt. */
 export function QuizReviewList({ items }: { readonly items: readonly QuizReviewItem[] }) {
   return (
     <ol className="generated-question-list">

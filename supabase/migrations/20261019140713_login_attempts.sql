@@ -1,10 +1,3 @@
--- Failed-attempt counters for password login and password-reset codes.
--- The table lives in the unexposed private schema, and the functions below
--- can only be called by the server with the secret key. A browser therefore
--- cannot read, reset or inflate anyone's counter.
--- This table may already exist when the SQL was first tested manually. Keep
--- the migration safe to replay so the remaining functions and grants are not
--- skipped when migration history is synchronized.
 create table if not exists private.login_attempts (
   key text primary key,
   failed_count integer not null default 0,
@@ -32,9 +25,6 @@ as $$
     and la.locked_until > now();
 $$;
 
--- Records one failure. When the count reaches p_max_attempts the key is
--- locked for p_lock_minutes and the count starts again. Failures older than
--- the lock window are forgotten.
 create or replace function public.record_failed_login(
   p_key text,
   p_max_attempts integer,

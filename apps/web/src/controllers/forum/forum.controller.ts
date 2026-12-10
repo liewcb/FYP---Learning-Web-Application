@@ -26,7 +26,6 @@ import {
 } from "@/models/forum/forum.model";
 
 const forumPageSize = 20;
-/** "For you" ranks recent posts only; older ones stay under Latest. */
 const feedWindowDays = 30;
 const feedCandidateLimit = 200;
 const popularTopicLimit = 12;
@@ -37,11 +36,6 @@ export class ForumController {
     private readonly storage: ForumAttachmentStorage,
   ) {}
 
-  /**
-   * Everything the forum page shows: the posts of one feed and the topic
-   * bar. Followed topics, activity and study buddies are loaded once and
-   * shared by the For you ranking, the chips and the topic picker check.
-   */
   async loadPage(input: {
     readonly scope: ForumFeedScope;
     readonly viewerId: string;
@@ -97,7 +91,6 @@ export class ForumController {
     return { threads: await this.signAttachments(threads), context };
   }
 
-  /** The topic picker: follows every chosen topic at once. */
   async followTopics(viewerId: string, raw: readonly string[]): Promise<ForumTopicFollowState> {
     const topics = [
       ...new Set(
@@ -157,11 +150,6 @@ export class ForumController {
     }
   }
 
-  /**
-   * Ranks recent posts with the model in forum-feed.model.ts (only posts that
-   * match the student's topics or come from study buddies), then loads only
-   * the posts that made the page, each with the reason it was chosen.
-   */
   private async forYou(input: {
     readonly viewerId: string;
     readonly topic: string | null;

@@ -34,7 +34,6 @@ export interface ChatDraft {
   readonly document: ShareableDocument | null;
 }
 
-/** Lets the conversation hand over a file dragged onto it. */
 export interface ChatComposerHandle {
   attachFile(file: File): void;
 }
@@ -42,11 +41,9 @@ export interface ChatComposerHandle {
 interface ChatComposerProps {
   readonly ref?: Ref<ChatComposerHandle>;
   readonly documents: readonly ShareableDocument[];
-  /** Shown above the input while replying. */
   readonly reply: { readonly name: string; readonly text: string } | null;
   readonly onCancelReply: () => void;
   readonly onTyping: () => void;
-  /** Resolves to an error message, or null when the message was sent. */
   readonly onSend: (draft: ChatDraft) => Promise<string | null>;
 }
 

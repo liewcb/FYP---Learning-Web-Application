@@ -23,7 +23,6 @@ interface RevisionDashboardViewProps {
   readonly signOutAction: () => Promise<void>;
 }
 
-/** The student dashboard: a revision workspace for their own documents. */
 export function RevisionDashboardView({
   viewer,
   model,

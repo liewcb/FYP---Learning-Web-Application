@@ -264,7 +264,6 @@ function secondsLabel(ms: number | null): string {
   return ms === null ? "—" : `${(ms / 1000).toFixed(1)} s`;
 }
 
-/** Content Analysis evaluation, averaged over recent analyses. */
 function AnalysisQualityPanel({ summary }: { readonly summary: AnalysisQualitySummary }) {
   return (
     <section className="admin-panel" aria-labelledby="quality-title">

@@ -1,16 +1,3 @@
-// Resets two-step verification for one account, for an administrator who has
-// lost the phone with their authenticator app. It removes the account's linked
-// authenticator apps; at the next login (with the password) Athenix asks them
-// to scan a new QR code with their new phone.
-//
-// Run from any folder (it reads apps/web/.env.local itself), e.g. from apps/web:
-//   node scripts/reset-two-step.mjs <username or email>           (shows what it would remove)
-//   node scripts/reset-two-step.mjs <username or email> --apply   (removes it)
-//
-// Needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY (in .env.local, which
-// git ignores, or the shell). Only someone with the secret key can do this,
-// which is the point: check who is asking before running it.
-
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

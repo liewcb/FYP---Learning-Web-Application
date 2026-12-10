@@ -1,9 +1,3 @@
--- In-app notifications
---
--- Rows are created only by database triggers, so students cannot fake them.
--- A student can read their own notifications and mark them as read; no other
--- column can be changed through the Data API.
-
 create table public.notifications (
   id bigint generated always as identity primary key,
   recipient_id uuid not null references public.profiles (id) on delete cascade,

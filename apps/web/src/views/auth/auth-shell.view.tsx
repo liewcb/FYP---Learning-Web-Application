@@ -8,7 +8,6 @@ interface AuthShellProps {
   readonly subtitle: string;
   readonly children: ReactNode;
   readonly footer: ReactNode;
-  /** Optional back link or button shown above the title. */
   readonly back?: ReactNode;
 }
 

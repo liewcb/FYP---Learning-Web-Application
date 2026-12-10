@@ -19,7 +19,6 @@ interface ContentAnalysisTesterProps {
   readonly source: DocumentStudySource | null;
   readonly availableSources: readonly DocumentStudySourceOption[];
   readonly savedAnalysis: SavedContentAnalysis | null;
-  /** "Quiz me on this section" and section progress, for uploaded documents. */
   readonly sectionQuizAction?: SectionQuizAction;
   readonly sectionProgress?: readonly SectionProgress[];
   readonly action: (
@@ -46,10 +45,6 @@ function formatAnalysedAt(value: string): string | null {
   return Number.isNaN(time) ? null : analysedDateFormatter.format(new Date(time));
 }
 
-/**
- * The analysis workspace: a slim bar to choose a material and analyse it,
- * then the results across the full width so the study guide is easy to read.
- */
 export function ContentAnalysisTester({
   action,
   source,
@@ -182,8 +177,6 @@ export function ContentAnalysisTester({
           )
         ) : null}
 
-        {/* Kept mounted so pasted text survives switching tabs; disabled
-            fields are not submitted. */}
         <div className="form-field analysis-paste" hidden={mode !== "paste"}>
           <label htmlFor="analysis-text">Learning content</label>
           <textarea

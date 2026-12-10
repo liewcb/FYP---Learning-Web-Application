@@ -7,10 +7,6 @@ import { chatRules, chatsChangedEvent } from "@/models/chat/chat.model";
 const inboxEndpoint = "/api/chats/inbox";
 const changeDebounceMs = 400;
 
-/**
- * Unread chats on the Chats link. Polling it also tells the server the
- * student is online and that their waiting messages were delivered.
- */
 export function ChatUnreadBadge() {
   const [unread, setUnread] = useState(0);
   const debounce = useRef<number | undefined>(undefined);

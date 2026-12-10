@@ -21,11 +21,6 @@ interface EditableThreadContentProps {
   readonly action: ForumEditAction;
 }
 
-/**
- * A post's title and body, with an inline editor for its author. Saving
- * changes the post's updatedAt, which the parent uses as this component's
- * key, so a successful save remounts it back in read mode.
- */
 export function EditableThreadContent({
   threadId,
   title,
@@ -100,7 +95,6 @@ interface EditableCommentContentProps {
   readonly action: ForumEditAction;
 }
 
-/** A comment's text, with an inline editor for its author. */
 export function EditableCommentContent({
   commentId,
   content,

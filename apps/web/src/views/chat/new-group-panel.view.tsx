@@ -15,14 +15,11 @@ interface NewGroupPanelProps {
   readonly open: boolean;
   readonly contacts: readonly ChatContact[];
   readonly onClose: () => void;
-  /** Resolves to an error message, or null once the group exists. */
   readonly onCreate: (title: string, memberIds: string[]) => Promise<string | null>;
 }
 
-/** The admin plus up to four invited study buddies. */
 const maxInvitees = chatGroupRules.maxMembers - 1;
 
-/** Slides over the chat list: name the group and pick who to invite. */
 export function NewGroupPanel({ open, contacts, onClose, onCreate }: NewGroupPanelProps) {
   const [title, setTitle] = useState("");
   const [query, setQuery] = useState("");

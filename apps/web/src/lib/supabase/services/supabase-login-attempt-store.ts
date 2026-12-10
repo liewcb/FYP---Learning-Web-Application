@@ -11,7 +11,6 @@ interface FailedAttemptRow {
   locked_until: string | null;
 }
 
-/** Uses server-only database functions, so it needs the service-role client. */
 export class SupabaseLoginAttemptStore implements LoginAttemptStore {
   constructor(private readonly createServiceClient: () => SupabaseClient) {}
 

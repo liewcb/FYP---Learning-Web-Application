@@ -12,7 +12,6 @@ interface ChatReportDialogProps {
   readonly open: boolean;
   readonly otherName: string;
   readonly alreadyBlocked: boolean;
-  /** Resolves to an error message, or null once the report is sent. */
   readonly onSubmit: (reason: ChatReportReason, details: string, block: boolean) => Promise<string | null>;
   readonly onClose: () => void;
 }

@@ -56,7 +56,6 @@ const appealLabels: Record<AppealStatus, string> = {
   rejected: "Rejected",
 };
 
-/** Words for where the reported thing stands now. */
 const currentStateLabels: Record<string, string> = {
   active: "Account active",
   suspended: "Account suspended",

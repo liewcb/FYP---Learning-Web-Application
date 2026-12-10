@@ -11,7 +11,6 @@ import {
   type StudyRecommendation,
 } from "@/models/quiz/study-recommendation.model";
 
-/** A question as the student sees it before submitting: no answer key. */
 export interface QuizAttemptQuestion {
   readonly position: number;
   readonly questionType: QuizQuestionType;
@@ -19,7 +18,6 @@ export interface QuizAttemptQuestion {
   readonly options: readonly string[];
 }
 
-/** One graded question, revealed only after the attempt is submitted. */
 export interface QuizReviewItem extends QuizAttemptQuestion {
   readonly response: string;
   readonly isCorrect: boolean;
@@ -30,7 +28,6 @@ export interface QuizReviewItem extends QuizAttemptQuestion {
 export interface QuizAttemptResult {
   readonly score: QuizScore;
   readonly items: readonly QuizReviewItem[];
-  /** Present when the attempt was stored in the student's history. */
   readonly attemptId?: number;
   readonly recommendation?: StudyRecommendation;
 }
@@ -39,7 +36,6 @@ export type QuizAttemptOutcome =
   | { readonly ok: true; readonly result: QuizAttemptResult }
   | { readonly ok: false; readonly error: string };
 
-/** One row in the student's attempt history. */
 export interface QuizAttemptSummary {
   readonly id: number;
   readonly quizId: number;
@@ -64,7 +60,6 @@ export interface QuizPerformanceSummary {
   readonly averagePercentage: number;
   readonly bestPercentage: number;
   readonly latestPercentage: number | null;
-  /** Latest minus previous attempt, in percentage points. */
   readonly trend: number | null;
 }
 
@@ -105,10 +100,6 @@ export function questionsFromGeneratedQuiz(
   }));
 }
 
-/**
- * Grades a quiz that was generated from pasted text and therefore has no
- * stored copy. Uploaded-document quizzes are graded by the database instead.
- */
 export function gradeGeneratedQuizLocally(
   quiz: GeneratedQuiz,
   answers: QuizAnswers,
@@ -147,7 +138,6 @@ export type QuizAttemptValidation =
   | { readonly ok: true; readonly answers: Readonly<Record<string, string>> }
   | { readonly ok: false; readonly error: string };
 
-/** Keeps the submitted payload small and well-formed before it reaches SQL. */
 export function validateAttemptAnswers(answers: unknown): QuizAttemptValidation {
   if (typeof answers !== "object" || answers === null || Array.isArray(answers)) {
     return { ok: false, error: "Your answers could not be read. Please try again." };

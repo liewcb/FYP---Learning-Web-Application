@@ -33,12 +33,10 @@ export interface GeneratedQuiz {
   readonly questions: readonly GeneratedQuizQuestion[];
 }
 
-/** The response from the trusted endpoint after it has saved a quiz and its answer keys. */
 export interface PersistedGeneratedQuiz extends GeneratedQuiz {
   readonly quiz_id: number;
 }
 
-/** A lightweight entry shown in a student's saved-assessment history. */
 export interface SavedQuizSummary {
   readonly id: number;
   readonly documentId: number;
@@ -48,7 +46,6 @@ export interface SavedQuizSummary {
   readonly createdAt: string;
 }
 
-/** Stored questions intentionally omit correct answers and explanations. */
 export interface SavedQuizQuestion {
   readonly id: number;
   readonly position: number;
@@ -73,15 +70,12 @@ export interface QuizGenerationFormState {
   readonly error?: string;
   readonly result?: GeneratedQuiz;
   readonly values?: QuizGenerationFormValues;
-  /** Present only when the generated assessment was saved against a document. */
   readonly savedQuizId?: number;
-  /** Explains when a long document was sampled to fit the model limits. */
   readonly notice?: string;
 }
 
 export type QuizAnswers = Readonly<Record<number, string>>;
 
-/** Answers keyed by question position, as the attempt actions take them. */
 export function toAnswerRecord(answers: QuizAnswers): Record<string, string> {
   return Object.fromEntries(Object.entries(answers).map(([position, answer]) => [position, answer]));
 }
@@ -92,10 +86,6 @@ export interface QuizScore {
   readonly percentage: number;
 }
 
-/**
- * Mirrors private.normalise_quiz_answer() so local and stored grades agree.
- * Punctuation becomes a space, so "fault-tree" matches "fault tree".
- */
 export function normaliseAnswer(value: string): string {
   return value
     .toLocaleLowerCase()
@@ -104,7 +94,6 @@ export function normaliseAnswer(value: string): string {
     .trim();
 }
 
-/** Grades generated answers consistently without requiring another AI request. */
 export function isCorrectQuizAnswer(
   question: GeneratedQuizQuestion,
   answer: string | undefined,

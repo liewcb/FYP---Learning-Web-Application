@@ -15,7 +15,6 @@ interface TwoStepCodeFormProps {
   readonly next: string;
 }
 
-/** The 6-digit code after the password. */
 export function TwoStepCodeForm({ action, next }: TwoStepCodeFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [handled, setHandled] = useState(state);

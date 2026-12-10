@@ -33,7 +33,6 @@ export class ProfileController {
     private readonly avatars: AvatarStorage,
   ) {}
 
-  /** Saves a new profile picture (already cropped and shrunk by the browser). */
   async uploadAvatar(file: Blob | null): Promise<AvatarUpdateState> {
     const user = await this.auth.getCurrentUser();
 
@@ -79,7 +78,6 @@ export class ProfileController {
     return { status: "saved", avatarUrl: avatarHref(path) };
   }
 
-  /** Uses one of the preset avatars; nothing is uploaded. */
   async chooseAvatarPreset(presetId: unknown): Promise<AvatarUpdateState> {
     const user = await this.auth.getCurrentUser();
 
@@ -129,7 +127,6 @@ export class ProfileController {
     return { status: "saved", avatarUrl: null };
   }
 
-  /** A short-lived link to anyone's picture, for signed-in users only. */
   async avatarViewUrl(path: string): Promise<string | null> {
     const parsed = parseAvatarPath(path);
 
@@ -140,7 +137,6 @@ export class ProfileController {
     return this.avatars.createViewUrl(parsed.path);
   }
 
-  /** The old file is only clutter once the profile no longer points at it. */
   private async removeStoredAvatar(path: string | null) {
     if (path && parseAvatarPath(path)) {
       await this.avatars.remove(path).catch((error: unknown) => {

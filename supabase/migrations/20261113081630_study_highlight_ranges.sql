@@ -1,12 +1,3 @@
--- Study highlights become any stretch of text the student selects, from one
--- character to another (across sentences and passages), in a colour they
--- pick. They used to cover whole passages; each old highlight becomes the
--- same passage as a yellow range.
---
--- A range runs from (start_sentence, start_offset) up to, but not including,
--- (end_sentence, end_offset). Offsets count characters in the sentence as the
--- reader shows it. Highlights may overlap: the newest is drawn on top.
-
 alter table public.study_highlights drop constraint study_highlights_pkey;
 alter table public.study_highlights drop constraint study_highlights_sentence_index_check;
 alter table public.study_highlights rename column sentence_index to start_sentence;
@@ -18,9 +9,6 @@ alter table public.study_highlights
   add column end_offset integer,
   add column colour text not null default 'yellow';
 
--- Old highlights: the passage that starts at start_sentence. The reader groups
--- up to four sentences into a passage and starts a new one at a heading-like
--- line (short, capitalised, no closing punctuation); this repeats that rule.
 with sentences as (
   select
     h.id,

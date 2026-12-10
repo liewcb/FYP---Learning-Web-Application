@@ -1,13 +1,3 @@
--- Forum: study-buddy audience, topics and a personalised "For you" feed.
---
--- 1. A post can be shared with everyone ('community') or only with the
---    author's accepted study buddies ('connections'). The buddy check reads
---    the study-buddy module's peer_connections table; it does not change it.
--- 2. Every post carries 1-5 topic tags (lowercase, letters, numbers, '-').
--- 3. Students can follow topics. Follows and their own forum activity
---    (posts, comments, upvotes) are the signals the web app uses to rank the
---    "For you" feed. The ranking itself lives in the forum model.
-
 -- ---------------------------------------------------------------- topics
 
 alter table public.forum_threads
@@ -30,9 +20,6 @@ grant insert (topics) on public.forum_threads to authenticated;
 
 -- ------------------------------------------------- study-buddy visibility
 
--- True when the signed-in student and p_other are accepted study buddies.
--- Security definer so the row-level policy below stays fast and does not
--- depend on peer_connections' own policies.
 create or replace function public.is_study_buddy(p_other uuid)
 returns boolean
 language sql
@@ -54,9 +41,6 @@ $$;
 revoke execute on function public.is_study_buddy(uuid) from public, anon;
 grant execute on function public.is_study_buddy(uuid) to authenticated;
 
--- Replaces the placeholder from 20261020170924_forum_foundation.sql. Comments,
--- upvotes, attachments and reports all check the thread through this policy,
--- so a buddies-only post's comments and files are hidden from everyone else.
 drop policy forum_threads_visible_select on public.forum_threads;
 
 create policy forum_threads_visible_select
@@ -138,9 +122,6 @@ as $$
   limit least(greatest(coalesce(p_limit, 12), 1), 50);
 $$;
 
--- The signed-in student's interest signals for the "For you" ranking:
--- followed topics, and the topics of posts they wrote, commented on or
--- upvoted in the last 180 days. Security invoker, so only their own rows.
 create or replace function public.my_forum_interest_signals()
 returns table (topic text, source text, occurred_at timestamptz)
 language sql

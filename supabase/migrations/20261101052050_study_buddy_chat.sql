@@ -1,17 +1,3 @@
--- Study buddy chat
---
--- One-to-one chats between accepted study buddies. A conversation is created
--- the first time either student opens it, and is kept when the buddies later
--- disconnect so the history stays readable; only sending is refused then.
---
--- The browser may only read conversations it belongs to. Every write goes
--- through the functions below, so the buddy, length and attachment rules
--- cannot be bypassed through the Data API.
---
--- Ticks and unread counts come from two timestamps per member:
---   delivered: the other member's last_delivered_at >= message created_at
---   read:      the other member's last_read_at      >= message created_at
-
 create table public.chat_conversations (
   id bigint generated always as identity primary key,
   kind text not null default 'direct',
@@ -184,9 +170,6 @@ $$;
 revoke execute on function private.is_active_student(uuid) from public, anon, authenticated;
 revoke execute on function private.are_study_buddies(uuid, uuid) from public, anon, authenticated;
 
--- Returns the conversation with another student, creating it for study
--- buddies. An existing conversation is returned even after the buddies
--- disconnect, so its history can still be read. Null when not allowed.
 create or replace function public.open_direct_chat(p_other uuid)
 returns bigint
 language plpgsql
@@ -241,9 +224,6 @@ begin
 end;
 $$;
 
--- The signed-in student's conversations, newest activity first, or a single
--- conversation when p_conversation is given. The other student's last-seen
--- time is shared only while they are still study buddies.
 create or replace function public.list_my_chats(p_conversation bigint default null)
 returns table (
   conversation_id bigint,
@@ -448,9 +428,6 @@ begin
 end;
 $$;
 
--- "Delete for everyone": clears the sender's own message and returns the
--- attachment path so the web app can remove the stored file.
--- Returns: deleted | not_found | unauthenticated
 create or replace function public.delete_chat_message(p_message bigint)
 returns table (outcome text, removed_path text)
 language plpgsql
@@ -651,9 +628,6 @@ set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- Readable by members once a message refers to the file (chat_messages RLS
--- applies inside the subquery). Uploaders can always read their own files,
--- which Storage also needs in order to delete them.
 create policy chat_attachments_objects_select
 on storage.objects
 for select

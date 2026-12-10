@@ -159,7 +159,6 @@ function DecisionAboutMe({
   );
 }
 
-/** The student's reports and what moderators decided, and upheld reports about them. */
 export function MyReportsPageView({
   viewer,
   tab,

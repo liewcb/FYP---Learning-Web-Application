@@ -1,17 +1,3 @@
-/**
- * "For you" ranking for the forum: a small, explainable content-based
- * recommender.
- *
- *   score = relevance × freshness
- *   relevance = base + topic match + study-buddy boost + popularity
- *   freshness = 0.5 ^ (age in hours / 72)       (halves every 3 days)
- *
- * Topic match compares a post's topics with the viewer's interest profile,
- * built from topics they follow and the topics of posts they wrote,
- * commented on or upvoted (recent activity counts more). Every ranked post
- * keeps the main reason it was chosen, which the page shows to the student.
- */
-
 import type { ForumFeedReason, ForumTopicChip } from "@/models/forum/forum.model";
 
 export type InterestSource = "followed" | "posted" | "commented" | "upvoted";
@@ -22,7 +8,6 @@ export interface InterestSignal {
   readonly occurredAt: string;
 }
 
-/** The lightweight facts needed to rank a post before it is fully loaded. */
 export interface FeedCandidate {
   readonly id: number;
   readonly authorId: string;
@@ -36,7 +21,6 @@ export interface FeedContext {
   readonly viewerId: string;
   readonly buddyIds: ReadonlySet<string>;
   readonly followedTopics: ReadonlySet<string>;
-  /** Topic -> interest weight between 0 and 1. */
   readonly interests: ReadonlyMap<string, number>;
   readonly now: Date;
 }
@@ -48,33 +32,22 @@ export interface RankedCandidate {
 }
 
 export const feedWeights = {
-  /** Interest weight per signal before ageing. */
   signal: { followed: 3, posted: 2, commented: 1.5, upvoted: 1 } as Record<InterestSource, number>,
-  /** Activity-based interest halves every 30 days; follows do not age. */
   interestHalfLifeDays: 30,
-  /** Everyone gets a little relevance so new topics can still surface. */
   base: 0.15,
   topicMatch: 1.2,
   buddy: 0.8,
   popularity: 0.6,
-  /** Upvotes + 2 × comments at which popularity is maxed out. */
   popularitySaturation: 20,
   freshnessHalfLifeHours: 72,
-  /** No more than this many posts in a row from one author. */
   maxRunPerAuthor: 2,
-  /**
-   * A topic learned from activity counts as an interest from this weight
-   * (0-1) upward, so a single old upvote does not fill the feed.
-   */
   minLearnedWeight: 0.1,
-  /** Learned topics shown as chips in the topic bar. */
   maxLearnedChips: 5,
 } as const;
 
 const dayMs = 24 * 60 * 60 * 1000;
 const hourMs = 60 * 60 * 1000;
 
-/** Turns follows and activity into topic weights scaled to 0-1. */
 export function buildInterestProfile(
   signals: readonly InterestSignal[],
   now: Date,
@@ -104,10 +77,6 @@ export function buildInterestProfile(
   return profile;
 }
 
-/**
- * Best-matching topic counts fully, the second half, the third a quarter, so
- * a post cannot score highly just by listing many topics.
- */
 function topicMatch(
   topics: readonly string[],
   interests: ReadonlyMap<string, number>,
@@ -166,11 +135,6 @@ export function scoreCandidate(candidate: FeedCandidate, context: FeedContext): 
   return { candidate, score, reason };
 }
 
-/**
- * For you is strict: a post qualifies only when one of its topics is
- * followed, one is a learned interest, or its author is a study buddy.
- * Everything else stays in Latest.
- */
 export function matchesViewer(candidate: FeedCandidate, context: FeedContext): boolean {
   return (
     context.buddyIds.has(candidate.authorId) ||
@@ -182,10 +146,6 @@ export function matchesViewer(candidate: FeedCandidate, context: FeedContext): b
   );
 }
 
-/**
- * Keeps the viewer's matching posts, ranks them, leaves out their own posts
- * (they are under "My posts") and avoids long runs from a single author.
- */
 export function rankFeed(
   candidates: readonly FeedCandidate[],
   context: FeedContext,
@@ -229,11 +189,6 @@ export function describeFeedReason(reason: ForumFeedReason, authorName: string):
   }
 }
 
-/**
- * Topic bar for For you: followed topics first (alphabetical), then the
- * strongest topics learned from activity, marked so the student can see
- * what the feed has picked up about them.
- */
 export function buildTopicChips(
   followedTopics: readonly string[],
   interests: ReadonlyMap<string, number>,

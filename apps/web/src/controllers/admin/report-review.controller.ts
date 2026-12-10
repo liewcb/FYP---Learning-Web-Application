@@ -15,20 +15,14 @@ import {
   type ReportReviewModel,
 } from "@/models/reports/report.model";
 
-/** Suspends an account the way User management does, sign-in block included. */
 export interface AccountSuspender {
   suspend(userId: string, reason: string): Promise<AdminUserActionState>;
 }
 
-/** The queue of reports, and the decisions moderators make on them. */
 export class ReportReviewController {
   constructor(
     private readonly reports: ReportModerationRepository,
     private readonly accounts: AccountSuspender,
-    /**
-     * Deletes removed chat attachments, which belong to the sender, so it
-     * runs with server privileges; created only when a file was removed.
-     */
     private readonly attachments: () => ChatAttachmentStorage,
   ) {}
 
@@ -62,7 +56,6 @@ export class ReportReviewController {
     };
   }
 
-  /** Accept (reverse the decision, restoring removed content) or reject an appeal. */
   async decideAppeal(input: {
     readonly appealId: number;
     readonly accept: boolean;

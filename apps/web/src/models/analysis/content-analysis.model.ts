@@ -22,7 +22,6 @@ export interface AnalysisConcept {
   readonly kind: string;
 }
 
-/** How many results the analyser chose and why. Absent on older analyses. */
 export interface AnalysisSelection {
   readonly automatic: boolean;
   readonly keyword_count: number;
@@ -32,7 +31,6 @@ export interface AnalysisSelection {
   readonly notes: readonly string[];
 }
 
-/** A sentence from the material that a study-guide item is based on. */
 export interface StudyGuideSource {
   readonly index: number;
   readonly text: string;
@@ -54,7 +52,6 @@ export interface StudyGuideSection {
   readonly key_points: readonly StudyGuidePoint[];
   readonly key_terms: readonly string[];
   readonly self_check: readonly StudyGuideCheck[];
-  /** Indexes into the analysis topics that this section explains. */
   readonly topic_indexes: readonly number[];
 }
 
@@ -64,12 +61,6 @@ export interface GlossaryEntry {
   readonly sources: readonly StudyGuideSource[];
 }
 
-/**
- * Readable study notes Gemini writes from the NLP analysis. Every key point
- * and glossary entry cites the sentences it came from. Absent when no Gemini
- * key is configured, Gemini failed, or the analysis predates the feature.
- */
-/** One labelled link of the concept map: source --relation--> target. */
 export interface ConceptRelation {
   readonly source: string;
   readonly relation: string;
@@ -81,7 +72,6 @@ export interface StudyGuide {
   readonly overview: string;
   readonly sections: readonly StudyGuideSection[];
   readonly glossary: readonly GlossaryEntry[];
-  /** Empty on guides written before the concept map was added. */
   readonly relations: readonly ConceptRelation[];
 }
 
@@ -102,11 +92,9 @@ export interface ContentAnalysisResult {
   };
   readonly selection?: AnalysisSelection;
   readonly study_guide?: StudyGuide | null;
-  /** Evaluation figures; absent on analyses made before they were recorded. */
   readonly quality?: AnalysisQuality | null;
 }
 
-/** Evaluation figures the AI service records with each analysis (0-1 rates). */
 export interface AnalysisQuality {
   readonly grounding_rate: number | null;
   readonly citation_validity: number | null;
@@ -119,12 +107,10 @@ export interface AnalysisQuality {
   readonly study_guide_ms: number | null;
 }
 
-/** The response from the trusted endpoint after it has written an analysis row. */
 export interface PersistedContentAnalysisResult extends ContentAnalysisResult {
   readonly analysis_id: number;
 }
 
-/** A completed analysis that belongs to one of the student's documents. */
 export interface SavedContentAnalysis {
   readonly id: number;
   readonly documentId: number;
@@ -132,7 +118,6 @@ export interface SavedContentAnalysis {
   readonly completedAt: string;
 }
 
-/** How a student is doing on one study-guide section, from recent quizzes. */
 export interface SectionProgress {
   readonly sectionIndex: number;
   readonly level: "mastered" | "on_track" | "needs_review";
@@ -144,11 +129,6 @@ export interface SectionQuizFormState {
   readonly error?: string;
 }
 
-/**
- * Only the sentences are required. Leaving the limits out lets the AI service
- * choose the counts from the material (keyword score drop-off, diminishing
- * returns for key sentences and silhouette score for topics).
- */
 export interface ContentAnalysisRequest {
   readonly sentences: readonly string[];
   readonly top_keywords?: number;
@@ -156,7 +136,6 @@ export interface ContentAnalysisRequest {
   readonly max_topics?: number;
 }
 
-/** Pasted text is the only value a student supplies; the AI service sizes the analysis. */
 export interface ContentAnalysisFormValues {
   readonly text: string;
 }
@@ -165,15 +144,11 @@ export interface ContentAnalysisFormState {
   readonly error?: string;
   readonly result?: ContentAnalysisResult;
   readonly values?: ContentAnalysisFormValues;
-  /** Present only when the analysis was saved against an uploaded document. */
   readonly savedAnalysisId?: number;
-  /** M1 after a successful analysis. */
   readonly success?: string;
-  /** Explains when a long document was sampled to fit the model limits. */
   readonly notice?: string;
 }
 
-/** Content Analysis use case messages. */
 export const analysisCompletedMessage =
   "Content analysis and knowledge structuring completed successfully."; // M1
 export const insufficientContentMessage =
@@ -183,10 +158,6 @@ export type PreparedLearningText =
   | { readonly ok: true; readonly sentences: readonly string[] }
   | { readonly ok: false; readonly error: string };
 
-/**
- * Temporary web-side sentence splitter for UI testing. Shim's preprocessing
- * module will replace this bridge and supply its cleaned sentence array.
- */
 export function prepareLearningText(text: string): PreparedLearningText {
   const cleaned = text.trim().replace(/\u0000/g, "");
 
@@ -222,7 +193,6 @@ export function prepareLearningText(text: string): PreparedLearningText {
   return { ok: true, sentences };
 }
 
-/** Request limits enforced by the AI service for analysis and quiz generation. */
 export const maxModelSentences = 500;
 export const maxModelCharacters = 100_000;
 
@@ -246,12 +216,6 @@ function characterCount(sentences: readonly string[]): number {
   return sentences.reduce((total, sentence) => total + sentence.length, 0);
 }
 
-/**
- * Fits a long document into the AI service's request limits without making
- * the student cut text by hand. Short fragments (slide headings, labels) are
- * dropped first; if the material is still too long, sentences are sampled
- * evenly so the whole document is still covered, in its original order.
- */
 export function selectRepresentativeSentences(
   sentences: readonly string[],
   limit = maxModelSentences,
@@ -317,11 +281,6 @@ function guideSources(value: unknown): StudyGuideSource[] {
   );
 }
 
-/**
- * Reads a stored study guide defensively: the column is JSON, so anything
- * malformed is dropped rather than breaking the page. Returns null when no
- * usable section remains, so the page falls back to the NLP results.
- */
 export function parseStudyGuide(value: unknown): StudyGuide | null {
   if (typeof value !== "object" || value === null) {
     return null;
@@ -391,11 +350,6 @@ export function parseStudyGuide(value: unknown): StudyGuide | null {
   return { overview: text(guide.overview), sections, glossary, relations };
 }
 
-/**
- * Sentences a section quiz is generated from: the sentences the section's key
- * points and glossary cite first, then the sentences of the NLP topics it
- * explains. Capped so the quiz stays focused on this one section.
- */
 export function sectionQuizSentences(
   result: ContentAnalysisResult,
   sectionIndex: number,
@@ -424,7 +378,6 @@ export function sectionQuizSentences(
   return sentences;
 }
 
-/** Link to one study-guide section on the analysis page. */
 export function studySectionHref(documentId: number, sectionIndex: number): string {
   return `/documents?documentId=${documentId}#study-section-${sectionIndex + 1}`;
 }
@@ -433,7 +386,6 @@ function rate(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
-/** Reads model_info.quality defensively; null when it is missing. */
 export function parseAnalysisQuality(value: unknown): AnalysisQuality | null {
   if (typeof value !== "object" || value === null) {
     return null;

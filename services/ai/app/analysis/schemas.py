@@ -21,9 +21,6 @@ class ContentAnalysisRequest(BaseModel):
         max_length=500,
         description="Clean, ordered sentences from one learning material.",
     )
-    # All three limits are optional. When omitted, the analyser sizes each
-    # output from the material itself (see AnalysisSelection in the response).
-    # Sending a value keeps the original fixed-size behaviour.
     top_keywords: int | None = Field(
         default=None,
         ge=1,

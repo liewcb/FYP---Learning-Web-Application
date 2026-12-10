@@ -62,7 +62,6 @@ import { ChatSearchPanel } from "@/views/chat/chat-search-panel.view";
 import type { SubmitReport } from "@/views/reports/report-button.view";
 import { ReportDialog } from "@/views/reports/report-dialog.view";
 
-/** Server Actions the workspace calls; supplied by the route. */
 export interface ChatActions {
   send(formData: FormData): Promise<ChatSendState>;
   remove(messageId: number): Promise<ChatDeleteState>;
@@ -92,7 +91,6 @@ type SidePanel = "profile" | "search" | null;
 
 type ConfirmCopy = Omit<ChatConfirmRequest, "onConfirm">;
 
-/** Confirmation copy for the actions that change or hide history. */
 function confirmCopy(chat: ChatSummary, action: ChatSettingAction): ConfirmCopy | null {
   const name = chatName(chat);
 
@@ -127,7 +125,6 @@ function confirmCopy(chat: ChatSummary, action: ChatSettingAction): ConfirmCopy 
   }
 }
 
-/** Confirmation copy for group changes that cannot simply be undone. */
 function groupConfirmCopy(
   chat: ChatSummary,
   command: ChatGroupCommand,
@@ -172,12 +169,9 @@ function groupConfirmCopy(
 }
 
 const scrollSettleFallbackMs = 700;
-/** Matches the chat-highlight animations in globals.css. */
 const highlightDurationMs = 2200;
-/** Matches the .chat-pane container query: wider chats keep the panel beside them. */
 const sidePanelBesideMinWidth = 760;
 
-/** Calls `done` once a smooth scroll of `container` has finished. */
 function afterScroll(container: HTMLElement, done: () => void) {
   let finished = false;
   const finish = () => {
@@ -193,10 +187,6 @@ function afterScroll(container: HTMLElement, done: () => void) {
   window.setTimeout(finish, scrollSettleFallbackMs);
 }
 
-/**
- * Waits a few frames for a message to render, scrolls it to the middle of
- * the chat, then highlights it once it is in view, like WhatsApp.
- */
 function scrollToMessage(messageId: number, highlight: (id: number) => void, attempts = 30) {
   const element = document.getElementById(`chat-message-${messageId}`);
 
@@ -281,7 +271,6 @@ function deletedLastMessage(message: ChatLastMessage): ChatLastMessage {
   return { ...message, body: "", attachmentName: null, deleted: true };
 }
 
-/** Tells the Chats badge in the top bar to refresh. */
 function notifyChatsChanged() {
   window.dispatchEvent(new Event(chatsChangedEvent));
 }
@@ -348,7 +337,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
   const names = useMemo(() => memberNames(members), [members]);
   const otherName = summary?.other?.fullName ?? null;
 
-  /** Display name of a message's sender in the open chat. */
   const nameFor = useCallback(
     (userId: string) => {
       if (userId === otherId && otherName) {
@@ -383,7 +371,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     };
   }, []);
 
-  /** Fetches new messages and receipts for the open chat. */
   const syncActive = useCallback(async () => {
     if (activeId === null) {
       return;
@@ -434,7 +421,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     notifyChatsChanged();
   }, [actions, activeId]);
 
-  /** Reloads the open group's members after a membership event. */
   const reloadMembers = useCallback(async () => {
     if (activeId === null || !activeIsGroup) {
       return;
@@ -843,7 +829,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     }
   }
 
-  /** Plays the highlight animation; choosing the same message again replays it. */
   function highlight(messageId: number) {
     window.clearTimeout(highlightTimerRef.current);
     setHighlightedId(null);
@@ -857,7 +842,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     });
   }
 
-  /** Scrolls to a message, loading it first when it is further up the history. */
   async function jumpTo(messageId: number) {
     if (activeId === null) {
       return;
@@ -880,7 +864,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     scrollToMessage(messageId, highlight);
   }
 
-  /** Applies a list or panel action locally after the server accepts it. */
   function applyLocally(chatId: number, action: ChatSettingAction) {
     const time = new Date().toISOString();
     const update = (change: (chat: ChatSummary) => ChatSummary) => {
@@ -951,7 +934,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     }
   }
 
-  /** List-menu and contact-info actions; the destructive ones ask first. */
   function requestSetting(chat: ChatSummary, action: ChatSettingAction) {
     const copy = confirmCopy(chat, action);
 
@@ -963,7 +945,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     setConfirm({ ...copy, onConfirm: () => void runSetting(chat.id, action) });
   }
 
-  /** Runs a group command, then refreshes what it changed. */
   async function runGroupCommand(chatId: number, command: ChatGroupCommand): Promise<string | null> {
     const result = await actions.groupCommand(chatId, command);
 
@@ -984,7 +965,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     return null;
   }
 
-  /** Group info and list-menu commands; removing, leaving and disbanding ask first. */
   function requestGroupCommand(chat: ChatSummary, command: ChatGroupCommand): Promise<string | null> {
     const copy = groupConfirmCopy(chat, command, nameFor);
 
@@ -1006,7 +986,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     return Promise.resolve(null);
   }
 
-  /** Opens the call page for this chat's call, starting one if asked to. */
   async function openCall(start: boolean) {
     if (activeId === null) {
       return;
@@ -1069,7 +1048,6 @@ export function ChatWorkspace({ model, actions, realtime }: ChatWorkspaceProps) 
     }
   }
 
-  /** Toggles Contact or Group info; reloads it each time so newly shared files appear. */
   async function openProfile() {
     if (sidePanel === "profile") {
       setSidePanel(null);

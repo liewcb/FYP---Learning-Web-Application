@@ -3,17 +3,10 @@ import { StudyGuideView } from "@/views/analysis/study-guide.view";
 
 interface SavedAnalysisResultsProps {
   readonly result: ContentAnalysisResult;
-  /** When given, key sentences become buttons that jump to them in the text. */
   readonly onSentence?: (sentenceIndex: number) => void;
-  /** Document title, shown at the top of the concept map. */
   readonly title?: string;
 }
 
-/**
- * A saved content analysis. When it has a study guide, the guide and concept
- * map are shown (as on My Documents) with the keywords, key sentences, topics
- * and concepts collapsed underneath; older analyses show those directly.
- */
 export function SavedAnalysisResults({ result, onSentence, title }: SavedAnalysisResultsProps) {
   if (result.study_guide) {
     return (
@@ -35,7 +28,6 @@ export function SavedAnalysisResults({ result, onSentence, title }: SavedAnalysi
   return <AnalysisDetails result={result} onSentence={onSentence} />;
 }
 
-/** Keywords, key sentences, topics and concepts of a saved content analysis. */
 function AnalysisDetails({
   result,
   onSentence,

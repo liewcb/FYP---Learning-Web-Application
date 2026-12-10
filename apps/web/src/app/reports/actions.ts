@@ -17,7 +17,6 @@ export interface ReportActionInput {
   readonly details: string;
 }
 
-/** Sends a report about a profile, a chat message, a forum post or a library material. */
 export async function submitReportAction(input: ReportActionInput): Promise<ReportFormState> {
   // Server Actions are public entry points, so check the account.
   const viewer = await (await createProfileController()).currentViewer();
@@ -41,7 +40,6 @@ export async function submitReportAction(input: ReportActionInput): Promise<Repo
   return state;
 }
 
-/** Sends the reported student's statement asking administrators to cancel a decision. */
 export async function submitReportAppealAction(
   _previous: AppealFormState,
   formData: FormData,

@@ -8,16 +8,13 @@ import {
   type SystemOverview,
 } from "@/models/admin/system-monitoring.model";
 
-/** Database round trips slower than this are reported as degraded. */
 const slowDatabaseMs = 1_500;
 
-/** Collects platform health, storage and usage figures for administrators. */
 export class SystemMonitoringController {
   constructor(
     private readonly monitoring: SystemMonitoringRepository,
     private readonly aiService: AiService,
     private readonly platformCapacityBytes: number,
-    /** Pending storage requests, so administrators are told when students ask for space. */
     private readonly pendingStorageRequests: () => Promise<number> = async () => 0,
   ) {}
 

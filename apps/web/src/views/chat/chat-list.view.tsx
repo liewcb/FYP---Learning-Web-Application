@@ -46,11 +46,9 @@ interface ChatListProps {
   readonly onAction: (chat: ChatSummary, action: ChatSettingAction) => void;
   readonly onLeaveGroup: (chat: ChatSummary) => void;
   readonly onRespondInvite: (invite: ChatGroupInvite, accept: boolean) => Promise<void>;
-  /** Resolves to an error message, or null once the group exists. */
   readonly onCreateGroup: (title: string, memberIds: string[]) => Promise<string | null>;
 }
 
-/** Group invitations waiting for an answer, above the chat list. */
 function GroupInvites({
   invites,
   onRespond,
@@ -109,7 +107,6 @@ function GroupInvites({
   );
 }
 
-/** The ▾ button on a chat row: pin, mute, clear, delete or exit that chat. */
 function ChatRowMenu({
   chat,
   onAction,

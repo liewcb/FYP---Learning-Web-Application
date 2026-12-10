@@ -17,21 +17,12 @@ export type SectionQuizAction = (
 
 interface StudyGuideViewProps {
   readonly guide: StudyGuide;
-  /** Saved analyses of an uploaded document can make section quizzes. */
   readonly documentId?: number;
   readonly sectionQuizAction?: SectionQuizAction;
   readonly progress?: readonly SectionProgress[];
-  /** Top box of the concept map, usually the document title. */
   readonly rootLabel?: string;
-  /** When given, source sentences become buttons that open them in the reader. */
   readonly onSentence?: (sentenceIndex: number) => void;
-  /**
-   * "stacked" (default) fits a narrow column or a dialog, with its own guide /
-   * map switch. "reading" is for a full-width page: a sticky study-order rail
-   * beside a wide reading column, with the parent choosing the view.
-   */
   readonly layout?: "stacked" | "reading";
-  /** Reading layout only: which view the parent's tabs show. */
   readonly view?: "guide" | "map";
 }
 
@@ -43,7 +34,6 @@ const progressLabels: Record<SectionProgress["level"], string> = {
 
 const sectionId = (index: number) => `study-section-${index + 1}`;
 
-/** Opens and scrolls to the section named in the address (#study-section-2). */
 function useOpenSectionFromHash() {
   useEffect(() => {
     function open() {
@@ -63,7 +53,6 @@ function useOpenSectionFromHash() {
   }, []);
 }
 
-/** The section nearest the top of the screen, for the reading rail. */
 function useActiveSection(count: number, enabled: boolean): number {
   const [active, setActive] = useState(0);
 
@@ -107,11 +96,6 @@ function useActiveSection(count: number, enabled: boolean): number {
   return active;
 }
 
-/**
- * Gemini study notes: an overview, one section per main idea in study order,
- * and a glossary. Each key point can be expanded to show the sentences from
- * the student's material that it is based on.
- */
 export function StudyGuideView({
   guide,
   documentId,

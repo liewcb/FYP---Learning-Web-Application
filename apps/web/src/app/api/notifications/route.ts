@@ -13,7 +13,6 @@ async function isSignedIn(): Promise<boolean> {
   return (await profiles.currentViewer()) !== null;
 }
 
-/** Recent notifications and the unread count for the notification bell. */
 export async function GET() {
   if (!(await isSignedIn())) {
     return Response.json({ error: "Sign in required." }, { status: 401, headers: noStore });
@@ -24,7 +23,6 @@ export async function GET() {
   return Response.json(await notifications.summary(), { headers: noStore });
 }
 
-/** Marks every notification as read when the student opens the bell. */
 export async function POST(request: NextRequest) {
   // Only the app's own pages may change notification state.
   const origin = request.headers.get("origin");

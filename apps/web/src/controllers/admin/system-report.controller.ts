@@ -3,11 +3,6 @@ import type { SystemMonitoringController } from "@/controllers/admin/system-moni
 import type { ReportRequest, SystemReport } from "@/models/admin/system-report.model";
 import type { Viewer } from "@/models/profile/profile.model";
 
-/**
- * Generate System Report: combines live monitoring (status, storage,
- * sessions) with figures for the chosen period, using the latest data on
- * every request.
- */
 export class SystemReportController {
   constructor(
     private readonly reports: SystemReportRepository,

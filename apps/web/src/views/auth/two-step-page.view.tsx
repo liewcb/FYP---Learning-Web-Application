@@ -15,7 +15,6 @@ interface TwoStepPageViewProps {
   readonly signOutAction: () => Promise<void>;
 }
 
-/** After the password: the 6-digit code, or linking an app the first time. */
 export function TwoStepPageView({
   page,
   verifyAction,

@@ -32,7 +32,6 @@ function StatusChip({ status }: { readonly status: ModeratedStatus }) {
   return <span className={`status-chip ${chipClass[status]}`}>{moderatedStatusLabels[status]}</span>;
 }
 
-/** Link to the Comments tab with the current filters, changed as given. */
 export function commentsHref(
   filters: ForumModerationFilters,
   changes: { readonly thread?: number | null } = {},
@@ -60,7 +59,6 @@ function PendingBadge({ count }: { readonly count: number }) {
   ) : null;
 }
 
-/** One comment: who wrote it, when, what it says, and the moderation buttons. */
 function CommentItem({
   comment,
   showPost,
@@ -68,7 +66,6 @@ function CommentItem({
   moderateAction,
 }: {
   readonly comment: ModeratedComment;
-  /** Show which post it replies to (the "Newest first" layout). */
   readonly showPost: boolean;
   readonly filters: ForumModerationFilters;
   readonly moderateAction: ModerationFormAction;
@@ -134,7 +131,6 @@ function CommentItem({
   );
 }
 
-/** The Comments tab: grouped under their posts, or newest first. */
 export function AdminForumComments({ comments, filters, moderateAction }: AdminForumCommentsProps) {
   if (filters.layout === "latest") {
     return (

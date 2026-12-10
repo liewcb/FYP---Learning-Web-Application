@@ -22,7 +22,6 @@ interface TwoStepSettingsProps {
   readonly confirmAction: TwoStepConfirmAction;
 }
 
-/** Admin profile: two-step status and moving it to a new phone. */
 export function TwoStepSettings({ status, startAction, confirmAction }: TwoStepSettingsProps) {
   const [moving, setMoving] = useState(false);
 

@@ -17,15 +17,10 @@ interface CreateThreadViewProps {
     formData: FormData,
   ) => Promise<ForumThreadFormState>;
   readonly topicSuggestions: readonly string[];
-  /** Topic being browsed, pre-filled on a new post. */
   readonly currentTopic: string | null;
   readonly hasStudyBuddies: boolean;
 }
 
-/**
- * "Cancel" (use case A2) discards everything typed, chosen topics and files
- * included, by mounting a fresh form.
- */
 export function CreateThreadView(props: CreateThreadViewProps) {
   const [formKey, setFormKey] = useState(0);
 

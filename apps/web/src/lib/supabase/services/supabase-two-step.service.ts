@@ -32,10 +32,6 @@ function toReason(error: AuthError, action: string): TotpFailureReason {
 
 const svgPrefix = "data:image/svg+xml;utf-8,";
 
-/**
- * supabase-js gives the QR code as raw SVG behind a data: prefix. Encoding it
- * keeps characters such as "#" from cutting the image short.
- */
 function toQrDataUrl(qrCode: string): string {
   const svg = qrCode.startsWith(svgPrefix) ? qrCode.slice(svgPrefix.length) : qrCode;
 

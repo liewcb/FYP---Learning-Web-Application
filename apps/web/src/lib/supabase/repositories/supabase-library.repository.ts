@@ -132,12 +132,6 @@ function toEvent(row: EventRow): LibraryEvent {
   };
 }
 
-/**
- * Reads and moderation updates use the signed-in session, so row-level
- * security decides who can see or change a row. Creating a submission writes
- * storage metadata that students may not set, so it uses the service role
- * after the controller has verified ownership.
- */
 export class SupabaseLibraryRepository implements LibraryRepository {
   constructor(
     private readonly supabase: SupabaseClient,

@@ -286,7 +286,6 @@ export function SubmitMaterialForm({
       </div>
 
       <div className="lib-submit-actions">
-        {/* Upload Public Material A2: leave without saving anything. */}
         <Link className="button button-outline" href="/library" aria-disabled={pending}>
           Cancel
         </Link>

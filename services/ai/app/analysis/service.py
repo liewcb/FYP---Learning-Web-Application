@@ -373,9 +373,6 @@ class ContentAnalyzer:
             label = int(topic_labels[index])
             topic_selection_counts[label] = topic_selection_counts.get(label, 0) + 1
 
-        # Maximal marginal relevance balances document relevance, novelty and
-        # coverage of the detected topics.  This avoids returning many nearly
-        # identical sentences from only the dominant topic.
         for _round in range(guaranteed_per_topic):
             for topic_id in topic_ids:
                 candidates = [
@@ -451,9 +448,6 @@ class ContentAnalyzer:
             sentence_count - 1,
         )
 
-        # Ward linkage discourages the tiny outlier clusters produced by
-        # average linkage for learning notes. Because MiniLM embeddings are
-        # normalized, Euclidean distance still reflects semantic similarity.
         minimum_topic_size = 1 if sentence_count < 6 else max(
             2, ceil(sentence_count * 0.10)
         )
@@ -587,9 +581,6 @@ class ContentAnalyzer:
                 continue
             self._add_concept(concepts, text, noun_phrase.text, "noun_phrase")
 
-        # Add named entities after noun phrases. General-purpose NER models can
-        # misclassify academic terms (for example, a theory name as an ORG), so
-        # a matching noun-phrase interpretation takes precedence.
         for entity in document.ents:
             self._add_concept(
                 concepts,

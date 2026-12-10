@@ -20,7 +20,6 @@ export type StudyBuddyAction = (
 interface StudyBuddyActionsProps {
   readonly buddy: StudyBuddy;
   readonly action: StudyBuddyAction;
-  /** Removing a buddy is offered on the profile card, not on every card. */
   readonly allowRemove?: boolean;
 }
 

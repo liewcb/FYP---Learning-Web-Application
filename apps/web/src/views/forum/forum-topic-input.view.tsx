@@ -7,17 +7,11 @@ import { forumRules, normalizeForumTopic } from "@/models/forum/forum.model";
 interface ForumTopicInputProps {
   readonly id: string;
   readonly defaultTopics: readonly string[];
-  /** Popular topics offered as one-click suggestions. */
   readonly suggestions: readonly string[];
   readonly invalid: boolean;
   readonly describedBy?: string;
 }
 
-/**
- * Topic chips for a new post. Typing a topic and pressing Enter or a comma
- * adds it; popular topics can be added with one click so the same subject is
- * not spelled in many ways. Each chosen topic is submitted as a "topics" field.
- */
 export function ForumTopicInput({
   id,
   defaultTopics,

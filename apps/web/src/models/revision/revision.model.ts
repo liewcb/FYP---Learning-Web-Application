@@ -14,7 +14,6 @@ export const revisionRules = {
   noteTitleMaxLength: 200,
   noteBodyMaxLength: 20_000,
   quoteMaxLength: 1_000,
-  /** Sentences grouped into one readable passage in the reader. */
   passageSentences: 4,
   maxNotes: 500,
   noteAutosaveMs: 800,
@@ -22,7 +21,6 @@ export const revisionRules = {
   streakLookbackDays: 120,
 } as const;
 
-/** Malaysian time, so "today" and dates match on the server and in the browser. */
 export const revisionTimeZone = "Asia/Kuala_Lumpur";
 
 export interface StudySubject {
@@ -38,7 +36,6 @@ export interface ReadingProgress {
   readonly updatedAt: string;
 }
 
-/** A document in the Sources pane. */
 export interface RevisionSource {
   readonly id: number;
   readonly title: string;
@@ -57,7 +54,6 @@ export interface RevisionSource {
 export interface ReaderSentence {
   readonly index: number;
   readonly text: string;
-  /** Picked as important by content analysis. */
   readonly key: boolean;
 }
 
@@ -70,7 +66,6 @@ export interface RevisionKeyPoint {
   readonly text: string;
 }
 
-/** The latest saved content analysis of a document. */
 export interface RevisionAnalysis {
   readonly keyPoints: readonly RevisionKeyPoint[];
   readonly keyTerms: readonly string[];
@@ -85,18 +80,14 @@ export interface ReaderDocument {
   readonly pageCount: number | null;
   readonly sentenceCount: number;
   readonly blocks: readonly ReaderBlock[];
-  /** Oldest first: later highlights are drawn over earlier ones. */
   readonly highlights: readonly StudyHighlight[];
   readonly progressPercent: number;
   readonly lastSentence: number;
   readonly analysis: RevisionAnalysis | null;
-  /** An analysis is being prepared right now. */
   readonly analysisRunning: boolean;
-  /** Saved quizzes made from this document, newest first. */
   readonly quizzes: readonly RevisionQuiz[];
 }
 
-/** A saved quiz of the open document, with how the student has done on it. */
 export interface RevisionQuiz {
   readonly id: number;
   readonly title: string;
@@ -104,11 +95,9 @@ export interface RevisionQuiz {
   readonly questionCount: number;
   readonly createdAt: string;
   readonly attempts: number;
-  /** Best score so far, 0 to 100; null before the first attempt. */
   readonly bestPercentage: number | null;
 }
 
-/** Saved quizzes listed for one document on the dashboard. */
 export const revisionQuizLimit = 8;
 
 export interface StudyNote {
@@ -149,13 +138,11 @@ export interface RevisionDashboardModel {
   readonly revisedToday: boolean;
 }
 
-/** Results of workspace actions. */
 export interface RevisionActionState<T = undefined> {
   readonly error?: string;
   readonly value?: T;
 }
 
-/** Slide titles and section headings: short lines with no closing punctuation. */
 export function isHeadingSentence(text: string): boolean {
   const trimmed = text.trim();
   const words = trimmed.split(/\s+/).length;
@@ -169,10 +156,6 @@ export function isHeadingSentence(text: string): boolean {
   );
 }
 
-/**
- * Groups extracted sentences into headings and short passages. Passages are
- * addressed by their first sentence index, which notes store.
- */
 export function buildReaderBlocks(
   sentences: readonly string[],
   keyIndexes: ReadonlySet<number>,
@@ -237,10 +220,6 @@ function dayKey(time: number): string {
   return dayKeyFormatter.format(new Date(time));
 }
 
-/**
- * Consecutive days with revision activity ending today, or ending yesterday
- * when nothing has been done yet today (the streak is still alive).
- */
 export function revisionStreak(
   days: readonly string[],
   now: number,
@@ -270,7 +249,6 @@ const noteDateFormatter = new Intl.DateTimeFormat("en-MY", {
   month: "short",
 });
 
-/** "Today, 9:42 pm", "Yesterday" or "28 Oct". */
 export function formatNoteTime(iso: string, now: number): string {
   const time = Date.parse(iso);
   const dayMs = 24 * 60 * 60 * 1000;

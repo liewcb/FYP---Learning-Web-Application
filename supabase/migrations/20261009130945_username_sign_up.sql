@@ -1,7 +1,3 @@
--- Sign-up now collects a username and study profile. With email confirmation
--- enabled there is no session after sign-up, so the trigger copies these
--- fields from the sign-up metadata. Only whitelisted fields are read; role,
--- status and quota always keep their defaults.
 create or replace function private.handle_new_user()
 returns trigger
 language plpgsql

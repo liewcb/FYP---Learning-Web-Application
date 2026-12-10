@@ -14,7 +14,6 @@ interface ReportAppealFormProps {
   readonly action: ReportAppealAction;
 }
 
-/** "Appeal this decision": one statement to the administrators. */
 export function ReportAppealForm({ reportId, action }: ReportAppealFormProps) {
   const [state, formAction, pending] = useActionState(action, {});
   const [open, setOpen] = useState(false);

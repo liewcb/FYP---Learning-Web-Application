@@ -8,10 +8,6 @@ import {
 import { authRoutes } from "@/models/auth/auth-routes";
 import { parseChatId } from "@/models/chat/chat.model";
 
-/**
- * Opens the document presented in a call. Access is checked on every visit,
- * then the browser is sent to a link that expires within a minute.
- */
 export async function GET(
   _request: NextRequest,
   context: RouteContext<"/calls/[id]/shared/[shareId]">,

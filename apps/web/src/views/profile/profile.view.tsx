@@ -24,9 +24,7 @@ interface ProfileViewProps {
   readonly uploadAvatarAction: (formData: FormData) => Promise<AvatarUpdateState>;
   readonly removeAvatarAction: () => Promise<AvatarUpdateState>;
   readonly presetAvatarAction: (presetId: string) => Promise<AvatarUpdateState>;
-  /** Students only: the switch for appearing in study-buddy recommendations. */
   readonly buddyVisibilityAction?: BuddyVisibilityAction;
-  /** Admins only: the two-step verification card, under Account. */
   readonly security?: ReactNode;
 }
 

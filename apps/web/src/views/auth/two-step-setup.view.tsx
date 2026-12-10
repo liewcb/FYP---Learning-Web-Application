@@ -19,7 +19,6 @@ interface TwoStepSetupProps {
   readonly next?: string;
   readonly startAction: TwoStepStartAction;
   readonly confirmAction: TwoStepConfirmAction;
-  /** Shown as a Cancel button when moving to a new phone. */
   readonly onCancel?: () => void;
 }
 
@@ -52,7 +51,6 @@ function SecretKey({ secret }: { readonly secret: string }) {
   );
 }
 
-/** Scan a QR code with an authenticator app, then enter its first code. */
 export function TwoStepSetup({ mode, next, startAction, confirmAction, onCancel }: TwoStepSetupProps) {
   // Called without arguments, so the last QR code is not sent back.
   const [started, start, starting] = useActionState<TwoStepSetupState>(
@@ -119,7 +117,6 @@ export function TwoStepSetup({ mode, next, startAction, confirmAction, onCancel 
   return (
     <div className="two-step-setup">
       <div className="two-step-qr">
-        {/* A data: URL from Supabase Auth, so next/image cannot optimise it. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={enrollment.qrCode}

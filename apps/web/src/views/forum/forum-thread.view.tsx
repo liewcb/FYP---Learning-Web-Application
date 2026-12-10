@@ -27,7 +27,6 @@ import { Avatar } from "@/views/shared/avatar.view";
 
 interface ForumThreadViewProps {
   readonly thread: ForumThread;
-  /** Topic links keep the student in the feed they are reading. */
   readonly scope: ForumFeedScope;
   readonly addCommentAction: (
     state: ForumCommentFormState,
@@ -123,7 +122,6 @@ export function ForumThreadView({
                 rel="noreferrer"
                 key={attachment.id}
               >
-                {/* Signed Supabase URLs have a dynamic host and short lifetime. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={attachment.url} alt={attachment.fileName} />
               </a>

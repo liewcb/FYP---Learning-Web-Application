@@ -22,9 +22,6 @@ const pageNotices: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  // The proxy verifies the session token, while this page also requires the
-  // matching profile row. Keeping this decision here prevents a redirect loop
-  // when a stale or incomplete account has a valid token but no usable profile.
   const profiles = await createProfileController();
   const viewer = await profiles.currentViewer();
 

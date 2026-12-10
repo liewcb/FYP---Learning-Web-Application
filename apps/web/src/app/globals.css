@@ -51,7 +51,6 @@
   color-scheme: light;
 }
 
-/* Dark theme: chosen with the header toggle, or taken from the system. */
 :root[data-theme="dark"] {
   --paper: #0d1424;
   --surface: #151e33;
@@ -175,8 +174,6 @@ a:focus-visible {
   width: min(1180px, calc(100% - 40px));
   margin-inline: auto;
 }
-
-/* Header (Athenix brand). Light by default; add .topbar-dark for midnight. */
 
 .topbar {
   --topbar-bg: var(--surface);
@@ -569,7 +566,6 @@ a:focus-visible {
   }
 }
 
-/* On narrow screens the navigation becomes a scrollable row under the logo. */
 @media (max-width: 900px) {
   .topbar-inner {
     min-height: 0;
@@ -1490,7 +1486,6 @@ a:focus-visible {
 
 .form-field {
   display: grid;
-  /* Fields in a row stay their own height instead of stretching to the tallest. */
   align-content: start;
   gap: 8px;
 }
@@ -1675,7 +1670,6 @@ a.student-avatar {
   font-weight: 800;
 }
 
-/* Profile pictures: the picture covers the initials, which stay as the fallback. */
 .has-avatar {
   position: relative;
   overflow: hidden;
@@ -2006,8 +2000,6 @@ a.student-avatar {
   border-radius: inherit;
   background: var(--primary);
 }
-
-/* Admin dashboard: content on the left, navigation sidebar on the right */
 
 .admin-app {
   display: grid;
@@ -2661,8 +2653,6 @@ a.student-avatar {
   box-shadow: none;
   color: var(--brand-navy);
 }
-
-/* Theme toggle: shows the moon in the light theme and the sun in the dark. */
 
 .theme-toggle svg {
   width: 21px;
@@ -5156,7 +5146,6 @@ a.student-avatar {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* On narrow screens the folders become a row of chips above the list. */
   .document-folders {
     position: static;
   }
@@ -5332,7 +5321,6 @@ a.student-avatar {
   gap: 12px;
 }
 
-/* With an explanation under the words, line the switch up with the first line. */
 .buddy-switch:not(.compact) {
   align-items: flex-start;
 }
@@ -5577,8 +5565,6 @@ a.student-avatar {
 }
 
 .buddy-dialog {
-  /* Tailwind's preflight removes the browser's margin: auto, which is what
-     centres a modal <dialog>; restore it. */
   margin: auto;
   width: min(880px, calc(100vw - 32px));
   max-width: none;
@@ -5961,7 +5947,6 @@ a.student-avatar {
   line-height: 1;
 }
 
-/* The chat fills the window under the top bar; only its panes scroll. */
 .chat-app {
   display: flex;
   height: 100vh;
@@ -6057,8 +6042,6 @@ a.student-avatar {
   position: relative;
   display: flex;
   min-height: 0;
-  /* clip, not hidden: a hidden box can still be scrolled by focus or
-     scrollIntoView, which would slide the list sideways under the drawer. */
   overflow: hidden;
   overflow: clip;
   flex-direction: column;
@@ -6348,20 +6331,12 @@ a.student-avatar {
   display: flex;
   min-width: 0;
   min-height: 0;
-  /* clip, not hidden: see .chat-sidebar. The side panels sit off-screen to
-     the right until opened, and must never scroll the conversation. */
   overflow: hidden;
   overflow: clip;
   flex-direction: column;
   container: chat-pane / inline-size;
 }
 
-/*
- * A wide chat makes room for Contact info or Search beside it (like WhatsApp
- * Web), so the message you jump to is never hidden under the panel. Narrower
- * chats keep the panel on top. 760px matches sidePanelBesideMinWidth in
- * chat-workspace.view.tsx.
- */
 .chat-pane > :not(.chat-side-panel) {
   transition: margin-right 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -6559,11 +6534,6 @@ a.student-avatar {
   border-top-right-radius: 4px;
 }
 
-/*
- * Jumping to a message (search result or reply quote): a gold band fades in
- * and out across the row while the bubble gives a small pop, like WhatsApp.
- * The 2.2s total matches highlightDurationMs in chat-workspace.view.tsx.
- */
 .chat-message .chat-bubble,
 .chat-message .chat-message-actions {
   position: relative;
@@ -6982,7 +6952,6 @@ a.student-avatar {
   font-size: 0.74rem;
 }
 
-/* A shared file is one button; clicking it opens the save menu above it. */
 .chat-attachment {
   position: relative;
   margin: 3px 0 6px;
@@ -7144,7 +7113,6 @@ a.student-avatar {
 /* Share from My Documents dialog */
 
 .chat-dialog {
-  /* Tailwind's preflight removes the margin: auto that centres a modal. */
   margin: auto;
   width: min(440px, calc(100vw - 32px));
   max-width: none;
@@ -7299,7 +7267,6 @@ a.student-avatar {
   white-space: nowrap;
 }
 
-/* Narrow windows show either the list or the open chat, like WhatsApp. */
 @media (max-width: 860px) {
   .chat-shell {
     width: 100%;
@@ -7713,11 +7680,6 @@ a.student-avatar {
 .call-screen,
 .call-status {
   display: flex;
-  /*
-   * Without this the screen grows to fit a presented page: overflow: clip
-   * does not reset a flex item's automatic minimum width, so the PDF viewer
-   * would keep measuring a wider frame and drawing a wider page.
-   */
   min-width: 0;
   min-height: 0;
   flex: 1;
@@ -7776,7 +7738,6 @@ a.student-avatar {
   flex: 1;
 }
 
-/* LiveKit's call screen fills the stage and brings its own dark theme. */
 .call-stage {
   min-width: 0;
   flex: 1;
@@ -7852,14 +7813,12 @@ a.student-avatar {
   margin-top: 8px;
 }
 
-/* Narrow video column: controls stay on one row, chat covers the video. */
 .call-video .lk-video-conference {
   position: relative;
 }
 
 .call-compact .lk-control-bar {
   flex-wrap: nowrap;
-  /* "safe": if it ever overflows, it scrolls instead of clipping the first button. */
   justify-content: safe center;
   overflow-x: auto;
   gap: 0.375rem;
@@ -7881,7 +7840,6 @@ a.student-avatar {
   border-left: 0;
 }
 
-/* A presented document takes the stage and the video moves to a side column. */
 .call-room-layout {
   display: flex;
   height: 100%;
@@ -8007,7 +7965,6 @@ a.student-avatar {
   text-align: center;
 }
 
-/* size containment: the page drawn inside can never resize the frame it was measured from. */
 .shared-pdf {
   min-width: 0;
   min-height: 0;
@@ -8033,7 +7990,6 @@ a.student-avatar {
   overflow: auto;
 }
 
-/* docx-preview draws white pages on a grey wrapper; keep its own colours. */
 .shared-docx .docx-wrapper {
   padding: 16px;
 }
@@ -8066,7 +8022,6 @@ a.student-avatar {
     padding: 8px;
   }
 
-  /* The invite list covers the video on phones instead of squeezing it. */
   .call-invite-panel {
     position: absolute;
     z-index: 5;
@@ -8359,7 +8314,6 @@ a.student-avatar {
   padding-inline: 12px;
 }
 
-/* Member menus sit inside the panel, so keep them visible at its edge. */
 .chat-group-member .chat-row-menu {
   position: relative;
   right: auto;
@@ -9310,7 +9264,6 @@ a.student-avatar {
   --hl-alpha: 0.36;
 }
 
-/* On dark paper a strong tint turns muddy: a light tint, with the colour underneath. */
 :root[data-theme="dark"] .rev-hl {
   --hl-alpha: 0.2;
   --hl-line: rgb(var(--hl-rgb) / 0.95);
@@ -9484,7 +9437,6 @@ a.student-avatar {
   font-weight: 800;
 }
 
-/* Jumping to a passage: a gold glow that fades, like the chat highlight. */
 .rev-flash {
   animation: rev-flash 1.8s ease-out;
 }
@@ -9970,7 +9922,6 @@ a.student-avatar {
 /* Dialogs */
 
 .rev-dialog {
-  /* Tailwind's preflight removes the margin: auto that centres a modal. */
   width: min(420px, calc(100vw - 32px));
   max-width: none;
   margin: auto;
@@ -10320,7 +10271,6 @@ a.student-avatar {
   gap: 18px;
 }
 
-/* A saved analysis with a study guide: guide full width, NLP details below. */
 .saved-analysis-guide {
   display: grid;
   gap: 18px;
@@ -10408,7 +10358,6 @@ a.student-avatar {
   }
 }
 
-/* Narrower windows: the notebook moves under the reader, then all stack. */
 @media (max-width: 1180px) {
   .rev-app {
     height: auto;
@@ -10749,9 +10698,6 @@ a.student-avatar {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Content analysis: one-click source picker (no tuning inputs).        */
-/* ------------------------------------------------------------------ */
 .analysis-form [hidden] {
   display: none !important;
 }
@@ -10832,9 +10778,6 @@ a.student-avatar {
   margin: 4px 0 0;
 }
 
-/* ------------------------------------------------------------------ */
-/* Quiz attempts: stored grading, history and review.                   */
-/* ------------------------------------------------------------------ */
 .quiz-score-summary.needs-work {
   border-color: color-mix(in srgb, var(--accent) 45%, transparent);
   background: var(--accent-soft);
@@ -11077,7 +11020,6 @@ ul.quiz-review-options {
   line-height: 1.55;
 }
 
-/* Content analysis: Gemini study guide and the collapsed NLP details. */
 .study-guide {
   display: grid;
   gap: 14px;
@@ -11426,7 +11368,6 @@ ul.quiz-review-options {
   background: var(--cm);
 }
 
-/* The map keeps its natural size and scrolls sideways when it is wide. */
 .concept-map-scroll {
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -11712,11 +11653,6 @@ ul.quiz-review-options {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Content analysis: reading layout. The form is a slim bar and the     */
-/* results use the full width: a sticky study-order rail beside a wide  */
-/* reading column, with Study guide / Concept map / Analysis details.   */
-/* ------------------------------------------------------------------ */
 .analysis-workspace {
   gap: 20px;
   grid-template-columns: minmax(0, 1fr);
@@ -12218,11 +12154,6 @@ ul.quiz-review-options {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* Admin: user management, forum moderation, audit log, monitoring.     */
-/* ------------------------------------------------------------------ */
-/* Admin forum moderation: a thread's audience and topics. */
-/* Admin forum moderation: Comments tab */
 .admin-filter-banner {
   margin: 0 0 14px;
   border: 1px solid var(--line);
@@ -13087,17 +13018,12 @@ ul.quiz-review-options {
   }
 }
 
-/* The admin navigation strip is meant to scroll sideways on small screens.
-   Flex and grid children default to min-width: auto, which let the strip
-   widen the whole page instead; allowing them to shrink restores the scroll. */
 @media (max-width: 900px) {
   .admin-app > *,
   .admin-sidebar .admin-nav {
     min-width: 0;
   }
 }
-
-/* Reports ---------------------------------------------------------------- */
 
 .forum-report select {
   width: 100%;
@@ -13386,7 +13312,6 @@ ul.quiz-review-options {
   box-shadow: 0 0 0 1px var(--brand-gold);
 }
 
-/* The card is a flex column, which would stretch the button to full width. */
 .report-open {
   align-self: flex-start;
   min-height: 36px;
@@ -13584,7 +13509,6 @@ ul.quiz-review-options {
   }
 }
 
-/* A video call in the chat: a card of its own, ongoing (with Join) or ended. */
 .chat-call-card {
   display: flex;
   align-items: center;
@@ -13676,7 +13600,6 @@ ul.quiz-review-options {
   opacity: 0.7;
 }
 
-/* .button-dark is full width elsewhere; here Join sits beside the text. */
 .chat-call-join {
   width: auto;
   min-height: 34px;
@@ -14205,7 +14128,6 @@ ul.quiz-review-options {
   }
 }
 
-/* Printing a report (or saving it as PDF) shows only the report itself. */
 @media print {
   .admin-sidebar,
   .admin-topbar,
@@ -14249,13 +14171,6 @@ ul.quiz-review-options {
   text-decoration: none;
 }
 
-/* Motion -------------------------------------------------------------------
-   Small, consistent transitions. Everything here sits inside
-   prefers-reduced-motion: no-preference, so people who ask for less motion
-   get the same pages without it. Fill mode is "backwards" so nothing is
-   left applied after an animation ends (a lingering transform would trap
-   fixed-position popovers inside the section). */
-
 :root {
   --motion-fast: 160ms;
   --motion-base: 300ms;
@@ -14290,8 +14205,6 @@ ul.quiz-review-options {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Opening a page: its sections rise in one after another. The top bar
-     stays still, so navigation feels like the content changing. */
   .module-page-content > *,
   .rev-shell > * {
     animation: page-rise var(--motion-base) var(--motion-ease) backwards;
@@ -14332,7 +14245,6 @@ ul.quiz-review-options {
     transform-origin: top right;
   }
 
-  /* Chats: the open conversation fades in, and a sent message slides up. */
   .chat-pane {
     animation: fade-in 200ms ease-out backwards;
   }
@@ -14342,8 +14254,6 @@ ul.quiz-review-options {
     animation: message-in 200ms var(--motion-ease) backwards;
   }
 
-  /* Cards that open something lift slightly under the pointer. Forum
-     threads hold comment boxes, so they stay put. */
   @media (hover: hover) {
     .buddy-card,
     .lib-review-card,
@@ -14362,8 +14272,6 @@ ul.quiz-review-options {
     }
   }
 }
-
-/* Dashboard: saved analysis and saved quizzes ------------------------------ */
 
 /* The card is a flex column; keep its buttons their own size. */
 .rev-tool-card > .rev-small-button {
@@ -14442,7 +14350,6 @@ ul.quiz-review-options {
   font-size: 0.84rem;
 }
 
-/* The close button is absolutely placed in the profile dialog; here it sits in the header. */
 .rev-study-dialog-header .buddy-dialog-close {
   position: static;
   flex: none;
@@ -14469,8 +14376,6 @@ ul.quiz-review-options {
     padding: 22px 18px 24px;
   }
 }
-
-/* Original file viewer: My Documents window and the dashboard reader ----- */
 
 .original-viewer {
   display: flex;
@@ -14584,7 +14489,6 @@ ul.quiz-review-options {
   }
 }
 
-/* A PDF page: the drawing, with its text laid over it (pdf.js text layer). */
 .pdf-page {
   --scale-round-x: 1px;
   --scale-round-y: 1px;
@@ -14646,7 +14550,6 @@ ul.quiz-review-options {
   color: transparent;
 }
 
-/* Marks inside the text layer sit over the drawing, so only their colour shows. */
 .pdf-page .textLayer mark.pdf-find-hit {
   position: static;
   border-radius: 2px;
@@ -14679,15 +14582,12 @@ button.document-title-link:focus-visible strong {
   text-decoration: underline;
 }
 
-/* Two-step verification: the 6-digit code, linking an authenticator app,
-   and the card on the admin profile. */
 .two-step-code input {
   font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.45em;
   text-align: center;
-  /* Letter spacing also follows the last digit; this keeps the code centred. */
   text-indent: 0.45em;
 }
 
@@ -14717,7 +14617,6 @@ button.document-title-link:focus-visible strong {
   text-align: center;
 }
 
-/* Always dark on white, so phone cameras can read it in dark mode too. */
 .two-step-qr img {
   width: 184px;
   height: 184px;

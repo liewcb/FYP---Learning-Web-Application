@@ -70,10 +70,6 @@ async function requestOrigin(): Promise<string> {
   );
 }
 
-/**
- * Drives the forgot-password form. `intent` is set by the button pressed:
- * send (or resend) the reset link, or start again with another account.
- */
 export async function passwordResetAction(
   _previous: PasswordResetFormState,
   formData: FormData,
@@ -153,7 +149,6 @@ export async function checkEmailAction(email: string): Promise<EmailCheck> {
   return controller.checkEmail(typeof email === "string" ? email : "");
 }
 
-/** The 6-digit code after the password. */
 export async function verifyTwoStepAction(
   _previous: TwoStepCodeState,
   formData: FormData,
@@ -172,14 +167,12 @@ export async function verifyTwoStepAction(
   redirect(result.to);
 }
 
-/** Shows the QR code for linking an authenticator app. */
 export async function startTwoStepSetupAction(): Promise<TwoStepSetupState> {
   const controller = await createTwoStepController();
 
   return controller.startSetup();
 }
 
-/** The first code from the newly linked app turns two-step verification on. */
 export async function confirmTwoStepSetupAction(
   _previous: TwoStepSetupState,
   formData: FormData,

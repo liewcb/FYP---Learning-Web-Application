@@ -45,7 +45,6 @@ const actions: ChatActions = {
   reportMessage: submitReportAction,
 };
 
-/** Client entry point: assembles the browser realtime adapter for the view. */
 export function ConnectedChatWorkspace({ model }: { readonly model: ChatPageModel }) {
   const [realtime] = useState(createChatRealtime);
 

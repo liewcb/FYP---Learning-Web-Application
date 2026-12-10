@@ -79,7 +79,6 @@ export async function setBuddyVisibilityAction(visible: boolean): Promise<BuddyV
   return state;
 }
 
-/** A student's published Library materials, for their study-buddy profile. */
 export async function loadBuddyMaterialsAction(studentId: string): Promise<BuddySharedMaterials> {
   if (typeof studentId !== "string") {
     return { status: "failed" };

@@ -1,9 +1,3 @@
--- AI learning flow
---
--- The browser may read rows that belong to the signed-in student. All writes
--- are performed by trusted Next.js/FastAPI server code using a Supabase secret
--- key. Correct quiz answers live in the unexposed private schema.
-
 create table public.document_contents (
   document_id bigint primary key
     references public.documents (id) on delete cascade,
@@ -327,9 +321,6 @@ using (
   )
 );
 
--- Remove Supabase's broad defaults, then grant the browser read-only access.
--- Trusted server code owns every write so students cannot forge model output,
--- scores or grading fields through the Data API.
 revoke all on public.document_contents from anon, authenticated;
 revoke all on public.document_analyses from anon, authenticated;
 revoke all on public.quizzes from anon, authenticated;

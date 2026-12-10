@@ -29,7 +29,6 @@ export class TwoStepController {
     private readonly attempts: LoginAttemptStore,
   ) {}
 
-  /** Decides what /two-step shows: the code, first-time setup, or nothing. */
   async page(next: unknown): Promise<TwoStepPage> {
     const current = await loadCurrentAccount(this.auth, this.profiles);
 
@@ -56,7 +55,6 @@ export class TwoStepController {
     return { mode: "redirect", to: destination };
   }
 
-  /** The 6-digit code after the password. */
   async verify(input: {
     readonly code: string;
     readonly next: unknown;
@@ -140,7 +138,6 @@ export class TwoStepController {
     }
   }
 
-  /** Shows a QR code for a new authenticator app. */
   async startSetup(): Promise<TwoStepSetupState> {
     const current = await this.setupAccount();
 
@@ -167,7 +164,6 @@ export class TwoStepController {
       : { error: totpFailureMessage(outcome.reason) };
   }
 
-  /** The first code from the new app turns it on; any older app stops working. */
   async confirmSetup(input: {
     readonly factorId: string;
     readonly code: string;
@@ -214,7 +210,6 @@ export class TwoStepController {
       : { status: "redirect", to: twoStepDestination(current.viewer.role, input.next) };
   }
 
-  /** For the admin profile page. */
   async status(): Promise<TwoStepStatus> {
     const verified = (await this.twoStep.listFactors()).filter((factor) => factor.verified);
 

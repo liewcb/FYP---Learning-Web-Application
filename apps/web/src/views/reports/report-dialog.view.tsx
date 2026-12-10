@@ -13,14 +13,12 @@ import {
 
 interface ReportDialogProps {
   readonly open: boolean;
-  /** "Report message", "Report Tan Wei Jie's profile"... */
   readonly title: string;
   readonly note?: string;
   readonly onSubmit: (reason: ReportReason, details: string) => Promise<ReportFormState>;
   readonly onClose: () => void;
 }
 
-/** Choose a reason, add details, send: the same for every kind of report. */
 export function ReportDialog({ open, title, note, onSubmit, onClose }: ReportDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState<ReportReason | null>(null);

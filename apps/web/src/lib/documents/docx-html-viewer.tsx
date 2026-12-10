@@ -8,10 +8,6 @@ import { findInPieces, searchCandidates } from "@/lib/documents/text-match";
 
 const safeLink = /^(https?:|mailto:|#)/i;
 
-/**
- * Presented files come from other students, so links that could run script
- * (javascript: and the like) are removed and the rest open in a new tab.
- */
 function sanitiseLinks(container: HTMLElement) {
   for (const link of container.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href") ?? "";
@@ -27,7 +23,6 @@ function sanitiseLinks(container: HTMLElement) {
 
 const findClass = "docx-find-hit";
 
-/** Puts back the text that earlier search marks wrapped. */
 function clearMarks(container: HTMLElement) {
   for (const mark of container.querySelectorAll(`mark.${findClass}`)) {
     mark.replaceWith(document.createTextNode(mark.textContent ?? ""));
@@ -47,16 +42,10 @@ function textNodes(container: HTMLElement): Text[] {
   return nodes;
 }
 
-/** How many times `needle` (from looseText) appears in the document. */
 function countMatches(container: HTMLElement, needle: string): number {
   return findInPieces(textNodes(container).map((node) => node.data), needle).length;
 }
 
-/**
- * Marks the match of `needle` after the `skip`-th one (wrapping round) and
- * returns its first mark, or null when there is none. A match may run over
- * several text nodes (a word in bold, a line break), each part marked.
- */
 function markMatch(container: HTMLElement, needle: string, skip: number): HTMLElement | null {
   const nodes = textNodes(container);
   const matches = findInPieces(nodes.map((node) => node.data), needle);
@@ -81,7 +70,6 @@ function markMatch(container: HTMLElement, needle: string, skip: number): HTMLEl
   return first;
 }
 
-/** Renders a Word document as HTML with docx-preview, scrolled like the presenter. */
 export function DocxHtmlViewer({ data, scrollTo, onScroll, find, onFind, onLoaded, onError }: DocxViewerProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -89,7 +77,6 @@ export function DocxHtmlViewer({ data, scrollTo, onScroll, find, onFind, onLoade
   const applyingRef = useRef(false);
   const callbacks = useRef({ onScroll, onLoaded, onError, onFind });
   const [rendered, setRendered] = useState(false);
-  /** The last search: what was asked, the words found, and how many matches have been shown. */
   const lastFindRef = useRef<{ readonly query: string; readonly needle: string; readonly count: number } | null>(null);
 
   useEffect(() => {
